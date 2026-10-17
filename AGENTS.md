@@ -8,3 +8,6 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Keep catalog query normalization, filtering and ranking in `src/lib/catalog-search.ts` so UI and regression tests use the same search engine.
+- Confirm vehicle compatibility only with explicit verified year-range and engine records; legacy model lists and wildcard entries remain unverified to avoid unsupported fitment claims.

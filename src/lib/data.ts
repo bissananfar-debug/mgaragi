@@ -13,7 +13,13 @@ export const CATALOG: Record<string, Record<string, string[]>> = {
   Yamaha: { "MT-07": ["689cc"], "NMAX 125": ["125cc"], "YBR 125": ["125cc"] },
   Honda: { "PCX 125": ["125cc"], "CBR 500R": ["471cc"] },
 };
-export const YEARS = Array.from({ length: 22 }, (_, i) => 2025 - i);
+export const YEARS = Array.from({ length: 23 }, (_, i) => 2026 - i);
+
+export function isValidVehicle(v: Vehicle): boolean {
+  return YEARS.includes(v.year) && (CATALOG[v.make]?.[v.model]?.includes(v.engine) ?? false);
+}
+
+export type Fitment = { make: string; model: string; yearFrom: number; yearTo: number; engines: string[] };
 
 export type Vendor = { id: string; name: string; city: string; rating: number; reviews: number; verified: boolean };
 export const VENDORS: Vendor[] = [
@@ -26,7 +32,8 @@ export const VENDORS: Vendor[] = [
 export type Product = {
   id: string; name: { fr: string; ar: string }; brand: string; oem: string; price: number; oldPrice?: number | undefined;
   condition: Condition; category: string; image: string; vendorId: string; stock: number;
-  fits: string[]; // "Make|Model" or "*"
+  fits: string[]; // Legacy model-level listings, not confirmed year/engine compatibility.
+  verifiedFitments?: Fitment[]; // Populate only from verified supplier/manufacturer data.
   specs: Record<string, string>;
 };
 
@@ -76,6 +83,15 @@ export const GARAGES = [
 export const vendorOf = (p: Product) => VENDORS.find((v) => v.id === p.vendorId)!;
 export function fitsVehicle(p: Product, v: Vehicle | null): boolean | null {
   if (!v) return null;
-  return p.fits.includes("*") || p.fits.includes(`${v.make}|${v.model}`);
+  if (!isValidVehicle(v)) return null;
+  const normalize = (value: string) => value.trim().toLowerCase();
+  if (p.verifiedFitments?.length) {
+    return p.verifiedFitments.some((fit) => normalize(fit.make) === normalize(v.make)
+      && normalize(fit.model) === normalize(v.model)
+      && v.year >= fit.yearFrom && v.year <= fit.yearTo
+      && fit.engines.some((engine) => normalize(engine) === normalize(v.engine)));
+  }
+  // Model-only and wildcard entries cannot certify engine, generation or tyre size.
+  return p.fits.includes("*") || p.fits.some((fit) => normalize(fit) === normalize(`${v.make}|${v.model}`)) ? null : false;
 }
 export const mad = (n: number) => `${n.toLocaleString("fr-MA")} MAD`;
