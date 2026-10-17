@@ -68,7 +68,7 @@ function Cart() {
             <input required className={inp} placeholder={t("name")} />
             <input required className={inp} placeholder={`${t("phone")} (06/07…)`} pattern="0[5-7][0-9]{8}" />
             <select required className={inp} value={region} onChange={(e) => { setRegion(e.target.value); setCity(""); }}><option value="">{t("region")}</option>{Object.keys(CITIES).map((r) => <option key={r}>{r}</option>)}</select>
-            <select required className={inp} value={city} disabled={!region} onChange={(e) => { setCity(e.target.value); setGarage(""); }}><option value="">{t("city")}</option>{region && CITIES[region].map((c) => <option key={c}>{c}</option>)}</select>
+            <select required className={inp} value={city} disabled={!region} onChange={(e) => { setCity(e.target.value); setGarage(""); }}><option value="">{t("city")}</option>{region && CITIES[region]!.map((c) => <option key={c}>{c}</option>)}</select>
             {mode === "ship" && <input required className={`${inp} sm:col-span-2`} placeholder={t("address")} />}
           </div>
           {mode === "install" && (
@@ -84,8 +84,8 @@ function Cart() {
           )}
           <h2 className="font-display text-lg font-bold">{t("payment")}</h2>
           <div className="grid gap-2 sm:grid-cols-3">
-            {[["cod", "💵 " + t("cod")], ["cmi", "💳 " + t("card")], ["wallet", "📱 " + t("wallet")]].map(([k, l]) => (
-              <button type="button" key={k} onClick={() => setPay(k)} className={`rounded-lg border p-3 text-sm font-semibold ${pay === k ? "border-primary bg-primary/10" : ""}`}>{l}</button>
+            {([["cod", "💵 " + t("cod")], ["cmi", "💳 " + t("card")], ["wallet", "📱 " + t("wallet")]].map(([k, l]) => (
+              <button type="button" key={k} onClick={() => setPay(k!)} className={`rounded-lg border p-3 text-sm font-semibold ${pay === k ? "border-primary bg-primary/10" : ""}`}>{l}</button>
             ))}
           </div>
           {pay === "cmi" && <div className="grid grid-cols-3 gap-2"><input className={`${inp} col-span-3`} placeholder="•••• •••• •••• ••••" /><input className={inp} placeholder="MM/AA" /><input className={inp} placeholder="CVV" /></div>}

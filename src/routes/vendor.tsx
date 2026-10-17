@@ -39,7 +39,7 @@ function Vendor() {
       {open && (
         <form className="mt-3 grid gap-2 rounded-xl border bg-card p-4 sm:grid-cols-3" onSubmit={(e) => {
           e.preventDefault(); const f = new FormData(e.currentTarget);
-          setItems([{ ...PRODUCTS[0], id: "n" + Date.now(), name: { fr: String(f.get("n")), ar: String(f.get("n")) }, brand: String(f.get("b")), oem: String(f.get("o")), price: Number(f.get("p")), stock: Number(f.get("s")), condition: f.get("c") as Product["condition"], category: String(f.get("cat")), oldPrice: undefined }, ...items]);
+          setItems([{ ...PRODUCTS[0]!, id: "n" + Date.now(), name: { fr: String(f.get("n")), ar: String(f.get("n")) }, brand: String(f.get("b")), oem: String(f.get("o")), price: Number(f.get("p")), stock: Number(f.get("s")), condition: f.get("c") as Product["condition"], category: String(f.get("cat")), oldPrice: undefined }, ...items]);
           setOpen(false);
         }}>
           <input name="n" required placeholder="Nom de la pièce" className={inp} />

@@ -5,7 +5,7 @@ import { ProductCard } from "@/components/Shell";
 
 type S = { q?: string | undefined; cat?: string | undefined; cond?: string | undefined; fit?: boolean | undefined };
 export const Route = createFileRoute("/catalog")({
-  validateSearch: (s: Record<string, unknown>): S => ({
+  validateSearch: (s: { q?: unknown; cat?: unknown; cond?: unknown; fit?: unknown }): S => ({
     q: s.q ? String(s.q) : undefined, cat: s.cat ? String(s.cat) : undefined,
     cond: s.cond ? String(s.cond) : undefined, fit: s.fit === true || s.fit === "true" ? true : undefined,
   }),

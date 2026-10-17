@@ -55,8 +55,8 @@ export function FitmentBar() {
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-2 px-4 py-2 sm:grid-cols-5">
         <select className={sel} value={year} onChange={(e) => setYear(Number(e.target.value))}><option value="">{t("year")}</option>{YEARS.map((y) => <option key={y}>{y}</option>)}</select>
         <select className={sel} disabled={!year} value={make} onChange={(e) => { setMake(e.target.value); setModel(""); setEngine(""); }}><option value="">{t("make")}</option>{Object.keys(CATALOG).map((m) => <option key={m}>{m}</option>)}</select>
-        <select className={sel} disabled={!make} value={model} onChange={(e) => { setModel(e.target.value); setEngine(""); }}><option value="">{t("model")}</option>{make && Object.keys(CATALOG[make]).map((m) => <option key={m}>{m}</option>)}</select>
-        <select className={sel} disabled={!model} value={engine} onChange={(e) => setEngine(e.target.value)}><option value="">{t("engine")}</option>{model && CATALOG[make][model].map((m) => <option key={m}>{m}</option>)}</select>
+        <select className={sel} disabled={!make} value={model} onChange={(e) => { setModel(e.target.value); setEngine(""); }}><option value="">{t("model")}</option>{make && Object.keys(CATALOG[make]!).map((m) => <option key={m}>{m}</option>)}</select>
+        <select className={sel} disabled={!model} value={engine} onChange={(e) => setEngine(e.target.value)}><option value="">{t("engine")}</option>{model && CATALOG[make]![model]!.map((m) => <option key={m}>{m}</option>)}</select>
         <button disabled={!engine} onClick={() => { setVehicle({ year: Number(year), make, model, engine }); nav({ to: "/catalog" }); }} className="col-span-2 rounded-md bg-accent px-3 py-2 text-sm font-bold text-accent-foreground disabled:opacity-50 sm:col-span-1">{t("findParts")}</button>
       </div>
     </div>
