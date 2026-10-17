@@ -1,8 +1,9 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { Car, Search, ShoppingCart, User, Store, X, CheckCircle2, XCircle, Star, BadgeCheck } from "lucide-react";
+import { Car, Search, ShoppingCart, User, Store, X, CheckCircle2, XCircle, Star, BadgeCheck, CircleHelp } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useStore } from "@/lib/store";
-import { CATALOG, YEARS, fitsVehicle, mad, vendorOf, type Product } from "@/lib/data";
+import { CATALOG, YEARS, fitsVehicle, isValidVehicle, mad, vendorOf, type Product } from "@/lib/data";
 
 export function Header() {
   const { t, lang, setLang, cart } = useStore();
@@ -15,8 +16,8 @@ export function Header() {
         <Link to="/" className="font-display text-xl font-extrabold tracking-tight">Pièce<span className="text-accent">.ma</span></Link>
         <form className="flex flex-1 items-center rounded-lg bg-background text-foreground" onSubmit={(e) => { e.preventDefault(); nav({ to: "/catalog", search: { q } }); }}>
           <Search className="mx-3 size-4 text-muted-foreground" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search")} className="w-full bg-transparent py-2.5 text-sm outline-none" />
-          <button className="rounded-e-lg bg-accent px-4 py-2.5 text-sm font-semibold text-accent-foreground">OK</button>
+          <input aria-label={t("search")} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search")} className="w-full bg-transparent py-2.5 text-sm outline-none" />
+          <Button type="submit" size="icon" aria-label={t("search")} className="rounded-s-none bg-accent text-accent-foreground"><Search /></Button>
         </form>
         <button onClick={() => setLang(lang === "fr" ? "ar" : "fr")} className="rounded-md border border-primary-foreground/30 px-2 py-1 text-xs font-bold">{lang === "fr" ? "العربية" : "FR"}</button>
         <Link to="/account" className="hidden sm:block" aria-label={t("account")}><User className="size-5" /></Link>
@@ -53,11 +54,11 @@ export function FitmentBar() {
   return (
     <div className="bg-secondary">
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-2 px-4 py-2 sm:grid-cols-5">
-        <select className={sel} value={year} onChange={(e) => setYear(Number(e.target.value))}><option value="">{t("year")}</option>{YEARS.map((y) => <option key={y}>{y}</option>)}</select>
-        <select className={sel} disabled={!year} value={make} onChange={(e) => { setMake(e.target.value); setModel(""); setEngine(""); }}><option value="">{t("make")}</option>{Object.keys(CATALOG).map((m) => <option key={m}>{m}</option>)}</select>
-        <select className={sel} disabled={!make} value={model} onChange={(e) => { setModel(e.target.value); setEngine(""); }}><option value="">{t("model")}</option>{make && Object.keys(CATALOG[make]!).map((m) => <option key={m}>{m}</option>)}</select>
-        <select className={sel} disabled={!model} value={engine} onChange={(e) => setEngine(e.target.value)}><option value="">{t("engine")}</option>{model && CATALOG[make]![model]!.map((m) => <option key={m}>{m}</option>)}</select>
-        <button disabled={!engine} onClick={() => { setVehicle({ year: Number(year), make, model, engine }); nav({ to: "/catalog" }); }} className="col-span-2 rounded-md bg-accent px-3 py-2 text-sm font-bold text-accent-foreground disabled:opacity-50 sm:col-span-1">{t("findParts")}</button>
+        <select aria-label={t("year")} className={sel} value={year} onChange={(e) => { setYear(e.target.value ? Number(e.target.value) : ""); setMake(""); setModel(""); setEngine(""); }}><option value="">{t("year")}</option>{YEARS.map((y) => <option key={y}>{y}</option>)}</select>
+        <select aria-label={t("make")} className={sel} disabled={!year} value={make} onChange={(e) => { setMake(e.target.value); setModel(""); setEngine(""); }}><option value="">{t("make")}</option>{Object.keys(CATALOG).map((m) => <option key={m}>{m}</option>)}</select>
+        <select aria-label={t("model")} className={sel} disabled={!make} value={model} onChange={(e) => { setModel(e.target.value); setEngine(""); }}><option value="">{t("model")}</option>{Object.keys(CATALOG[make] ?? {}).map((m) => <option key={m}>{m}</option>)}</select>
+        <select aria-label={t("engine")} className={sel} disabled={!model} value={engine} onChange={(e) => setEngine(e.target.value)}><option value="">{t("engine")}</option>{(CATALOG[make]?.[model] ?? []).map((m) => <option key={m}>{m}</option>)}</select>
+        <Button disabled={!isValidVehicle({ year: Number(year), make, model, engine })} onClick={() => { const next = { year: Number(year), make, model, engine }; if (!isValidVehicle(next)) return; setVehicle(next); nav({ to: "/catalog", search: { q: undefined, cat: undefined, cond: undefined, fit: undefined } }); }} className="col-span-2 bg-accent text-accent-foreground sm:col-span-1">{t("findParts")}</Button>
       </div>
     </div>
   );
@@ -66,7 +67,8 @@ export function FitmentBar() {
 export function FitBadge({ p }: { p: Product }) {
   const { vehicle, t } = useStore();
   const f = fitsVehicle(p, vehicle);
-  if (f === null) return null;
+  if (!vehicle) return null;
+  if (f === null) return <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground"><CircleHelp className="size-3" />{t("fitUnknown")}</span>;
   return f ? (
     <span className="inline-flex items-center gap-1 rounded-full bg-success/15 px-2 py-0.5 text-[11px] font-semibold text-success"><CheckCircle2 className="size-3" />{t("fits")}</span>
   ) : (
