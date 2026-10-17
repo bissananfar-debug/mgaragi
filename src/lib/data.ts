@@ -24,7 +24,7 @@ export const VENDORS: Vendor[] = [
 ];
 
 export type Product = {
-  id: string; name: { fr: string; ar: string }; brand: string; oem: string; price: number; oldPrice?: number;
+  id: string; name: { fr: string; ar: string }; brand: string; oem: string; price: number; oldPrice?: number | undefined;
   condition: Condition; category: string; image: string; vendorId: string; stock: number;
   fits: string[]; // "Make|Model" or "*"
   specs: Record<string, string>;

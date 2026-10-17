@@ -3,7 +3,7 @@ import { useStore } from "@/lib/store";
 import { CATEGORIES, PRODUCTS, fitsVehicle } from "@/lib/data";
 import { ProductCard } from "@/components/Shell";
 
-type S = { q?: string; cat?: string; cond?: string; fit?: boolean };
+type S = { q?: string | undefined; cat?: string | undefined; cond?: string | undefined; fit?: boolean | undefined };
 export const Route = createFileRoute("/catalog")({
   validateSearch: (s: Record<string, unknown>): S => ({
     q: s.q ? String(s.q) : undefined, cat: s.cat ? String(s.cat) : undefined,
