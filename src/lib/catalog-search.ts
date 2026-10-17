@@ -1,6 +1,6 @@
 import { fitsVehicle, type Product, type Vehicle } from "./data";
 
-export type CatalogFilters = { q?: string; cat?: string; cond?: string; fit?: boolean };
+export type CatalogFilters = { q?: string | undefined; cat?: string | undefined; cond?: string | undefined; fit?: boolean | undefined };
 
 export function normalizeText(value: string): string {
   return value.normalize("NFKD").replace(/\p{M}/gu, "")
