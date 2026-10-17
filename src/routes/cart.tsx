@@ -84,7 +84,7 @@ function Cart() {
           )}
           <h2 className="font-display text-lg font-bold">{t("payment")}</h2>
           <div className="grid gap-2 sm:grid-cols-3">
-            {([["cod", "💵 " + t("cod")], ["cmi", "💳 " + t("card")], ["wallet", "📱 " + t("wallet")]].map(([k, l]) => (
+            {[["cod", "💵 " + t("cod")], ["cmi", "💳 " + t("card")], ["wallet", "📱 " + t("wallet")]].map(([k, l]) => (
               <button type="button" key={k} onClick={() => setPay(k!)} className={`rounded-lg border p-3 text-sm font-semibold ${pay === k ? "border-primary bg-primary/10" : ""}`}>{l}</button>
             ))}
           </div>
