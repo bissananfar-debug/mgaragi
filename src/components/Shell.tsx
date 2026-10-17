@@ -1,0 +1,121 @@
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { Car, Search, ShoppingCart, User, Store, X, CheckCircle2, XCircle, Star, BadgeCheck } from "lucide-react";
+import { useStore } from "@/lib/store";
+import { CATALOG, YEARS, fitsVehicle, mad, vendorOf, type Product } from "@/lib/data";
+
+export function Header() {
+  const { t, lang, setLang, cart } = useStore();
+  const [q, setQ] = useState("");
+  const nav = useNavigate();
+  const count = cart.reduce((s, c) => s + c.qty, 0);
+  return (
+    <header className="sticky top-0 z-40 bg-primary text-primary-foreground shadow-md">
+      <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3">
+        <Link to="/" className="font-display text-xl font-extrabold tracking-tight">Pièce<span className="text-accent">.ma</span></Link>
+        <form className="flex flex-1 items-center rounded-lg bg-background text-foreground" onSubmit={(e) => { e.preventDefault(); nav({ to: "/catalog", search: { q } }); }}>
+          <Search className="mx-3 size-4 text-muted-foreground" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search")} className="w-full bg-transparent py-2.5 text-sm outline-none" />
+          <button className="rounded-e-lg bg-accent px-4 py-2.5 text-sm font-semibold text-accent-foreground">OK</button>
+        </form>
+        <button onClick={() => setLang(lang === "fr" ? "ar" : "fr")} className="rounded-md border border-primary-foreground/30 px-2 py-1 text-xs font-bold">{lang === "fr" ? "العربية" : "FR"}</button>
+        <Link to="/account" className="hidden sm:block" aria-label={t("account")}><User className="size-5" /></Link>
+        <Link to="/vendor" className="hidden sm:block" aria-label={t("vendor")}><Store className="size-5" /></Link>
+        <Link to="/cart" className="relative" aria-label={t("cart")}>
+          <ShoppingCart className="size-5" />
+          {count > 0 && <span className="absolute -end-2 -top-2 rounded-full bg-accent px-1.5 text-[10px] font-bold text-accent-foreground">{count}</span>}
+        </Link>
+      </div>
+      <FitmentBar />
+    </header>
+  );
+}
+
+export function FitmentBar() {
+  const { t, vehicle, setVehicle } = useStore();
+  const [year, setYear] = useState<number | "">("");
+  const [make, setMake] = useState("");
+  const [model, setModel] = useState("");
+  const [engine, setEngine] = useState("");
+  const nav = useNavigate();
+  const sel = "rounded-md bg-background px-2 py-2 text-sm text-foreground disabled:opacity-50";
+  if (vehicle)
+    return (
+      <div className="bg-secondary text-secondary-foreground">
+        <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-2 text-sm">
+          <Car className="size-4 text-primary" />
+          <span className="font-semibold">{t("myVehicle")}:</span>
+          <span>{vehicle.year} {vehicle.make} {vehicle.model} · {vehicle.engine}</span>
+          <button onClick={() => setVehicle(null)} className="ms-auto flex items-center gap-1 text-xs font-semibold text-primary"><X className="size-3" />{t("change")}</button>
+        </div>
+      </div>
+    );
+  return (
+    <div className="bg-secondary">
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-2 px-4 py-2 sm:grid-cols-5">
+        <select className={sel} value={year} onChange={(e) => setYear(Number(e.target.value))}><option value="">{t("year")}</option>{YEARS.map((y) => <option key={y}>{y}</option>)}</select>
+        <select className={sel} disabled={!year} value={make} onChange={(e) => { setMake(e.target.value); setModel(""); setEngine(""); }}><option value="">{t("make")}</option>{Object.keys(CATALOG).map((m) => <option key={m}>{m}</option>)}</select>
+        <select className={sel} disabled={!make} value={model} onChange={(e) => { setModel(e.target.value); setEngine(""); }}><option value="">{t("model")}</option>{make && Object.keys(CATALOG[make]).map((m) => <option key={m}>{m}</option>)}</select>
+        <select className={sel} disabled={!model} value={engine} onChange={(e) => setEngine(e.target.value)}><option value="">{t("engine")}</option>{model && CATALOG[make][model].map((m) => <option key={m}>{m}</option>)}</select>
+        <button disabled={!engine} onClick={() => { setVehicle({ year: Number(year), make, model, engine }); nav({ to: "/catalog" }); }} className="col-span-2 rounded-md bg-accent px-3 py-2 text-sm font-bold text-accent-foreground disabled:opacity-50 sm:col-span-1">{t("findParts")}</button>
+      </div>
+    </div>
+  );
+}
+
+export function FitBadge({ p }: { p: Product }) {
+  const { vehicle, t } = useStore();
+  const f = fitsVehicle(p, vehicle);
+  if (f === null) return null;
+  return f ? (
+    <span className="inline-flex items-center gap-1 rounded-full bg-success/15 px-2 py-0.5 text-[11px] font-semibold text-success"><CheckCircle2 className="size-3" />{t("fits")}</span>
+  ) : (
+    <span className="inline-flex items-center gap-1 rounded-full bg-destructive/15 px-2 py-0.5 text-[11px] font-semibold text-destructive"><XCircle className="size-3" />{t("notFits")}</span>
+  );
+}
+
+export function ConditionTag({ c }: { c: Product["condition"] }) {
+  const { t } = useStore();
+  const cls = c === "oem" ? "bg-primary text-primary-foreground" : c === "used" ? "bg-foreground text-background" : "bg-accent text-accent-foreground";
+  return <span className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${cls}`}>{t(c)}</span>;
+}
+
+export function ProductCard({ p }: { p: Product }) {
+  const { lang, addToCart } = useStore();
+  const v = vendorOf(p);
+  const off = p.oldPrice ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
+  return (
+    <div className="group flex flex-col overflow-hidden rounded-xl border bg-card transition hover:shadow-lg">
+      <Link to="/product/$id" params={{ id: p.id }} className="relative block aspect-square overflow-hidden bg-muted">
+        <img src={p.image} alt={p.name[lang]} loading="lazy" width={816} height={816} className="size-full object-cover transition group-hover:scale-105" />
+        <div className="absolute start-2 top-2"><ConditionTag c={p.condition} /></div>
+        {off > 0 && <span className="absolute end-2 top-2 rounded bg-destructive px-1.5 py-0.5 text-xs font-bold text-destructive-foreground">-{off}%</span>}
+      </Link>
+      <div className="flex flex-1 flex-col gap-1.5 p-3">
+        <div className="text-[11px] font-semibold uppercase text-muted-foreground">{p.brand} · OEM {p.oem}</div>
+        <Link to="/product/$id" params={{ id: p.id }} className="line-clamp-2 text-sm font-medium">{p.name[lang]}</Link>
+        <FitBadge p={p} />
+        <div className="mt-auto flex items-baseline gap-2">
+          <span className="text-lg font-extrabold">{mad(p.price)}</span>
+          {p.oldPrice && <span className="text-xs text-muted-foreground line-through">{mad(p.oldPrice)}</span>}
+        </div>
+        <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
+          {v.verified && <BadgeCheck className="size-3 text-primary" />}{v.name} · <Star className="size-3 fill-accent text-accent" />{v.rating}
+        </div>
+        <button onClick={() => addToCart(p.id)} className="mt-1 rounded-md bg-accent py-2 text-sm font-bold text-accent-foreground hover:opacity-90">+ 🛒</button>
+      </div>
+    </div>
+  );
+}
+
+export function Footer() {
+  return (
+    <footer className="mt-16 border-t bg-card">
+      <div className="mx-auto max-w-7xl px-4 py-8 text-sm text-muted-foreground">
+        <div className="font-display text-lg font-bold text-foreground">Pièce<span className="text-accent">.ma</span></div>
+        <p>Marketplace de pièces auto & moto · Casablanca · Rabat · Marrakech · Fès · Tanger · Agadir</p>
+        <p className="mt-2">COD · CMI · Wallet — © 2026</p>
+      </div>
+    </footer>
+  );
+}
