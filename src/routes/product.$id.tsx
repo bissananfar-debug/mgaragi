@@ -12,6 +12,8 @@ export const Route = createFileRoute("/product/$id")({
     { name: "description", content: `${loaderData.name.fr} ${loaderData.brand}, OEM ${loaderData.oem}. Livraison partout au Maroc.` },
     { property: "og:title", content: `${loaderData.name.fr} — Pièce.ma` },
     { property: "og:description", content: `OEM ${loaderData.oem} · ${loaderData.price} MAD` },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
   ] : [{ title: "Pièce introuvable" }, { name: "robots", content: "noindex" }] }),
   component: ProductPage,
 });
@@ -50,7 +52,7 @@ function ProductPage() {
           <h2 className="mt-5 font-semibold">{t("specs")}</h2>
           <table className="mt-2 w-full text-sm"><tbody>
             {Object.entries({ OEM: p.oem, Marque: p.brand, ...p.specs }).map(([k, val]) => <tr key={k} className="border-b"><td className="py-1.5 text-muted-foreground">{k}</td><td className="py-1.5 font-medium">{val}</td></tr>)}
-            <tr><td className="py-1.5 text-muted-foreground">Compatibilité</td><td className="py-1.5 font-medium">{p.fits.includes("*") ? "Universel" : p.fits.map((f) => f.replace("|", " ")).join(", ")}</td></tr>
+            <tr><td className="py-1.5 text-muted-foreground">{t("compatibility")}</td><td className="py-1.5 font-medium">{p.fits.includes("*") ? t("fitUnknown") : <>{p.fits.map((f) => f.replace("|", " ")).join(", ")}<span className="mt-1 block text-xs text-muted-foreground">{t("modelListing")}</span></>}</td></tr>
           </tbody></table>
         </div>
       </div>

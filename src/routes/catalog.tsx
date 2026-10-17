@@ -1,6 +1,8 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useStore } from "@/lib/store";
-import { CATEGORIES, PRODUCTS, fitsVehicle } from "@/lib/data";
+import { CATEGORIES, PRODUCTS } from "@/lib/data";
+import { searchCatalog } from "@/lib/catalog-search";
+import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/Shell";
 
 type S = { q?: string | undefined; cat?: string | undefined; cond?: string | undefined; fit?: boolean | undefined };
@@ -14,6 +16,8 @@ export const Route = createFileRoute("/catalog")({
     { name: "description", content: "Recherchez par véhicule, catégorie ou numéro OEM parmi des milliers de pièces." },
     { property: "og:title", content: "Catalogue — Pièce.ma" },
     { property: "og:description", content: "Pièces neuves, adaptables et d'occasion au Maroc." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
   ] }),
   component: Catalog,
 });
@@ -22,24 +26,20 @@ function Catalog() {
   const s = Route.useSearch();
   const nav = useNavigate({ from: "/catalog" });
   const { t, lang, vehicle } = useStore();
-  const q = (s.q ?? "").toLowerCase().replace(/\s/g, "");
-  const list = PRODUCTS.filter((p) =>
-    (!q || [p.name.fr, p.name.ar, p.brand, p.oem].some((x) => x.toLowerCase().replace(/\s/g, "").includes(q))) &&
-    (!s.cat || p.category === s.cat) && (!s.cond || p.condition === s.cond) &&
-    (!s.fit || fitsVehicle(p, vehicle) !== false)
-  ).sort((a, b) => Number(fitsVehicle(b, vehicle) ?? 0) - Number(fitsVehicle(a, vehicle) ?? 0));
+  const list = searchCatalog(PRODUCTS, s, vehicle);
   const chip = (on: boolean) => `rounded-full border px-3 py-1 text-sm ${on ? "border-primary bg-primary text-primary-foreground" : "bg-card"}`;
   return (
     <div className="mx-auto max-w-7xl px-4 py-6">
       <div className="flex flex-wrap gap-2">
-        <button className={chip(!s.cat)} onClick={() => nav({ search: { ...s, cat: undefined } })}>{t("all")}</button>
-        {CATEGORIES.map((c) => <button key={c.id} className={chip(s.cat === c.id)} onClick={() => nav({ search: { ...s, cat: c.id } })}>{c[lang]}</button>)}
+        <Button variant="outline" className={chip(!s.cat)} onClick={() => nav({ search: { ...s, cat: undefined } })}>{t("all")}</Button>
+        {CATEGORIES.map((c) => <Button variant="outline" key={c.id} className={chip(s.cat === c.id)} onClick={() => nav({ search: { ...s, cat: c.id } })}>{c[lang]}</Button>)}
       </div>
       <div className="mt-2 flex flex-wrap gap-2">
-        {(["oem", "adaptable", "used"] as const).map((c) => <button key={c} className={chip(s.cond === c)} onClick={() => nav({ search: { ...s, cond: s.cond === c ? undefined : c } })}>{t(c)}</button>)}
-        {vehicle && <button className={chip(!!s.fit)} onClick={() => nav({ search: { ...s, fit: s.fit ? undefined : true } })}>✓ {t("fits")}</button>}
+        {(["oem", "adaptable", "used"] as const).map((c) => <Button variant="outline" key={c} className={chip(s.cond === c)} onClick={() => nav({ search: { ...s, cond: s.cond === c ? undefined : c } })}>{t(c)}</Button>)}
+        {vehicle && <Button variant="outline" className={chip(!!s.fit)} onClick={() => nav({ search: { ...s, fit: s.fit ? undefined : true } })}>✓ {t("fits")}</Button>}
       </div>
       <p className="mt-4 text-sm text-muted-foreground">{list.length} {t("results")}{s.q ? ` · “${s.q}”` : ""}</p>
+      {list.length === 0 && <div className="py-8 text-center"><p>{s.fit ? vehicle ? t("fitUnknown") : t("selectVehicle") : t("noResults")}</p><Button variant="link" onClick={() => nav({ search: { q: undefined, cat: undefined, cond: undefined, fit: undefined } })}>{t("resetFilters")}</Button></div>}
       <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">{list.map((p) => <ProductCard key={p.id} p={p} />)}</div>
     </div>
   );
