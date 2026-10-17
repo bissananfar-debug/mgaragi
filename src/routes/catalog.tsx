@@ -16,6 +16,8 @@ export const Route = createFileRoute("/catalog")({
     { name: "description", content: "Recherchez par véhicule, catégorie ou numéro OEM parmi des milliers de pièces." },
     { property: "og:title", content: "Catalogue — Pièce.ma" },
     { property: "og:description", content: "Pièces neuves, adaptables et d'occasion au Maroc." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
   ] }),
   component: Catalog,
 });

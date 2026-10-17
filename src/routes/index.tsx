@@ -12,6 +12,8 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Marketplace multi-vendeurs de pièces auto et moto au Maroc : neuf d'origine, adaptable et occasion certifiée. Paiement à la livraison." },
       { property: "og:title", content: "Pièce.ma — Pièces auto & moto au Maroc" },
       { property: "og:description", content: "Trouvez la pièce compatible avec votre véhicule, livrée partout au Maroc." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Home,

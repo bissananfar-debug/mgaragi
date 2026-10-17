@@ -12,6 +12,8 @@ export const Route = createFileRoute("/product/$id")({
     { name: "description", content: `${loaderData.name.fr} ${loaderData.brand}, OEM ${loaderData.oem}. Livraison partout au Maroc.` },
     { property: "og:title", content: `${loaderData.name.fr} — Pièce.ma` },
     { property: "og:description", content: `OEM ${loaderData.oem} · ${loaderData.price} MAD` },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
   ] : [{ title: "Pièce introuvable" }, { name: "robots", content: "noindex" }] }),
   component: ProductPage,
 });

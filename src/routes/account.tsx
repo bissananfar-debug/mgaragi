@@ -10,6 +10,8 @@ export const Route = createFileRoute("/account")({
     { name: "description", content: "Mon garage, suivi des commandes et retours." },
     { property: "og:title", content: "Mon compte — Pièce.ma" },
     { property: "og:description", content: "Gérez vos véhicules et commandes." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
   ] }),
   component: Account,
 });

@@ -10,6 +10,8 @@ export const Route = createFileRoute("/cart")({
     { name: "description", content: "Finalisez votre commande : paiement à la livraison, CMI ou portefeuille mobile." },
     { property: "og:title", content: "Panier — Pièce.ma" },
     { property: "og:description", content: "Livraison partout au Maroc ou chez un garage partenaire." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
   ] }),
   component: Cart,
 });

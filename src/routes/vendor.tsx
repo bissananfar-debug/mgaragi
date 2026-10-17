@@ -11,6 +11,8 @@ export const Route = createFileRoute("/vendor")({
     { name: "description", content: "Publiez vos pièces, gérez votre stock et vos ventes sur Pièce.ma." },
     { property: "og:title", content: "Espace vendeur — Pièce.ma" },
     { property: "og:description", content: "Vendez vos pièces auto et moto partout au Maroc." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
   ] }),
   component: Vendor,
 });
