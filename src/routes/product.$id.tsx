@@ -1,0 +1,62 @@
+import { createFileRoute, notFound, Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { BadgeCheck, Star, Wrench, Truck } from "lucide-react";
+import { useStore } from "@/lib/store";
+import { PRODUCTS, vendorOf, mad } from "@/lib/data";
+import { FitBadge, ConditionTag, ProductCard } from "@/components/Shell";
+
+export const Route = createFileRoute("/product/$id")({
+  loader: ({ params }) => { const p = PRODUCTS.find((x) => x.id === params.id); if (!p) throw notFound(); return p; },
+  head: ({ loaderData }) => ({ meta: loaderData ? [
+    { title: `${loaderData.name.fr} ${loaderData.brand} — Pièce.ma` },
+    { name: "description", content: `${loaderData.name.fr} ${loaderData.brand}, OEM ${loaderData.oem}. Livraison partout au Maroc.` },
+    { property: "og:title", content: `${loaderData.name.fr} — Pièce.ma` },
+    { property: "og:description", content: `OEM ${loaderData.oem} · ${loaderData.price} MAD` },
+  ] : [{ title: "Pièce introuvable" }, { name: "robots", content: "noindex" }] }),
+  component: ProductPage,
+});
+
+function ProductPage() {
+  const p = Route.useLoaderData();
+  const { lang, t, addToCart, vehicle } = useStore();
+  const [zoom, setZoom] = useState(false);
+  const [pos, setPos] = useState("50% 50%");
+  const v = vendorOf(p);
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-6">
+      <div className="grid gap-8 md:grid-cols-2">
+        <div className="aspect-square cursor-zoom-in overflow-hidden rounded-2xl border bg-card"
+          onMouseEnter={() => setZoom(true)} onMouseLeave={() => setZoom(false)}
+          onMouseMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); setPos(`${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`); }}>
+          <img src={p.image} alt={p.name[lang]} className="size-full object-cover transition-transform duration-200" style={{ transform: zoom ? "scale(2)" : "none", transformOrigin: pos }} />
+        </div>
+        <div>
+          <div className="flex items-center gap-2"><ConditionTag c={p.condition} /><span className="text-sm font-semibold text-muted-foreground">{p.brand}</span></div>
+          <h1 className="font-display mt-2 text-2xl font-extrabold">{p.name[lang]}</h1>
+          <p className="mt-1 font-mono text-sm text-muted-foreground">OEM: {p.oem}</p>
+          <div className="mt-3">{vehicle ? <FitBadge p={p} /> : <a href="#top" onClick={() => window.scrollTo(0, 0)} className="text-sm font-semibold text-primary underline">{t("checkFit")} — {t("selectVehicle")}</a>}</div>
+          <div className="mt-4 flex items-baseline gap-3"><span className="text-3xl font-extrabold">{mad(p.price)}</span>{p.oldPrice && <span className="text-muted-foreground line-through">{mad(p.oldPrice)}</span>}</div>
+          <p className="mt-1 text-sm text-success">{t("stock")}: {p.stock}</p>
+          <button onClick={() => addToCart(p.id)} className="mt-4 w-full rounded-lg bg-accent py-3 font-bold text-accent-foreground">{t("addCart")}</button>
+          <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
+            <div className="flex items-center gap-2 rounded-lg bg-secondary p-2"><Truck className="size-4 text-primary" />{t("cod")}</div>
+            <div className="flex items-center gap-2 rounded-lg bg-secondary p-2"><Wrench className="size-4 text-primary" />{t("install")}</div>
+          </div>
+          <div className="mt-5 rounded-xl border bg-card p-4">
+            <div className="text-xs text-muted-foreground">{t("soldBy")}</div>
+            <div className="flex items-center gap-2 font-semibold">{v.name}{v.verified && <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 text-[11px] text-primary"><BadgeCheck className="size-3" />{t("verified")}</span>}</div>
+            <div className="mt-1 flex items-center gap-1 text-sm"><Star className="size-4 fill-accent text-accent" />{v.rating} · {v.reviews} avis · {v.city}</div>
+          </div>
+          <h2 className="mt-5 font-semibold">{t("specs")}</h2>
+          <table className="mt-2 w-full text-sm"><tbody>
+            {Object.entries({ OEM: p.oem, Marque: p.brand, ...p.specs }).map(([k, val]) => <tr key={k} className="border-b"><td className="py-1.5 text-muted-foreground">{k}</td><td className="py-1.5 font-medium">{val}</td></tr>)}
+            <tr><td className="py-1.5 text-muted-foreground">Compatibilité</td><td className="py-1.5 font-medium">{p.fits.includes("*") ? "Universel" : p.fits.map((f) => f.replace("|", " ")).join(", ")}</td></tr>
+          </tbody></table>
+        </div>
+      </div>
+      <h2 className="font-display mt-10 text-xl font-bold">+</h2>
+      <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">{PRODUCTS.filter((x) => x.category === p.category && x.id !== p.id).slice(0, 4).map((x) => <ProductCard key={x.id} p={x} />)}</div>
+      <Link to="/catalog" className="mt-6 inline-block text-sm text-primary">← Catalogue</Link>
+    </div>
+  );
+}
