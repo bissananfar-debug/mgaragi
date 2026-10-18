@@ -14,16 +14,302 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      order_items: {
+        Row: {
+          id: string
+          name: string
+          oem: string
+          order_id: string
+          product_id: string
+          qty: number
+          unit_price: number
+          vendor_id: string | null
+        }
+        Insert: {
+          id?: string
+          name: string
+          oem?: string
+          order_id: string
+          product_id: string
+          qty: number
+          unit_price: number
+          vendor_id?: string | null
+        }
+        Update: {
+          id?: string
+          name?: string
+          oem?: string
+          order_id?: string
+          product_id?: string
+          qty?: number
+          unit_price?: number
+          vendor_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_items_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orders: {
+        Row: {
+          address: string | null
+          buyer_email: string
+          buyer_name: string
+          city: string
+          code: string
+          created_at: string
+          delivery_mode: string
+          garage_id: string | null
+          id: string
+          install_fee: number
+          payment_method: string
+          phone: string
+          region: string
+          shipping: number
+          status: string
+          subtotal: number
+          total: number
+          user_id: string | null
+        }
+        Insert: {
+          address?: string | null
+          buyer_email: string
+          buyer_name: string
+          city: string
+          code: string
+          created_at?: string
+          delivery_mode: string
+          garage_id?: string | null
+          id?: string
+          install_fee?: number
+          payment_method: string
+          phone: string
+          region: string
+          shipping: number
+          status?: string
+          subtotal: number
+          total: number
+          user_id?: string | null
+        }
+        Update: {
+          address?: string | null
+          buyer_email?: string
+          buyer_name?: string
+          city?: string
+          code?: string
+          created_at?: string
+          delivery_mode?: string
+          garage_id?: string | null
+          id?: string
+          install_fee?: number
+          payment_method?: string
+          phone?: string
+          region?: string
+          shipping?: number
+          status?: string
+          subtotal?: number
+          total?: number
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      products: {
+        Row: {
+          active: boolean
+          brand: string
+          category: string
+          condition: string
+          created_at: string
+          fits: string[]
+          id: string
+          name_ar: string | null
+          name_fr: string
+          oem: string
+          old_price: number | null
+          price: number
+          specs: Json
+          stock: number
+          vendor_id: string
+        }
+        Insert: {
+          active?: boolean
+          brand?: string
+          category: string
+          condition: string
+          created_at?: string
+          fits?: string[]
+          id?: string
+          name_ar?: string | null
+          name_fr: string
+          oem?: string
+          old_price?: number | null
+          price: number
+          specs?: Json
+          stock?: number
+          vendor_id: string
+        }
+        Update: {
+          active?: boolean
+          brand?: string
+          category?: string
+          condition?: string
+          created_at?: string
+          fits?: string[]
+          id?: string
+          name_ar?: string | null
+          name_fr?: string
+          oem?: string
+          old_price?: number | null
+          price?: number
+          specs?: Json
+          stock?: number
+          vendor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "products_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          address: string | null
+          city: string | null
+          created_at: string
+          email: string | null
+          full_name: string | null
+          id: string
+          phone: string | null
+          region: string | null
+          updated_at: string
+        }
+        Insert: {
+          address?: string | null
+          city?: string | null
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id: string
+          phone?: string | null
+          region?: string | null
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          city?: string | null
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id?: string
+          phone?: string | null
+          region?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      saved_vehicles: {
+        Row: {
+          created_at: string
+          engine: string
+          id: string
+          make: string
+          model: string
+          user_id: string
+          year: number
+        }
+        Insert: {
+          created_at?: string
+          engine: string
+          id?: string
+          make: string
+          model: string
+          user_id: string
+          year: number
+        }
+        Update: {
+          created_at?: string
+          engine?: string
+          id?: string
+          make?: string
+          model?: string
+          user_id?: string
+          year?: number
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      vendors: {
+        Row: {
+          city: string
+          created_at: string
+          id: string
+          name: string
+          owner_id: string
+          verified: boolean
+        }
+        Insert: {
+          city: string
+          created_at?: string
+          id?: string
+          name: string
+          owner_id: string
+          verified?: boolean
+        }
+        Update: {
+          city?: string
+          created_at?: string
+          id?: string
+          name?: string
+          owner_id?: string
+          verified?: boolean
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      is_order_vendor: {
+        Args: { _order_id: string; _user_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "vendor" | "buyer"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +436,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "vendor", "buyer"],
+    },
   },
 } as const
