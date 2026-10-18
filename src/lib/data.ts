@@ -35,6 +35,7 @@ export type Product = {
   fits: string[]; // Legacy model-level listings, not confirmed year/engine compatibility.
   verifiedFitments?: Fitment[]; // Populate only from verified supplier/manufacturer data.
   specs: Record<string, string>;
+  vendor?: Vendor | undefined; // Set for marketplace listings created by registered vendors.
 };
 
 export const CATEGORIES = [
@@ -80,7 +81,7 @@ export const GARAGES = [
   { id: "g6", name: "Garage Malabata", city: "Tanger", fee: 130, rating: 4.6 },
 ];
 
-export const vendorOf = (p: Product) => VENDORS.find((v) => v.id === p.vendorId)!;
+export const vendorOf = (p: Product): Vendor => p.vendor ?? VENDORS.find((v) => v.id === p.vendorId) ?? { id: p.vendorId, name: "—", city: "", rating: 0, reviews: 0, verified: false };
 export function fitsVehicle(p: Product, v: Vehicle | null): boolean | null {
   if (!v) return null;
   if (!isValidVehicle(v)) return null;
