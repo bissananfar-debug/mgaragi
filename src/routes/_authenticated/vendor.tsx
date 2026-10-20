@@ -1,70 +1,28 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { TrendingUp, Package, ShoppingBag, Star, Plus } from "lucide-react";
-import { useStore } from "@/lib/store";
-import { PRODUCTS, CATEGORIES, mad, type Product } from "@/lib/data";
-import { ConditionTag } from "@/components/Shell";
-
-export const Route = createFileRoute("/vendor")({
-  head: () => ({ meta: [
-    { title: "Espace vendeur — Pièce.ma" },
-    { name: "description", content: "Publiez vos pièces, gérez votre stock et vos ventes sur Pièce.ma." },
-    { property: "og:title", content: "Espace vendeur — Pièce.ma" },
-    { property: "og:description", content: "Vendez vos pièces auto et moto partout au Maroc." },
-    { property: "og:type", content: "website" },
-    { name: "twitter:card", content: "summary_large_image" },
-  ] }),
-  component: Vendor,
+import { createFileRoute } from '@tanstack/react-router';
+import { useState } from 'react';
+import { queryOptions, useSuspenseQuery, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { useStore } from '@/lib/store';
+import { CATEGORIES, CITIES, mad } from '@/lib/data';
+import { Button } from '@/components/ui/button';
+import { Plus, Save, Package } from 'lucide-react';
+const vendorOptions = queryOptions({ queryKey: ['own-vendor'], queryFn: async () => { const { data: u } = await supabase.auth.getUser(); if (!u.user) throw new Error('Connexion requise'); const { data: vendor, error } = await supabase.from('vendors').select('*').eq('owner_id', u.user.id).maybeSingle(); if (error) throw error; const { data: items, error: e } = vendor ? await supabase.from('products').select('*').eq('vendor_id', vendor.id).order('created_at', { ascending: false }) : { data: [], error: null }; if (e) throw e; const { data: sales, error: salesError } = vendor ? await supabase.from('order_items').select('qty, unit_price, order_id').eq('vendor_id', vendor.id) : { data: [], error: null }; if (salesError) throw salesError; return { vendor, items: items ?? [], sales: sales ?? [], userId: u.user.id }; } });
+export const Route = createFileRoute('/_authenticated/vendor')({
+ loader: ({ context }) => context.queryClient.ensureQueryData(vendorOptions),
+ head: () => ({ meta: [{ title: 'Espace vendeur — Pièce.ma' }, { name: 'description', content: 'Ouvrez votre boutique et gérez votre stock de pièces auto et moto.' }, { property: 'og:title', content: 'Espace vendeur — Pièce.ma' }, { property: 'og:description', content: 'Votre boutique et vos ventes au Maroc.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }] }),
+ errorComponent: () => <p role="alert" className="p-6">Impossible de charger votre boutique.</p>, notFoundComponent: () => <p>Boutique introuvable.</p>, component: Vendor,
 });
-
 function Vendor() {
-  const { t, lang } = useStore();
-  const [items, setItems] = useState<Product[]>(PRODUCTS.filter((p) => p.vendorId === "v1"));
-  const [open, setOpen] = useState(false);
-  const sales = [42, 55, 38, 70, 64, 88, 95];
-  const inp = "rounded-md border bg-background px-3 py-2 text-sm";
-  return (
-    <div className="mx-auto max-w-6xl px-4 py-6">
-      <h1 className="font-display text-2xl font-extrabold">{t("vendor")} · Auto Pièces Derb Omar</h1>
-      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {[[TrendingUp, "Ventes (30j)", mad(48230)], [ShoppingBag, "Commandes", "127"], [Package, "Produits", String(items.length)], [Star, "Note", "4.8"]].map(([I, l, v]) => { const Ic = I as typeof Star; return (
-          <div key={l as string} className="rounded-xl border bg-card p-4"><Ic className="size-5 text-primary" /><div className="mt-2 text-xs text-muted-foreground">{l as string}</div><div className="text-xl font-extrabold">{v as string}</div></div>); })}
-      </div>
-      <div className="mt-4 rounded-xl border bg-card p-4">
-        <div className="text-sm font-semibold">Ventes / semaine</div>
-        <div className="mt-3 flex h-32 items-end gap-2">{sales.map((s, i) => <div key={i} className="flex-1 rounded-t bg-primary" style={{ height: `${s}%` }} />)}</div>
-      </div>
-      <div className="mt-6 flex items-center justify-between">
-        <h2 className="font-display text-lg font-bold">Inventaire</h2>
-        <button onClick={() => setOpen(!open)} className="flex items-center gap-1 rounded-md bg-accent px-3 py-2 text-sm font-bold text-accent-foreground"><Plus className="size-4" />Ajouter</button>
-      </div>
-      {open && (
-        <form className="mt-3 grid gap-2 rounded-xl border bg-card p-4 sm:grid-cols-3" onSubmit={(e) => {
-          e.preventDefault(); const f = new FormData(e.currentTarget);
-          setItems([{ ...PRODUCTS[0]!, id: "n" + Date.now(), name: { fr: String(f.get("n")), ar: String(f.get("n")) }, brand: String(f.get("b")), oem: String(f.get("o")), price: Number(f.get("p")), stock: Number(f.get("s")), condition: f.get("c") as Product["condition"], category: String(f.get("cat")), oldPrice: undefined }, ...items]);
-          setOpen(false);
-        }}>
-          <input name="n" required placeholder="Nom de la pièce" className={inp} />
-          <input name="b" required placeholder="Marque" className={inp} />
-          <input name="o" required placeholder="N° OEM" className={inp} />
-          <input name="p" required type="number" placeholder="Prix (MAD)" className={inp} />
-          <input name="s" required type="number" placeholder="Stock" className={inp} />
-          <select name="c" className={inp}><option value="oem">{t("oem")}</option><option value="adaptable">{t("adaptable")}</option><option value="used">{t("used")}</option></select>
-          <select name="cat" className={inp}>{CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c[lang]}</option>)}</select>
-          <input type="file" accept="image/*" className={`${inp} sm:col-span-2`} />
-          <button className="rounded-md bg-primary py-2 font-semibold text-primary-foreground sm:col-span-3">Publier</button>
-        </form>
-      )}
-      <div className="mt-3 overflow-x-auto rounded-xl border bg-card">
-        <table className="w-full text-sm">
-          <thead className="bg-secondary text-start"><tr><th className="p-3 text-start">Produit</th><th className="p-3 text-start">OEM</th><th className="p-3 text-start">État</th><th className="p-3 text-start">Prix</th><th className="p-3 text-start">Stock</th></tr></thead>
-          <tbody>{items.map((p) => (
-            <tr key={p.id} className="border-t">
-              <td className="p-3">{p.name[lang]}</td><td className="p-3 font-mono text-xs">{p.oem}</td><td className="p-3"><ConditionTag c={p.condition} /></td><td className="p-3">{mad(p.price)}</td>
-              <td className="p-3"><input type="number" defaultValue={p.stock} className={`w-20 ${inp} ${p.stock < 10 ? "border-destructive" : ""}`} /></td>
-            </tr>))}</tbody>
-        </table>
-      </div>
-    </div>
-  );
+ const { lang, t } = useStore(); const ar = lang === 'ar'; const { data } = useSuspenseQuery(vendorOptions); const qc = useQueryClient(); const [open, setOpen] = useState(false); const [busy, setBusy] = useState(false); const [message, setMessage] = useState('');
+ const inp = 'w-full rounded-md border bg-background px-3 py-2 text-sm';
+ async function refresh() { await qc.invalidateQueries({ queryKey: ['own-vendor'] }); await qc.invalidateQueries({ queryKey: ['market-products'] }); }
+ return <div className="mx-auto max-w-6xl px-4 py-8"><h1 className="font-display text-2xl font-bold">{data.vendor?.name ?? (ar ? 'فتح متجر بائع' : 'Ouvrir ma boutique')}</h1>
+ {message && <p role="status" className="my-3">{message}</p>}
+ {!data.vendor ? <form className="mt-6 grid max-w-lg gap-3" onSubmit={async e => { e.preventDefault(); const f = new FormData(e.currentTarget); setBusy(true); const { error } = await supabase.from('vendors').insert({ owner_id: data.userId, name: String(f.get('name')), city: String(f.get('city')) }); setBusy(false); if (error) setMessage(ar ? 'تعذر فتح المتجر.' : 'Création impossible.'); else await refresh(); }}><input name="name" aria-label="Nom de la boutique" placeholder={ar ? 'اسم المتجر' : 'Nom de la boutique'} required minLength={2} maxLength={80} className={inp} /><select name="city" aria-label="Ville du magasin" required className={inp}><option value="">{t('city')}</option>{Object.values(CITIES).flat().map(c => <option key={c}>{c}</option>)}</select><Button disabled={busy}>{ar ? 'فتح المتجر' : 'Créer ma boutique'}</Button></form> : <>
+ <div className="mt-5 flex flex-wrap gap-8 border-y py-4"><span><Package className="inline size-4" /> {data.items.length} {ar ? 'قطعة' : 'produits'}</span><span>{new Set(data.sales.map(s => s.order_id)).size} {t('orders')}</span><span>{mad(data.sales.reduce((n,s) => n + s.qty * Number(s.unit_price), 0))}</span></div>
+ <div className="mt-6 flex items-center justify-between"><h2 className="text-lg font-bold">{ar ? 'المخزون' : 'Inventaire'}</h2><Button onClick={() => setOpen(!open)}><Plus />{ar ? 'إضافة قطعة' : 'Ajouter une pièce'}</Button></div>
+ {open && <form className="mt-4 grid gap-3 border-y py-5 sm:grid-cols-3" onSubmit={async e => { e.preventDefault(); if (!data.vendor) return; const f = new FormData(e.currentTarget); setBusy(true); const { error } = await supabase.from('products').insert({ vendor_id: data.vendor.id, name_fr: String(f.get('name')), name_ar: String(f.get('name_ar')) || null, brand: String(f.get('brand')), oem: String(f.get('oem')), category: String(f.get('cat')), condition: String(f.get('condition')), price: Number(f.get('price')), stock: Number(f.get('stock')), fits: String(f.get('fits')).split(',').map(v => v.trim()).filter(Boolean) }); setBusy(false); if (error) setMessage(ar ? 'تعذر نشر القطعة.' : 'Publication impossible.'); else { setOpen(false); setMessage(ar ? 'تم نشر القطعة.' : 'Pièce publiée.'); await refresh(); } }}>
+ <input name="name" aria-label="Nom de la pièce" required placeholder="Nom de la pièce" className={inp} /><input name="name_ar" aria-label="اسم القطعة" placeholder="اسم القطعة" className={inp} /><input name="brand" required aria-label="Marque de la pièce" placeholder="Marque" className={inp} /><input name="oem" required aria-label="OEM" placeholder="OEM" className={inp} /><input name="price" required min="0.01" step="0.01" type="number" aria-label="Prix MAD" placeholder="Prix MAD" className={inp} /><input name="stock" required min="0" step="1" type="number" aria-label="Stock initial" placeholder="Stock" className={inp} /><select name="condition" className={inp}>{(['oem','adaptable','used'] as const).map(c => <option key={c} value={c}>{t(c)}</option>)}</select><select name="cat" className={inp}>{CATEGORIES.map(c => <option key={c.id} value={c.id}>{c[lang]}</option>)}</select><input name="fits" aria-label="Modèles déclarés" placeholder="Dacia|Logan, Renault|Clio" className={inp} /><Button disabled={busy}>{ar ? 'نشر القطعة' : 'Publier'}</Button></form>}
+ <div className="mt-4 overflow-x-auto"><table className="w-full text-sm"><thead className="bg-secondary"><tr>{['Produit','OEM','Prix MAD','Stock','Visible'].map(h => <th className="p-3 text-start" key={h}>{h}</th>)}</tr></thead><tbody>{data.items.map(p => <tr key={p.id} className="border-b"><td className="p-3">{ar ? p.name_ar || p.name_fr : p.name_fr}</td><td className="p-3 font-mono">{p.oem}</td><td className="p-3">{mad(Number(p.price))}</td><td className="p-3"><form className="flex gap-2" onSubmit={async e => { e.preventDefault(); setBusy(true); const f = new FormData(e.currentTarget); const { error } = await supabase.from('products').update({ stock: Number(f.get('stock')) }).eq('id', p.id).eq('vendor_id', data.vendor?.id ?? ''); setBusy(false); if (error) setMessage('Enregistrement impossible'); else { setMessage('Stock enregistré · تم الحفظ'); await refresh(); } }}><input key={p.stock} name="stock" aria-label={`Stock ${p.name_fr}`} type="number" min="0" step="1" required defaultValue={p.stock} className="w-20 rounded-md border p-2" /><Button disabled={busy} size="icon" title="Enregistrer le stock" aria-label={`Enregistrer ${p.name_fr}`}><Save /></Button></form></td><td className="p-3"><input aria-label={`Visible ${p.name_fr}`} type="checkbox" checked={p.active} disabled={busy} onChange={async e => { setBusy(true); const { error } = await supabase.from('products').update({ active: e.target.checked }).eq('id',p.id); setBusy(false); if (error) setMessage('Enregistrement impossible'); else await refresh(); }} /></td></tr>)}</tbody></table>{!data.items.length && <p className="py-8 text-muted-foreground">{ar ? 'لا توجد قطع بعد.' : 'Aucune pièce publiée.'}</p>}</div>
+ </> }</div>;
 }

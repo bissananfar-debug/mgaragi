@@ -1,106 +1,31 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
-import { Minus, Plus, Wrench, Truck, CheckCircle2 } from "lucide-react";
-import { useStore } from "@/lib/store";
-import { PRODUCTS, CITIES, GARAGES, mad } from "@/lib/data";
-
-export const Route = createFileRoute("/cart")({
-  head: () => ({ meta: [
-    { title: "Panier & commande — Pièce.ma" },
-    { name: "description", content: "Finalisez votre commande : paiement à la livraison, CMI ou portefeuille mobile." },
-    { property: "og:title", content: "Panier — Pièce.ma" },
-    { property: "og:description", content: "Livraison partout au Maroc ou chez un garage partenaire." },
-    { property: "og:type", content: "website" },
-    { name: "twitter:card", content: "summary_large_image" },
-  ] }),
-  component: Cart,
-});
-
-function Cart() {
-  const { cart, setQty, t, lang, clearCart } = useStore();
-  const [mode, setMode] = useState<"ship" | "install">("ship");
-  const [region, setRegion] = useState("");
-  const [city, setCity] = useState("");
-  const [garage, setGarage] = useState("");
-  const [pay, setPay] = useState("cod");
-  const [done, setDone] = useState<string | null>(null);
-  const items = cart.map((c) => ({ ...c, p: PRODUCTS.find((p) => p.id === c.id)! })).filter((i) => i.p);
-  const sub = items.reduce((s, i) => s + i.p.price * i.qty, 0);
-  const ship = sub > 500 ? 0 : 35;
-  const g = GARAGES.find((x) => x.id === garage);
-  const total = sub + ship + (mode === "install" && g ? g.fee : 0);
-  const garages = GARAGES.filter((x) => !city || x.city === city);
-  const inp = "w-full rounded-md border bg-background px-3 py-2 text-sm";
-
-  if (done) return (
-    <div className="mx-auto max-w-md px-4 py-16 text-center">
-      <CheckCircle2 className="mx-auto size-16 text-success" />
-      <h1 className="font-display mt-4 text-2xl font-bold">{t("ordered")}</h1>
-      <p className="mt-2 text-muted-foreground">N° {done}</p>
-      <Link to="/account" className="mt-6 inline-block rounded-md bg-primary px-5 py-2 font-semibold text-primary-foreground">{t("orders")}</Link>
-    </div>
-  );
-  if (!items.length) return <div className="mx-auto max-w-md px-4 py-16 text-center"><p>{t("empty")}</p><Link to="/catalog" className="mt-4 inline-block text-primary">→ {t("findParts")}</Link></div>;
-
-  return (
-    <div className="mx-auto grid max-w-6xl gap-6 px-4 py-6 lg:grid-cols-[1fr_380px]">
-      <div className="space-y-6">
-        <section className="rounded-xl border bg-card p-4">
-          <h2 className="font-display text-lg font-bold">{t("cart")}</h2>
-          {items.map((i) => (
-            <div key={i.id} className="flex items-center gap-3 border-b py-3 last:border-0">
-              <img src={i.p.image} alt="" className="size-16 rounded-lg object-cover" />
-              <div className="flex-1"><div className="text-sm font-medium">{i.p.name[lang]}</div><div className="text-xs text-muted-foreground">OEM {i.p.oem}</div></div>
-              <div className="flex items-center gap-2 rounded-md border">
-                <button className="p-1.5" onClick={() => setQty(i.id, i.qty - 1)}><Minus className="size-3" /></button>{i.qty}
-                <button className="p-1.5" onClick={() => setQty(i.id, i.qty + 1)}><Plus className="size-3" /></button>
-              </div>
-              <div className="w-24 text-end font-bold">{mad(i.p.price * i.qty)}</div>
-            </div>
-          ))}
-        </section>
-        <form id="co" className="space-y-4 rounded-xl border bg-card p-4" onSubmit={(e) => { e.preventDefault(); clearCart(); setDone("PM-" + Math.floor(100000 + Math.random() * 900000)); }}>
-          <h2 className="font-display text-lg font-bold">{t("shipping")}</h2>
-          <div className="grid grid-cols-2 gap-2">
-            {([["ship", Truck, t("shipping")], ["install", Wrench, t("install")]] as const).map(([k, I, l]) => (
-              <button type="button" key={k} onClick={() => setMode(k)} className={`flex items-center gap-2 rounded-lg border p-3 text-sm font-semibold ${mode === k ? "border-primary bg-primary/10" : ""}`}><I className="size-4 text-primary" />{l}</button>
-            ))}
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <input required className={inp} placeholder={t("name")} />
-            <input required className={inp} placeholder={`${t("phone")} (06/07…)`} pattern="0[5-7][0-9]{8}" />
-            <select required className={inp} value={region} onChange={(e) => { setRegion(e.target.value); setCity(""); }}><option value="">{t("region")}</option>{Object.keys(CITIES).map((r) => <option key={r}>{r}</option>)}</select>
-            <select required className={inp} value={city} disabled={!region} onChange={(e) => { setCity(e.target.value); setGarage(""); }}><option value="">{t("city")}</option>{region && CITIES[region]!.map((c) => <option key={c}>{c}</option>)}</select>
-            {mode === "ship" && <input required className={`${inp} sm:col-span-2`} placeholder={t("address")} />}
-          </div>
-          {mode === "install" && (
-            <div>
-              <p className="mb-2 text-sm text-muted-foreground">{t("installDesc")}</p>
-              <div className="grid gap-2">
-                {garages.length ? garages.map((x) => (
-                  <label key={x.id} className={`flex cursor-pointer items-center justify-between rounded-lg border p-3 text-sm ${garage === x.id ? "border-primary bg-primary/10" : ""}`}>
-                    <span><input required type="radio" name="g" className="me-2" checked={garage === x.id} onChange={() => setGarage(x.id)} />{x.name} · {x.city} · ★ {x.rating}</span><b>+{mad(x.fee)}</b>
-                  </label>)) : <p className="text-sm text-muted-foreground">—</p>}
-              </div>
-            </div>
-          )}
-          <h2 className="font-display text-lg font-bold">{t("payment")}</h2>
-          <div className="grid gap-2 sm:grid-cols-3">
-            {[["cod", "💵 " + t("cod")], ["cmi", "💳 " + t("card")], ["wallet", "📱 " + t("wallet")]].map(([k, l]) => (
-              <button type="button" key={k} onClick={() => setPay(k!)} className={`rounded-lg border p-3 text-sm font-semibold ${pay === k ? "border-primary bg-primary/10" : ""}`}>{l}</button>
-            ))}
-          </div>
-          {pay === "cmi" && <div className="grid grid-cols-3 gap-2"><input className={`${inp} col-span-3`} placeholder="•••• •••• •••• ••••" /><input className={inp} placeholder="MM/AA" /><input className={inp} placeholder="CVV" /></div>}
-          {pay === "wallet" && <p className="text-sm text-muted-foreground">Orange Money · inwi money · CashPlus</p>}
-        </form>
-      </div>
-      <aside className="h-fit rounded-xl border bg-card p-4 lg:sticky lg:top-36">
-        <div className="flex justify-between text-sm"><span>Sous-total</span><span>{mad(sub)}</span></div>
-        <div className="flex justify-between text-sm"><span>{t("shipping")}</span><span>{ship ? mad(ship) : "0 MAD"}</span></div>
-        {mode === "install" && g && <div className="flex justify-between text-sm"><span>{t("install")}</span><span>{mad(g.fee)}</span></div>}
-        <div className="mt-2 flex justify-between border-t pt-2 text-lg font-extrabold"><span>{t("total")}</span><span>{mad(total)}</span></div>
-        <button form="co" className="mt-4 w-full rounded-lg bg-accent py-3 font-bold text-accent-foreground">{t("confirm")}</button>
-      </aside>
-    </div>
-  );
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useServerFn } from '@tanstack/react-start';
+import { Minus, Plus, CheckCircle2, Truck, Wrench } from 'lucide-react';
+import { useStore } from '@/lib/store';
+import { useAuth } from '@/hooks/use-auth';
+import { supabase } from '@/integrations/supabase/client';
+import { CITIES, GARAGES, mad } from '@/lib/data';
+import { marketOptions, useMarketProducts } from '@/lib/market';
+import { placeOrder } from '@/lib/orders.functions';
+import { shippingFor } from '@/lib/checkout-rules';
+import { Button } from '@/components/ui/button';
+export const Route=createFileRoute('/cart')({loader:({context})=>context.queryClient.ensureQueryData(marketOptions),head:()=>({meta:[{title:'Panier & commande — Pièce.ma'},{name:'description',content:'Finalisez votre commande et payez à la livraison au Maroc.'},{property:'og:title',content:'Panier — Pièce.ma'},{property:'og:description',content:'Livraison à domicile ou chez votre garage partenaire.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]}),errorComponent:()=> <p role="alert" className="p-6">Panier indisponible.</p>,notFoundComponent:()=> <p>Panier introuvable.</p>,component:Cart});
+function Cart(){
+ const {cart,setQty,t,lang,clearCart,vehicle}=useStore();const ar=lang==='ar';const {user}=useAuth();const {products}=useMarketProducts();const submit=useServerFn(placeOrder);const qc=useQueryClient();
+ const [mode,setMode]=useState<'ship'|'install'>('ship');const [region,setRegion]=useState('');const [city,setCity]=useState('');const [garage,setGarage]=useState('');const [busy,setBusy]=useState(false);const [error,setError]=useState('');const [done,setDone]=useState<{code:string;total:number}|null>(null);
+ const {data:profile}=useQuery({queryKey:['checkout-profile',user?.id],enabled:Boolean(user),queryFn:async()=>{if(!user)return null;const {data,error}=await supabase.from('profiles').select('*').eq('id',user.id).maybeSingle();if(error)throw error;return data;}});
+ const items=cart.flatMap(c=>{const p=products.find(p=>p.id===c.id);return p?[{...c,p}]:[];});const sub=items.reduce((s,i)=>s+i.p.price*i.qty,0);const ship=shippingFor(sub);const selected=GARAGES.find(g=>g.id===garage&&g.city===city);const total=sub+ship+(mode==='install'?selected?.fee??0:0);const inp='w-full rounded-md border bg-background px-3 py-2 text-sm';
+ if(done)return <div className="mx-auto max-w-lg px-4 py-16 text-center"><CheckCircle2 className="mx-auto size-16 text-success"/><h1 className="mt-4 text-2xl font-bold">{t('ordered')}</h1><p className="mt-3">{done.code} · {mad(done.total)}</p><p className="mt-2">{t('cod')}</p><Button asChild className="mt-6"><Link to={user?'/account':'/auth'}>{user?t('orders'):ar?'إنشاء حساب لتتبع الطلب':'Créer un compte pour suivre la commande'}</Link></Button></div>;
+ if(!cart.length)return <div className="py-16 text-center"><p>{t('empty')}</p><Button asChild variant="link"><Link to="/catalog">{t('findParts')}</Link></Button></div>;
+ return <div className="mx-auto grid max-w-6xl gap-8 px-4 py-8 lg:grid-cols-[1fr_320px]"><div><h1 className="text-2xl font-bold">{t('cart')}</h1>{items.map(i=><div key={i.id} className="flex flex-wrap items-center gap-3 border-b py-4"><img src={i.p.image} alt={i.p.name[lang]} className="size-16 rounded-md object-cover"/><div className="min-w-0 flex-1"><p className="text-sm font-semibold">{i.p.name[lang]}</p><p className="text-xs text-muted-foreground">OEM {i.p.oem}</p></div><div className="flex items-center gap-2"><Button size="icon" variant="outline" aria-label={`Diminuer ${i.p.name.fr}`} onClick={()=>setQty(i.id,i.qty-1)}><Minus/></Button><span>{i.qty}</span><Button size="icon" variant="outline" disabled={i.qty>=Math.min(50,i.p.stock)} aria-label={`Augmenter ${i.p.name.fr}`} onClick={()=>setQty(i.id,i.qty+1)}><Plus/></Button></div><b>{mad(i.p.price*i.qty)}</b></div>)}
+ {cart.filter(c=>!products.some(p=>p.id===c.id)).map(c=><p key={c.id} role="alert" className="py-3 text-destructive">{ar?'قطعة غير متاحة':'Pièce indisponible'}<Button variant="link" onClick={()=>setQty(c.id,0)}>{ar?'حذف':'Retirer'}</Button></p>)}
+ {!user&&<p className="my-5 text-sm"><Button asChild variant="link"><Link to="/auth">{ar?'الدخول أو إنشاء حساب':'Connexion ou créer un compte'}</Link></Button>{ar?'أو أكمل الطلب بدون حساب.':'Ou commandez sans compte.'}</p>}
+ <form id="checkout" className="mt-6 space-y-4" onSubmit={async e=>{e.preventDefault();if(busy)return;const f=new FormData(e.currentTarget);setBusy(true);setError('');try{const result=await submit({data:{items:cart,email:String(f.get('email')),name:String(f.get('name')),phone:String(f.get('phone')),region,city,address:mode==='ship'?String(f.get('address')):undefined,mode,garageId:mode==='install'?garage:undefined,payment:'cod'}});if(user&&vehicle){await supabase.from('saved_vehicles').upsert({...vehicle,user_id:user.id},{onConflict:'user_id,year,make,model,engine',ignoreDuplicates:true});}clearCart();setDone(result);await qc.invalidateQueries({queryKey:['market-products']});await qc.invalidateQueries({queryKey:['account']});}catch{setError(ar?'تعذر تأكيد الطلب. تحقق من المعلومات والمخزون.':'Commande impossible. Vérifiez les informations et le stock.');}finally{setBusy(false);}}}>
+ <h2 className="text-lg font-bold">{ar?'معلومات المشتري':'Coordonnées de l’acheteur'}</h2><div key={profile?.id??'guest'} className="grid gap-3 sm:grid-cols-2"><input name="name" required minLength={2} maxLength={100} defaultValue={profile?.full_name??''} autoComplete="name" aria-label="Nom complet" placeholder={t('name')} className={inp}/><input name="email" type="email" required defaultValue={user?.email??''} autoComplete="email" aria-label="Email commande" placeholder="Email" className={inp}/><input name="phone" required pattern="0[5-7][0-9]{8}" defaultValue={profile?.phone??''} autoComplete="tel" aria-label="Téléphone" placeholder={`${t('phone')} (06/07…)`} className={inp}/></div>
+ <h2 className="text-lg font-bold">{t('shipping')}</h2><div className="flex gap-2"><Button type="button" variant={mode==='ship'?'default':'outline'} onClick={()=>setMode('ship')}><Truck/>{t('shipping')}</Button><Button type="button" variant={mode==='install'?'default':'outline'} onClick={()=>setMode('install')}><Wrench/>{t('install')}</Button></div><div className="grid gap-3 sm:grid-cols-2"><select required aria-label="Région" value={region} className={inp} onChange={e=>{setRegion(e.target.value);setCity('');setGarage('');}}><option value="">{t('region')}</option>{Object.keys(CITIES).map(r=><option key={r}>{r}</option>)}</select><select required aria-label="Ville" disabled={!region} value={city} className={inp} onChange={e=>{setCity(e.target.value);setGarage('');}}><option value="">{t('city')}</option>{(CITIES[region]??[]).map(c=><option key={c}>{c}</option>)}</select>{mode==='ship'&&<input name="address" required maxLength={300} defaultValue={profile?.address??''} aria-label="Adresse" autoComplete="street-address" placeholder={t('address')} className={`${inp} sm:col-span-2`}/>}</div>
+ {mode==='install'&&<select required aria-label="Garage partenaire" value={garage} onChange={e=>setGarage(e.target.value)} className={inp}><option value="">{ar?'اختر كراجاً في مدينتك':'Choisir un garage dans votre ville'}</option>{GARAGES.filter(g=>g.city===city).map(g=><option key={g.id} value={g.id}>{g.name} · +{mad(g.fee)}</option>)}</select>}
+ <h2 className="text-lg font-bold">{t('payment')}</h2><label className="flex items-center gap-2 border-y py-3"><input type="radio" checked readOnly name="payment"/>{t('cod')}</label><p className="text-xs text-muted-foreground">{ar?'الدفع بالبطاقة والمحافظ غير متاح حالياً.':'Carte et portefeuille mobile indisponibles pour le moment.'}</p>{error&&<p role="alert" className="text-destructive">{error}</p>}</form></div>
+ <aside className="h-fit border-y py-5 lg:sticky lg:top-52"><div className="flex justify-between"><span>Sous-total</span><span>{mad(sub)}</span></div><div className="mt-2 flex justify-between"><span>{t('shipping')}</span><span>{mad(ship)}</span></div>{mode==='install'&&selected&&<div className="mt-2 flex justify-between"><span>{t('install')}</span><span>{mad(selected.fee)}</span></div>}<div className="mt-4 flex justify-between border-t pt-4 text-xl font-bold"><span>{t('total')}</span><span>{mad(total)}</span></div><Button form="checkout" disabled={busy||items.length!==cart.length||items.some(i=>i.qty>i.p.stock)} className="mt-5 w-full bg-accent text-accent-foreground">{busy?'…':t('confirm')}</Button></aside></div>;
 }
