@@ -1,5 +1,9 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "@/hooks/use-auth";
+import { supabase } from "@/integrations/supabase/client";
+import { decodeVin } from "@/lib/vin";
 import { Car, Search, ShoppingCart, User, Store, X, CheckCircle2, XCircle, Star, BadgeCheck, CircleHelp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useStore } from "@/lib/store";
@@ -9,6 +13,8 @@ export function Header() {
   const { t, lang, setLang, cart } = useStore();
   const [q, setQ] = useState("");
   const nav = useNavigate();
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
   const count = cart.reduce((s, c) => s + c.qty, 0);
   return (
     <header className="sticky top-0 z-40 bg-primary text-primary-foreground shadow-md">
@@ -20,8 +26,9 @@ export function Header() {
           <Button type="submit" size="icon" aria-label={t("search")} className="rounded-s-none bg-accent text-accent-foreground"><Search /></Button>
         </form>
         <button onClick={() => setLang(lang === "fr" ? "ar" : "fr")} className="rounded-md border border-primary-foreground/30 px-2 py-1 text-xs font-bold">{lang === "fr" ? "العربية" : "FR"}</button>
-        <Link to="/account" className="hidden sm:block" aria-label={t("account")}><User className="size-5" /></Link>
-        <Link to="/vendor" className="hidden sm:block" aria-label={t("vendor")}><Store className="size-5" /></Link>
+        <Button asChild variant="ghost" size="icon"><Link to={user ? "/account" : "/auth"} title={user ? t("account") : lang === "ar" ? "الدخول" : "Connexion"} aria-label={user ? t("account") : lang === "ar" ? "الدخول" : "Connexion"}><User className="size-5" /></Link></Button>
+        <Button asChild variant="ghost" size="icon"><Link to="/vendor" title={t("vendor")} aria-label={t("vendor")}><Store className="size-5" /></Link></Button>
+        {user && <Button variant="ghost" size="sm" onClick={async () => { await queryClient.cancelQueries(); queryClient.clear(); await supabase.auth.signOut(); await nav({ to: "/auth", replace: true }); }}>{lang === "ar" ? "خروج" : "Sortir"}</Button>}
         <Link to="/cart" className="relative" aria-label={t("cart")}>
           <ShoppingCart className="size-5" />
           {count > 0 && <span className="absolute -end-2 -top-2 rounded-full bg-accent px-1.5 text-[10px] font-bold text-accent-foreground">{count}</span>}
@@ -33,7 +40,9 @@ export function Header() {
 }
 
 export function FitmentBar() {
-  const { t, vehicle, setVehicle } = useStore();
+  const { t, lang, vehicle, setVehicle } = useStore();
+  const [vin, setVin] = useState("");
+  const [vinMessage, setVinMessage] = useState("");
   const [year, setYear] = useState<number | "">("");
   const [make, setMake] = useState("");
   const [model, setModel] = useState("");
@@ -53,6 +62,10 @@ export function FitmentBar() {
     );
   return (
     <div className="bg-secondary">
+      <form className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-4 pt-2 text-secondary-foreground" onSubmit={e => { e.preventDefault(); const result = decodeVin(vin); if (!result.ok) { setVinMessage(lang === "ar" ? "رقم الهيكل خاصو 17 حرف ورقم، بلا I أو O أو Q." : "VIN : 17 caractères, sans I, O ou Q."); return; } setYear(result.year ?? ""); setMake(result.make ?? ""); setModel(""); setEngine(""); setVinMessage(lang === "ar" ? "الماركة والسنة اقتراح فقط؛ أكد السنة من البطاقة الرمادية واختر الموديل والمحرك." : "Marque et année suggérées : confirmez l'année sur la carte grise, puis le modèle et le moteur."); }}>
+        <input aria-label="VIN" placeholder={lang === "ar" ? "رقم الهيكل VIN" : "N° de châssis VIN"} value={vin} onChange={e => setVin(e.target.value)} className="min-w-0 flex-1 rounded-md bg-background px-3 py-2 text-sm text-foreground" /><Button type="submit" variant="outline">{lang === "ar" ? "بحث VIN" : "Rechercher VIN"}</Button>
+        {vinMessage && <p role="status" className="w-full text-xs">{vinMessage}</p>}
+      </form>
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-2 px-4 py-2 sm:grid-cols-5">
         <select aria-label={t("year")} className={sel} value={year} onChange={(e) => { setYear(e.target.value ? Number(e.target.value) : ""); setMake(""); setModel(""); setEngine(""); }}><option value="">{t("year")}</option>{YEARS.map((y) => <option key={y}>{y}</option>)}</select>
         <select aria-label={t("make")} className={sel} disabled={!year} value={make} onChange={(e) => { setMake(e.target.value); setModel(""); setEngine(""); }}><option value="">{t("make")}</option>{Object.keys(CATALOG).map((m) => <option key={m}>{m}</option>)}</select>
@@ -104,7 +117,7 @@ export function ProductCard({ p }: { p: Product }) {
         <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
           {v.verified && <BadgeCheck className="size-3 text-primary" />}{v.name} · <Star className="size-3 fill-accent text-accent" />{v.rating}
         </div>
-        <button onClick={() => addToCart(p.id)} className="mt-1 rounded-md bg-accent py-2 text-sm font-bold text-accent-foreground hover:opacity-90">+ 🛒</button>
+        <Button onClick={() => addToCart(p.id)} disabled={p.stock < 1} aria-label={`${lang === "ar" ? "أضف للسلة" : "Ajouter au panier"} ${p.name[lang]}`} className="mt-1 bg-accent text-accent-foreground"><ShoppingCart />+</Button>
       </div>
     </div>
   );
@@ -116,7 +129,7 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-4 py-8 text-sm text-muted-foreground">
         <div className="font-display text-lg font-bold text-foreground">Pièce<span className="text-accent">.ma</span></div>
         <p>Marketplace de pièces auto & moto · Casablanca · Rabat · Marrakech · Fès · Tanger · Agadir</p>
-        <p className="mt-2">COD · CMI · Wallet — © 2026</p>
+        <p className="mt-2">Paiement à la livraison · الدفع عند الاستلام — © 2026</p>
       </div>
     </footer>
   );

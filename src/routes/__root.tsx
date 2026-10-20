@@ -11,6 +11,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import { StoreProvider } from "@/lib/store";
+import { AuthProvider } from "@/hooks/use-auth";
 import { Header, Footer } from "@/components/Shell";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -120,13 +121,13 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <StoreProvider>
+      <AuthProvider><StoreProvider>
         <div className="min-h-screen bg-background">
           <Header />
           <main><Outlet /></main>
           <Footer />
         </div>
-      </StoreProvider>
+      </StoreProvider></AuthProvider>
     </QueryClientProvider>
   );
 }
