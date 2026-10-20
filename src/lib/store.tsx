@@ -41,4 +41,4 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   };
   return <C.Provider value={value}>{children}</C.Provider>;
 }
-export const useStore = () => useContext(C)!;
+export const useStore = () => { const context = useContext(C); if (!context) throw new Error("StoreProvider required"); return context; };

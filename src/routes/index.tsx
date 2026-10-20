@@ -4,6 +4,7 @@ import hero from "@/assets/hero.jpg";
 import { useStore } from "@/lib/store";
 import { CATEGORIES, PRODUCTS } from "@/lib/data";
 import { ProductCard } from "@/components/Shell";
+import { marketOptions, useMarketProducts } from "@/lib/market";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -16,6 +17,9 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(marketOptions),
+  errorComponent: () => <p role="alert" className="p-6">Catalogue indisponible. Réessayez plus tard.</p>,
+  notFoundComponent: () => <p>Catalogue introuvable.</p>,
   component: Home,
 });
 
@@ -24,6 +28,7 @@ const BRANDS = ["Bosch", "Valeo", "Michelin", "NGK", "Brembo", "Gates", "Monroe"
 
 function Home() {
   const { t, lang } = useStore();
+  const { products } = useMarketProducts();
   return (
     <div className="mx-auto max-w-7xl px-4">
       <section className="relative mt-4 overflow-hidden rounded-2xl">
@@ -60,7 +65,7 @@ function Home() {
 
       <h2 className="font-display mt-8 text-xl font-bold">{t("deals")}</h2>
       <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
-        {PRODUCTS.filter((p) => p.oldPrice).concat(PRODUCTS.filter((p) => !p.oldPrice)).slice(0, 12).map((p) => <ProductCard key={p.id} p={p} />)}
+        {products.filter((p) => p.oldPrice).concat(products.filter((p) => !p.oldPrice)).slice(0, 12).map((p) => <ProductCard key={p.id} p={p} />)}
       </div>
 
       <div className="mt-8 flex flex-wrap justify-center gap-3">

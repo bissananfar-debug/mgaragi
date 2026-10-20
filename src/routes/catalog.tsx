@@ -4,6 +4,7 @@ import { CATEGORIES, PRODUCTS } from "@/lib/data";
 import { searchCatalog } from "@/lib/catalog-search";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/Shell";
+import { marketOptions, useMarketProducts } from "@/lib/market";
 
 type S = { q?: string | undefined; cat?: string | undefined; cond?: string | undefined; fit?: boolean | undefined };
 export const Route = createFileRoute("/catalog")({
@@ -19,6 +20,9 @@ export const Route = createFileRoute("/catalog")({
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
   ] }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(marketOptions),
+  errorComponent: () => <p role="alert" className="p-6">Catalogue indisponible. Réessayez plus tard.</p>,
+  notFoundComponent: () => <p>Catalogue introuvable.</p>,
   component: Catalog,
 });
 
@@ -26,7 +30,8 @@ function Catalog() {
   const s = Route.useSearch();
   const nav = useNavigate({ from: "/catalog" });
   const { t, lang, vehicle } = useStore();
-  const list = searchCatalog(PRODUCTS, s, vehicle);
+  const { products } = useMarketProducts();
+  const list = searchCatalog(products.filter(p => p.stock > 0), s, vehicle);
   const chip = (on: boolean) => `rounded-full border px-3 py-1 text-sm ${on ? "border-primary bg-primary text-primary-foreground" : "bg-card"}`;
   return (
     <div className="mx-auto max-w-7xl px-4 py-6">

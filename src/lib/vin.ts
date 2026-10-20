@@ -25,7 +25,7 @@ export function decodeVin(input: string): VinResult {
   if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)) return { ok: false, error: "chars" };
   const wmiMake = WMI[vin.slice(0, 3)] ?? null;
   const make = wmiMake && CATALOG[wmiMake] ? wmiMake : null;
-  const idx = YEAR_CODES.indexOf(vin[9]!);
+  const idx = YEAR_CODES.indexOf(vin.charAt(9));
   let year: number | null = null;
   if (idx >= 0) {
     const candidates = [1980 + idx, 2010 + idx].filter((y) => YEARS.includes(y));

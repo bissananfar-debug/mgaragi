@@ -8,6 +8,13 @@
       "when": 1792348373622,
       "tag": "0000_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1792510528637,
+      "tag": "0001_atomic_checkout_and_returns",
+      "breakpoints": true
     }
   ]
 }
