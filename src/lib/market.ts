@@ -1,8 +1,8 @@
-import { useQuery } from "@tanstack/react-query";
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import brakes from "@/assets/brakes.jpg";
 import engine from "@/assets/engine.jpg";
 import moto from "@/assets/moto.jpg";
-import { supabase } from "@/integrations/supabase/client";
+import { fetchMarket } from "./market.functions";
 import { PRODUCTS, type Condition, type Product } from "./data";
 
 export type DbProductRow = {
@@ -27,16 +27,10 @@ export function mapDbProduct(r: DbProductRow): Product {
 
 export const PRODUCT_SELECT = "id, vendor_id, name_fr, name_ar, brand, oem, category, condition, price, old_price, stock, fits, specs, vendors(id, name, city, verified)";
 
-/** Demo catalogue + live listings from registered vendors. */
+export const marketOptions = queryOptions({
+  queryKey: ["market-products"], queryFn: async () => (await fetchMarket() as unknown as DbProductRow[]).map(mapDbProduct), staleTime: 60_000,
+});
 export function useMarketProducts() {
-  const q = useQuery({
-    queryKey: ["market-products"],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("products").select(PRODUCT_SELECT).eq("active", true).gt("stock", 0).order("created_at", { ascending: false }).limit(500);
-      if (error) throw error;
-      return (data as unknown as DbProductRow[]).map(mapDbProduct);
-    },
-    staleTime: 60_000,
-  });
-  return { products: [...(q.data ?? []), ...PRODUCTS], isLoading: q.isLoading };
+  const q = useSuspenseQuery(marketOptions);
+  return { products: [...q.data, ...PRODUCTS] };
 }

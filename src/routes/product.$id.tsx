@@ -1,12 +1,17 @@
 import { createFileRoute, notFound, Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { marketOptions, useMarketProducts } from "@/lib/market";
+import { Button } from "@/components/ui/button";
 import { BadgeCheck, Star, Wrench, Truck } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { PRODUCTS, vendorOf, mad } from "@/lib/data";
 import { FitBadge, ConditionTag, ProductCard } from "@/components/Shell";
 
 export const Route = createFileRoute("/product/$id")({
-  loader: ({ params }) => { const p = PRODUCTS.find((x) => x.id === params.id); if (!p) throw notFound(); return p; },
+  loader: async ({ params, context }) => { const live = await context.queryClient.ensureQueryData(marketOptions); const p = [...live, ...PRODUCTS].find(x => x.id === params.id); if (!p) throw notFound(); return p; },
+  errorComponent: () => <p role="alert" className="p-6">Pièce indisponible. Réessayez plus tard.</p>,
+  notFoundComponent: () => <p className="p-6">Pièce introuvable.</p>,
   head: ({ loaderData }) => ({ meta: loaderData ? [
     { title: `${loaderData.name.fr} ${loaderData.brand} — Pièce.ma` },
     { name: "description", content: `${loaderData.name.fr} ${loaderData.brand}, OEM ${loaderData.oem}. Livraison partout au Maroc.` },
@@ -19,10 +24,14 @@ export const Route = createFileRoute("/product/$id")({
 });
 
 function ProductPage() {
-  const p = Route.useLoaderData();
+  const { id } = Route.useParams();
+  const { data } = useSuspenseQuery(marketOptions);
+  const p = [...data, ...PRODUCTS].find(x => x.id === id);
+  const { products } = useMarketProducts();
   const { lang, t, addToCart, vehicle } = useStore();
   const [zoom, setZoom] = useState(false);
   const [pos, setPos] = useState("50% 50%");
+  if (!p) return <p>Pièce introuvable.</p>;
   const v = vendorOf(p);
   return (
     <div className="mx-auto max-w-6xl px-4 py-6">
@@ -39,7 +48,7 @@ function ProductPage() {
           <div className="mt-3">{vehicle ? <FitBadge p={p} /> : <a href="#top" onClick={() => window.scrollTo(0, 0)} className="text-sm font-semibold text-primary underline">{t("checkFit")} — {t("selectVehicle")}</a>}</div>
           <div className="mt-4 flex items-baseline gap-3"><span className="text-3xl font-extrabold">{mad(p.price)}</span>{p.oldPrice && <span className="text-muted-foreground line-through">{mad(p.oldPrice)}</span>}</div>
           <p className="mt-1 text-sm text-success">{t("stock")}: {p.stock}</p>
-          <button onClick={() => addToCart(p.id)} className="mt-4 w-full rounded-lg bg-accent py-3 font-bold text-accent-foreground">{t("addCart")}</button>
+          <Button disabled={p.stock < 1} onClick={() => addToCart(p.id)} className="mt-4 w-full bg-accent text-accent-foreground">{t("addCart")}</Button>
           <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
             <div className="flex items-center gap-2 rounded-lg bg-secondary p-2"><Truck className="size-4 text-primary" />{t("cod")}</div>
             <div className="flex items-center gap-2 rounded-lg bg-secondary p-2"><Wrench className="size-4 text-primary" />{t("install")}</div>
@@ -57,7 +66,7 @@ function ProductPage() {
         </div>
       </div>
       <h2 className="font-display mt-10 text-xl font-bold">+</h2>
-      <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">{PRODUCTS.filter((x) => x.category === p.category && x.id !== p.id).slice(0, 4).map((x) => <ProductCard key={x.id} p={x} />)}</div>
+      <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">{products.filter((x) => x.category === p.category && x.id !== p.id).slice(0, 4).map((x) => <ProductCard key={x.id} p={x} />)}</div>
       <Link to="/catalog" className="mt-6 inline-block text-sm text-primary">← Catalogue</Link>
     </div>
   );
