@@ -15,6 +15,6 @@ export const placeOrder = createServerFn({ method: 'POST' }).inputValidator((inp
   const demo = PRODUCTS.filter(p => data.items.some(i => i.id === p.id)).map(p => ({ product_id: p.id, vendor_id: null, name: p.name.fr, oem: p.oem, unit_price: p.price, stock: p.stock }));
   const { data: result, error } = await supabaseAdmin.rpc('checkout_atomic', { payload: { ...data, installFee: garage?.fee ?? 0 }, buyer_id: userId as string, demo_lines: demo });
   if (error) { console.error('Checkout failed', error.code); throw new Error('Commande impossible : vérifiez le stock et réessayez.'); }
-  if (!result || typeof result !== 'object' || Array.isArray(result) || typeof result.code !== 'string' || typeof result.total !== 'number') throw new Error('Commande impossible');
-  return { code: result.code, total: result.total, signedIn: Boolean(userId) };
+  if (!result || typeof result !== 'object' || Array.isArray(result) || typeof result['code'] !== 'string' || typeof result['total'] !== 'number') throw new Error('Commande impossible');
+  return { code: result['code'] as string, total: result['total'] as number, signedIn: Boolean(userId) };
 });
