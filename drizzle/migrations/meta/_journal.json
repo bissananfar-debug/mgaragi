@@ -15,6 +15,13 @@
       "when": 1792510528637,
       "tag": "0001_atomic_checkout_and_returns",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1792545210802,
+      "tag": "0002_product_images_and_admin",
+      "breakpoints": true
     }
   ]
 }

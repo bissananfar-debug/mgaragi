@@ -127,6 +127,7 @@ export type Database = {
           created_at: string
           fits: string[]
           id: string
+          image_url: string | null
           name_ar: string | null
           name_fr: string
           oem: string
@@ -134,6 +135,7 @@ export type Database = {
           price: number
           specs: Json
           stock: number
+          vehicle_type: string
           vendor_id: string
         }
         Insert: {
@@ -144,6 +146,7 @@ export type Database = {
           created_at?: string
           fits?: string[]
           id?: string
+          image_url?: string | null
           name_ar?: string | null
           name_fr: string
           oem?: string
@@ -151,6 +154,7 @@ export type Database = {
           price: number
           specs?: Json
           stock?: number
+          vehicle_type?: string
           vendor_id: string
         }
         Update: {
@@ -161,6 +165,7 @@ export type Database = {
           created_at?: string
           fits?: string[]
           id?: string
+          image_url?: string | null
           name_ar?: string | null
           name_fr?: string
           oem?: string
@@ -168,6 +173,7 @@ export type Database = {
           price?: number
           specs?: Json
           stock?: number
+          vehicle_type?: string
           vendor_id?: string
         }
         Relationships: [
