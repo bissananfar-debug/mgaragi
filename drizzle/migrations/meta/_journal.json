@@ -22,6 +22,13 @@
       "when": 1792545210802,
       "tag": "0002_product_images_and_admin",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1792687213969,
+      "tag": "0003_photo_analysis_access_and_admin_returns",
+      "breakpoints": true
     }
   ]
 }
