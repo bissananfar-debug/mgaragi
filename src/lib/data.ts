@@ -1,18 +1,12 @@
 import brakes from "@/assets/brakes.jpg";
 import engine from "@/assets/engine.jpg";
 import moto from "@/assets/moto.jpg";
+import { CATALOG } from "./vehicles";
+export { CATALOG } from "./vehicles";
 
 export type Condition = "oem" | "adaptable" | "used";
 export type Vehicle = { year: number; make: string; model: string; engine: string };
 
-export const CATALOG: Record<string, Record<string, string[]>> = {
-  Dacia: { Logan: ["1.5 dCi 75", "1.6 MPI", "1.0 TCe"], Sandero: ["1.5 dCi 90", "1.0 SCe"], Duster: ["1.5 dCi 110", "1.3 TCe 130"] },
-  Renault: { Clio: ["1.5 dCi 85", "1.2 16V"], Kangoo: ["1.5 dCi 75"], Megane: ["1.5 dCi 110"] },
-  Peugeot: { "208": ["1.6 HDi", "1.2 PureTech"], "301": ["1.6 HDi 92"], Partner: ["1.6 HDi 75"] },
-  Volkswagen: { Golf: ["1.6 TDI", "2.0 TDI"], Polo: ["1.4 TDI"] },
-  Yamaha: { "MT-07": ["689cc"], "NMAX 125": ["125cc"], "YBR 125": ["125cc"] },
-  Honda: { "PCX 125": ["125cc"], "CBR 500R": ["471cc"] },
-};
 export const YEARS = Array.from({ length: 23 }, (_, i) => 2026 - i);
 
 export function isValidVehicle(v: Vehicle): boolean {
@@ -36,6 +30,8 @@ export type Product = {
   verifiedFitments?: Fitment[]; // Populate only from verified supplier/manufacturer data.
   specs: Record<string, string>;
   vendor?: Vendor | undefined; // Set for marketplace listings created by registered vendors.
+  images?: string[];
+  vehicleType?: "car" | "moto";
 };
 
 export const CATEGORIES = [

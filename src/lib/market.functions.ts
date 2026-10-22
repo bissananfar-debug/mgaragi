@@ -5,7 +5,7 @@ export const fetchMarket = createServerFn({ method: 'GET' }).handler(async () =>
   const key = process.env['SUPABASE_PUBLISHABLE_KEY']; const url = process.env['SUPABASE_URL'];
   if (!key || !url) throw new Error('Catalogue indisponible');
   const client = createClient<Database>(url, key, { auth: { persistSession: false, autoRefreshToken: false }, global: { fetch: (input, init) => { const h = new Headers(init?.headers); if (key.startsWith('sb_') && h.get('Authorization') === `Bearer ${key}`) h.delete('Authorization'); h.set('apikey', key); return fetch(input, { ...init, headers: h }); } } });
-  const { data, error } = await client.from('products').select('id, vendor_id, name_fr, name_ar, brand, oem, category, condition, price, old_price, stock, fits, specs, vendors(id, name, city, verified)').eq('active', true).order('created_at', { ascending: false });
+  const { data, error } = await client.from('products').select('id, vendor_id, name_fr, name_ar, brand, oem, category, condition, price, old_price, stock, fits, specs, image_url, vehicle_type, vendors(id, name, city, verified)').eq('active', true).order('created_at', { ascending: false });
   if (error) throw new Error('Catalogue indisponible');
   return data;
 });

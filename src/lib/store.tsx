@@ -1,10 +1,12 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { Vehicle } from "./data";
 import { T, type Lang } from "./i18n";
+import type { VehicleType } from "./vehicles";
 
 type CartItem = { id: string; qty: number };
 type Ctx = {
   lang: Lang; setLang: (l: Lang) => void; t: (k: keyof typeof T.fr) => string;
+  vehicleType: VehicleType; setVehicleType: (v: VehicleType) => void;
   vehicle: Vehicle | null; setVehicle: (v: Vehicle | null) => void;
   garage: Vehicle[]; addToGarage: (v: Vehicle) => void; removeFromGarage: (i: number) => void;
   cart: CartItem[]; addToCart: (id: string) => void; setQty: (id: string, q: number) => void; clearCart: () => void;
@@ -23,6 +25,7 @@ function usePersist<T>(key: string, init: T) {
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [lang, setLang] = usePersist<Lang>("lang", "fr");
+  const [vehicleType, setVehicleType] = usePersist<VehicleType>("vehicle-type", "car");
   const [vehicle, setVehicle] = usePersist<Vehicle | null>("vehicle", null);
   const [garage, setGarage] = usePersist<Vehicle[]>("garage", []);
   const [cart, setCart] = usePersist<CartItem[]>("cart", []);
@@ -32,6 +35,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [lang]);
   const value: Ctx = {
     lang, setLang, t: (k) => T[lang][k],
+    vehicleType, setVehicleType: (v) => { setVehicleType(v); setVehicle(null); },
     vehicle, setVehicle: (v) => { setVehicle(v); if (v && !garage.some((g) => JSON.stringify(g) === JSON.stringify(v))) setGarage([...garage, v]); },
     garage, addToGarage: (v) => setGarage([...garage, v]), removeFromGarage: (i) => setGarage(garage.filter((_, j) => j !== i)),
     cart,

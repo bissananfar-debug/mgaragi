@@ -9,6 +9,7 @@ export type DbProductRow = {
   id: string; vendor_id: string; name_fr: string; name_ar: string | null; brand: string; oem: string;
   category: string; condition: string; price: number; old_price: number | null; stock: number;
   fits: string[]; specs: unknown;
+  image_url?: string | null; vehicle_type?: string;
   vendors?: { id: string; name: string; city: string; verified: boolean } | null;
 };
 
@@ -19,13 +20,15 @@ export function mapDbProduct(r: DbProductRow): Product {
   return {
     id: r.id, name: { fr: r.name_fr, ar: r.name_ar || r.name_fr }, brand: r.brand, oem: r.oem,
     price: Number(r.price), oldPrice: r.old_price ? Number(r.old_price) : undefined,
-    condition: r.condition as Condition, category: r.category, image: imageFor(r.category),
+    condition: r.condition as Condition, category: r.category, image: r.image_url || imageFor(r.category),
+    images: Array.isArray(specs.gallery) ? specs.gallery as unknown as string[] : r.image_url ? [r.image_url] : [],
+    vehicleType: r.vehicle_type === "moto" ? "moto" : "car",
     vendorId: r.vendor_id, stock: r.stock, fits: r.fits ?? [], specs,
     vendor: r.vendors ? { id: r.vendors.id, name: r.vendors.name, city: r.vendors.city, verified: r.vendors.verified, rating: 0, reviews: 0 } : undefined,
   };
 }
 
-export const PRODUCT_SELECT = "id, vendor_id, name_fr, name_ar, brand, oem, category, condition, price, old_price, stock, fits, specs, vendors(id, name, city, verified)";
+export const PRODUCT_SELECT = "id, vendor_id, name_fr, name_ar, brand, oem, category, condition, price, old_price, stock, fits, specs, image_url, vehicle_type, vendors(id, name, city, verified)";
 
 export const marketOptions = queryOptions({
   queryKey: ["market-products"], queryFn: async () => (await fetchMarket() as unknown as DbProductRow[]).map(mapDbProduct), staleTime: 60_000,
