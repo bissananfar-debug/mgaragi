@@ -14,6 +14,27 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_feature_state: {
+        Row: {
+          denied: boolean
+          id: string
+          message: string | null
+          updated_at: string
+        }
+        Insert: {
+          denied?: boolean
+          id: string
+          message?: string | null
+          updated_at?: string
+        }
+        Update: {
+          denied?: boolean
+          id?: string
+          message?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       order_items: {
         Row: {
           id: string

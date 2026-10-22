@@ -8,6 +8,8 @@ import { Car, Search, ShoppingCart, User, Store, X, CheckCircle2, XCircle, Star,
 import { Button } from "@/components/ui/button";
 import { useStore } from "@/lib/store";
 import { CATALOG, YEARS, fitsVehicle, isValidVehicle, mad, vendorOf, type Product } from "@/lib/data";
+import { VEHICLE_CATALOG } from "@/lib/vehicles";
+import logo from "@/assets/garagi-mark.png";
 
 export function Header() {
   const { t, lang, setLang, cart } = useStore();
@@ -19,13 +21,13 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40 bg-primary text-primary-foreground shadow-md">
       <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3">
-        <Link to="/" className="font-display text-xl font-extrabold tracking-tight">Pièce<span className="text-accent">.ma</span></Link>
+        <Link to="/" className="flex shrink-0 items-center gap-2 font-display text-xl font-extrabold"><img src={logo} width={1024} height={1024} alt="" className="size-10 rounded-md bg-card p-1" /><span className="hidden sm:inline">Garagi<span className="block text-xs font-normal text-primary-foreground/80">كراجي</span></span></Link>
         <form className="flex flex-1 items-center rounded-lg bg-background text-foreground" onSubmit={(e) => { e.preventDefault(); nav({ to: "/catalog", search: { q } }); }}>
           <Search className="mx-3 size-4 text-muted-foreground" />
           <input aria-label={t("search")} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search")} className="w-full bg-transparent py-2.5 text-sm outline-none" />
           <Button type="submit" size="icon" aria-label={t("search")} className="rounded-s-none bg-accent text-accent-foreground"><Search /></Button>
         </form>
-        <button onClick={() => setLang(lang === "fr" ? "ar" : "fr")} className="rounded-md border border-primary-foreground/30 px-2 py-1 text-xs font-bold">{lang === "fr" ? "العربية" : "FR"}</button>
+        <Button variant="ghost" size="sm" onClick={() => setLang(lang === "fr" ? "ar" : "fr")} className="px-2 text-xs">{lang === "fr" ? "العربية" : "FR"}</Button>
         <Button asChild variant="ghost" size="icon"><Link to={user ? "/account" : "/auth"} title={user ? t("account") : lang === "ar" ? "الدخول" : "Connexion"} aria-label={user ? t("account") : lang === "ar" ? "الدخول" : "Connexion"}><User className="size-5" /></Link></Button>
         <Button asChild variant="ghost" size="icon"><Link to="/vendor" title={t("vendor")} aria-label={t("vendor")}><Store className="size-5" /></Link></Button>
         {user && <Button variant="ghost" size="sm" onClick={async () => { await queryClient.cancelQueries(); queryClient.clear(); await supabase.auth.signOut(); await nav({ to: "/auth", replace: true }); }}>{lang === "ar" ? "خروج" : "Sortir"}</Button>}
@@ -40,7 +42,8 @@ export function Header() {
 }
 
 export function FitmentBar() {
-  const { t, lang, vehicle, setVehicle } = useStore();
+  const { t, lang, vehicle, setVehicle, vehicleType } = useStore();
+  const catalog = VEHICLE_CATALOG[vehicleType];
   const [vin, setVin] = useState("");
   const [vinMessage, setVinMessage] = useState("");
   const [year, setYear] = useState<number | "">("");
@@ -68,9 +71,9 @@ export function FitmentBar() {
       </form>
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-2 px-4 py-2 sm:grid-cols-5">
         <select aria-label={t("year")} className={sel} value={year} onChange={(e) => { setYear(e.target.value ? Number(e.target.value) : ""); setMake(""); setModel(""); setEngine(""); }}><option value="">{t("year")}</option>{YEARS.map((y) => <option key={y}>{y}</option>)}</select>
-        <select aria-label={t("make")} className={sel} disabled={!year} value={make} onChange={(e) => { setMake(e.target.value); setModel(""); setEngine(""); }}><option value="">{t("make")}</option>{Object.keys(CATALOG).map((m) => <option key={m}>{m}</option>)}</select>
-        <select aria-label={t("model")} className={sel} disabled={!make} value={model} onChange={(e) => { setModel(e.target.value); setEngine(""); }}><option value="">{t("model")}</option>{Object.keys(CATALOG[make] ?? {}).map((m) => <option key={m}>{m}</option>)}</select>
-        <select aria-label={t("engine")} className={sel} disabled={!model} value={engine} onChange={(e) => setEngine(e.target.value)}><option value="">{t("engine")}</option>{(CATALOG[make]?.[model] ?? []).map((m) => <option key={m}>{m}</option>)}</select>
+        <select aria-label={t("make")} className={sel} disabled={!year} value={make} onChange={(e) => { setMake(e.target.value); setModel(""); setEngine(""); }}><option value="">{t("make")}</option>{Object.keys(catalog).map((m) => <option key={m}>{m}</option>)}</select>
+        <select aria-label={t("model")} className={sel} disabled={!make} value={model} onChange={(e) => { setModel(e.target.value); setEngine(""); }}><option value="">{t("model")}</option>{Object.keys(catalog[make] ?? {}).map((m) => <option key={m}>{m}</option>)}</select>
+        <select aria-label={t("engine")} className={sel} disabled={!model} value={engine} onChange={(e) => setEngine(e.target.value)}><option value="">{t("engine")}</option>{(catalog[make]?.[model] ?? []).map((m) => <option key={m}>{m}</option>)}</select>
         <Button disabled={!isValidVehicle({ year: Number(year), make, model, engine })} onClick={() => { const next = { year: Number(year), make, model, engine }; if (!isValidVehicle(next)) return; setVehicle(next); nav({ to: "/catalog", search: { q: undefined, cat: undefined, cond: undefined, fit: undefined } }); }} className="col-span-2 bg-accent text-accent-foreground sm:col-span-1">{t("findParts")}</Button>
       </div>
     </div>
@@ -127,7 +130,8 @@ export function Footer() {
   return (
     <footer className="mt-16 border-t bg-card">
       <div className="mx-auto max-w-7xl px-4 py-8 text-sm text-muted-foreground">
-        <div className="font-display text-lg font-bold text-foreground">Pièce<span className="text-accent">.ma</span></div>
+        <div className="flex items-center gap-2 font-display text-lg font-bold text-foreground"><img src={logo} alt="" loading="lazy" width={1024} height={1024} className="size-9" />Garagi · كراجي</div>
+        <Link to="/admin" className="mt-2 inline-block text-xs">Administration · الإدارة</Link>
         <p>Marketplace de pièces auto & moto · Casablanca · Rabat · Marrakech · Fès · Tanger · Agadir</p>
         <p className="mt-2">Paiement à la livraison · الدفع عند الاستلام — © 2026</p>
       </div>

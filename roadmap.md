@@ -4,9 +4,16 @@
 - [x] Run regression tests and verify the search/vehicle flow in the browser.
 
 # Marketplace completion
-- [ ] Connect sign-in, signup, password recovery and session-aware navigation.
-- [ ] Connect vendor registration, inventory and public product browsing.
-- [ ] Connect checkout, buyer details, saved vehicles, order history and returns.
-- [ ] Add VIN-assisted vehicle selection without unsupported fitment claims.
+- [x] Connect sign-in, signup, password recovery and session-aware navigation.
+- [x] Connect vendor registration, inventory and public product browsing.
+- [x] Connect checkout, buyer details, saved vehicles, order history and returns.
+- [x] Add VIN-assisted vehicle selection without unsupported fitment claims.
 - [ ] Run regression tests and verify signed-in marketplace workflows.
 - [ ] Real card and wallet payments await merchant payment-provider details.
+
+# Garagi upgrade
+- [ ] Garagi logo, animated home imagery and car/motorcycle choice.
+- [ ] Connect the expanded Moroccan-market vehicle selector.
+- [ ] Seller photo upload, AI suggestions and review before publishing.
+- [ ] Role-protected content administration.
+- [ ] Regression tests and signed-in end-to-end verification.

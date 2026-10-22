@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Cog, Disc, Zap, Wrench, Sparkles, Bike, ShieldCheck, Truck, Banknote } from "lucide-react";
-import hero from "@/assets/hero.jpg";
+import { Cog, Disc, Zap, Wrench, Sparkles, Bike, ShieldCheck, Truck, Banknote, Car, ArrowUpRight } from "lucide-react";
+import carPhoto from "@/assets/garagi-car.jpg";
+import motoPhoto from "@/assets/garagi-motorcycle.jpg";
+import { Button } from "@/components/ui/button";
 import { useStore } from "@/lib/store";
 import { CATEGORIES, PRODUCTS } from "@/lib/data";
 import { ProductCard } from "@/components/Shell";
@@ -9,9 +11,9 @@ import { marketOptions, useMarketProducts } from "@/lib/market";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Pièce.ma — Pièces auto & moto au Maroc" },
+      { title: "Garagi · كراجي — Pièces auto & moto au Maroc" },
       { name: "description", content: "Marketplace multi-vendeurs de pièces auto et moto au Maroc : neuf d'origine, adaptable et occasion certifiée. Paiement à la livraison." },
-      { property: "og:title", content: "Pièce.ma — Pièces auto & moto au Maroc" },
+      { property: "og:title", content: "Garagi · كراجي — Pièces auto & moto au Maroc" },
       { property: "og:description", content: "Trouvez la pièce compatible avec votre véhicule, livrée partout au Maroc." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -27,23 +29,29 @@ const ICONS = { Cog, Disc, Zap, Wrench, Sparkles, Bike };
 const BRANDS = ["Bosch", "Valeo", "Michelin", "NGK", "Brembo", "Gates", "Monroe", "Mann-Filter"];
 
 function Home() {
-  const { t, lang } = useStore();
+  const { t, lang, vehicleType, setVehicleType } = useStore();
   const { products } = useMarketProducts();
   return (
-    <div className="mx-auto max-w-7xl px-4">
-      <section className="relative mt-4 overflow-hidden rounded-2xl">
-        <img src={hero} alt="" width={1600} height={704} className="h-64 w-full object-cover sm:h-80" />
-        <div className="absolute inset-0 bg-gradient-to-t from-foreground/85 via-foreground/40 to-transparent" />
-        <div className="absolute bottom-0 p-6 text-background">
-          <h1 className="font-display max-w-xl text-2xl font-extrabold sm:text-4xl">{t("heroTitle")}</h1>
-          <p className="mt-2 max-w-lg text-sm opacity-90">{t("heroSub")}</p>
-          <Link to="/catalog" className="mt-4 inline-block rounded-md bg-accent px-5 py-2.5 font-bold text-accent-foreground">{t("findParts")}</Link>
+    <div>
+      <section className="relative isolate overflow-hidden bg-foreground">
+        <img key={vehicleType} src={vehicleType === 'car' ? carPhoto : motoPhoto} alt={vehicleType === 'car' ? 'Voiture dans un garage marocain' : 'Motos dans un atelier marocain'} width={1600} height={800} className="garagi-scene absolute inset-0 h-full w-full object-cover" />
+        <div className="garagi-shade absolute inset-0" />
+        <div className="relative mx-auto flex min-h-[390px] max-w-7xl flex-col justify-center px-5 py-10 text-background sm:min-h-[430px] sm:px-8">
+          <p className="mb-3 text-xs font-bold uppercase text-accent">Auto & Moto · Maroc</p>
+          <h1 className="font-display text-5xl font-extrabold sm:text-6xl">Garagi <span className="block text-3xl text-accent">كراجي</span></h1>
+          <p className="mt-4 max-w-md text-lg">{lang === 'ar' ? 'القطعة اللي خاصّك، لكراجك.' : 'La bonne pièce. Pour votre garage.'}</p>
+          <div className="mt-6 flex w-fit gap-2" role="group" aria-label={lang === 'ar' ? 'نوع المركبة' : 'Type de véhicule'}>
+            <Button size="lg" variant={vehicleType === 'car' ? 'default' : 'outline'} className={vehicleType === 'car' ? 'bg-accent text-accent-foreground' : 'bg-background text-foreground'} onClick={() => setVehicleType('car')} aria-pressed={vehicleType === 'car'}><Car />{lang === 'ar' ? 'سيارات' : 'Voitures'}</Button>
+            <Button size="lg" variant={vehicleType === 'moto' ? 'default' : 'outline'} className={vehicleType === 'moto' ? 'bg-accent text-accent-foreground' : 'bg-background text-foreground'} onClick={() => setVehicleType('moto')} aria-pressed={vehicleType === 'moto'}><Bike />{lang === 'ar' ? 'دراجات نارية' : 'Motos'}</Button>
+          </div>
+          <Button asChild variant="link" className="mt-4 w-fit p-0 text-background"><Link to="/catalog" search={{ cat: vehicleType === 'moto' ? 'moto' : undefined }}>{t('findParts')}<ArrowUpRight /></Link></Button>
         </div>
       </section>
+      <div className="mx-auto max-w-7xl px-4">
 
-      <div className="mt-4 grid grid-cols-3 gap-2 text-xs sm:text-sm">
+      <div className="grid grid-cols-3 gap-2 border-b py-4 text-xs sm:text-sm">
         {[{ I: Banknote, l: t("cod") }, { I: Truck, l: "24-72h" }, { I: ShieldCheck, l: t("verified") }].map(({ I, l }) => (
-          <div key={l} className="flex items-center justify-center gap-2 rounded-lg bg-card p-3 font-semibold"><I className="size-4 text-primary" />{l}</div>
+          <div key={l} className="flex items-center justify-center gap-2 p-2 font-semibold"><I className="size-4 shrink-0 text-primary" />{l}</div>
         ))}
       </div>
 
@@ -65,11 +73,12 @@ function Home() {
 
       <h2 className="font-display mt-8 text-xl font-bold">{t("deals")}</h2>
       <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
-        {products.filter((p) => p.oldPrice).concat(products.filter((p) => !p.oldPrice)).slice(0, 12).map((p) => <ProductCard key={p.id} p={p} />)}
+        {products.filter(p => (p.vehicleType ?? (p.category === 'moto' ? 'moto' : 'car')) === vehicleType).sort((a,b) => Number(!!b.oldPrice) - Number(!!a.oldPrice)).slice(0, 12).map((p) => <ProductCard key={p.id} p={p} />)}
       </div>
 
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         {BRANDS.map((b) => <Link key={b} to="/catalog" search={{ q: b }} className="rounded-full border bg-card px-5 py-2 font-display font-bold text-muted-foreground hover:text-primary">{b}</Link>)}
+      </div>
       </div>
     </div>
   );
