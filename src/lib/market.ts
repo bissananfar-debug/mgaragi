@@ -21,7 +21,7 @@ export function mapDbProduct(r: DbProductRow): Product {
     id: r.id, name: { fr: r.name_fr, ar: r.name_ar || r.name_fr }, brand: r.brand, oem: r.oem,
     price: Number(r.price), oldPrice: r.old_price ? Number(r.old_price) : undefined,
     condition: r.condition as Condition, category: r.category, image: r.image_url || imageFor(r.category),
-    images: Array.isArray(specs.gallery) ? specs.gallery as unknown as string[] : r.image_url ? [r.image_url] : [],
+    images: Array.isArray(specs['gallery']) ? specs['gallery'] as unknown as string[] : r.image_url ? [r.image_url] : [],
     vehicleType: r.vehicle_type === "moto" ? "moto" : "car",
     vendorId: r.vendor_id, stock: r.stock, fits: r.fits ?? [], specs,
     vendor: r.vendors ? { id: r.vendors.id, name: r.vendors.name, city: r.vendors.city, verified: r.vendors.verified, rating: 0, reviews: 0 } : undefined,
