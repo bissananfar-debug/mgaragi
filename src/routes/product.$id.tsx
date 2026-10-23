@@ -1,6 +1,7 @@
 import { createFileRoute, notFound, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQuery, useQuery } from "@tanstack/react-query";
+import { settingsOptions } from "@/lib/platform-settings";
 import { marketOptions, useMarketProducts } from "@/lib/market";
 import { Button } from "@/components/ui/button";
 import { BadgeCheck, Star, Wrench, Truck } from "lucide-react";
@@ -49,6 +50,7 @@ function ProductPage() {
           <div className="mt-4 flex items-baseline gap-3"><span className="text-3xl font-extrabold">{mad(p.price)}</span>{p.oldPrice && <span className="text-muted-foreground line-through">{mad(p.oldPrice)}</span>}</div>
           <p className="mt-1 text-sm text-success">{t("stock")}: {p.stock}</p>
           <Button disabled={p.stock < 1} onClick={() => addToCart(p.id)} className="mt-4 w-full bg-accent text-accent-foreground">{t("addCart")}</Button>
+          <WhatsAppButton name={p.name.fr} oem={p.oem} />
           <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
             <div className="flex items-center gap-2 rounded-lg bg-secondary p-2"><Truck className="size-4 text-primary" />{t("cod")}</div>
             <div className="flex items-center gap-2 rounded-lg bg-secondary p-2"><Wrench className="size-4 text-primary" />{t("install")}</div>
@@ -70,4 +72,12 @@ function ProductPage() {
       <Link to="/catalog" className="mt-6 inline-block text-sm text-primary">← Catalogue</Link>
     </div>
   );
+}
+
+function WhatsAppButton({ name, oem }: { name: string; oem: string }) {
+  const { data } = useQuery(settingsOptions); const { vehicle, lang } = useStore();
+  if (!data?.whatsapp.enabled || !data.whatsapp.number) return null;
+  const car = vehicle ? ` — ${vehicle.make} ${vehicle.model} ${vehicle.year} ${vehicle.engine}` : "";
+  const text = `Bonjour, je veux commander : ${name} (OEM ${oem})${car}. ${typeof window !== "undefined" ? window.location.href : ""}`;
+  return <Button asChild variant="outline" className="mt-2 w-full"><a href={`https://wa.me/${data.whatsapp.number}?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer">{lang === "ar" ? "اطلب عبر واتساب" : "Commander via WhatsApp"}</a></Button>;
 }

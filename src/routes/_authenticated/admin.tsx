@@ -5,6 +5,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useStore } from '@/lib/store';
 import { mad } from '@/lib/data';
 import { Button } from '@/components/ui/button';
+import { SettingsPanel } from '@/components/SettingsPanel';
 import { ShieldCheck, Eye, EyeOff, BadgeCheck } from 'lucide-react';
 
 const adminOptions = queryOptions({ queryKey: ['admin-content'], queryFn: async () => {
@@ -27,12 +28,13 @@ function Admin() {
  if (!data.allowed) return <div className="mx-auto max-w-4xl px-4 py-12"><ShieldCheck className="size-10 text-primary"/><h1 className="mt-4 text-2xl font-bold">{ar?'الإدارة':'Administration'}</h1><p className="mt-3">{ar?'هاد الصفحة مخصصة لحسابات الإدارة فقط.':'Cette page est réservée aux comptes administrateurs.'}</p></div>;
  return <div className="mx-auto max-w-6xl px-4 py-8"><h1 className="font-display text-2xl font-bold">{ar?'إدارة كراجي':'Administration Garagi'}</h1>
  <div className="my-6 grid grid-cols-2 gap-5 border-y py-5 sm:grid-cols-4">{[[data.products.length,ar?'القطع':'Pièces'],[data.vendors.length,ar?'التجار':'Vendeurs'],[data.orders.length,ar?'الطلبات':'Commandes'],[data.returns.length,ar?'المرجعات':'Retours']].map(([value,label])=><div key={label}><strong className="block text-3xl">{value}</strong><span className="text-sm text-muted-foreground">{label}</span></div>)}</div>
- <div className="flex flex-wrap gap-2">{[['products',ar?'القطع':'Pièces'],['vendors',ar?'التجار':'Vendeurs'],['orders',ar?'الطلبات':'Commandes'],['returns',ar?'المرجعات':'Retours']].map(([value,label])=><Button key={value} variant={tab===value?'default':'outline'} onClick={()=>setTab(value ?? 'products')}>{label}</Button>)}</div>
+ <div className="flex flex-wrap gap-2">{[['products',ar?'القطع':'Pièces'],['vendors',ar?'التجار':'Vendeurs'],['orders',ar?'الطلبات':'Commandes'],['returns',ar?'المرجعات':'Retours'],['settings',ar?'الإعدادات':'Réglages']].map(([value,label])=><Button key={value} variant={tab===value?'default':'outline'} onClick={()=>setTab(value ?? 'products')}>{label}</Button>)}</div>
  {message && <p role="status" className="my-3">{message}</p>}
  <div className="mt-5 divide-y">
  {tab==='products' && data.products.map(p=><div key={p.id} className="flex flex-wrap items-center gap-4 py-4"><div className="min-w-0 flex-1"><strong>{p.name_fr}</strong><p className="text-sm text-muted-foreground">OEM {p.oem} · {mad(p.price)} · {p.stock}</p></div><Button disabled={busy} variant="outline" onClick={()=>update(supabase.from('products').update({active:!p.active}).eq('id',p.id))}>{p.active?<EyeOff/>:<Eye/>}{p.active?(ar?'إخفاء':'Masquer'):(ar?'إظهار':'Afficher')}</Button></div>)}
  {tab==='vendors' && data.vendors.map(v=><div key={v.id} className="flex items-center gap-3 py-4"><div className="flex-1"><strong>{v.name}</strong><p className="text-sm text-muted-foreground">{v.city}</p></div><Button disabled={busy} variant={v.verified?'default':'outline'} onClick={()=>update(supabase.from('vendors').update({verified:!v.verified}).eq('id',v.id))}><BadgeCheck/>{v.verified?(ar?'موثوق':'Vérifié'):(ar?'توثيق':'Vérifier')}</Button></div>)}
  {tab==='orders' && data.orders.map(o=><div key={o.id} className="flex flex-wrap justify-between gap-3 py-4"><strong>{o.code}</strong><span>{o.city}</span><span>{mad(o.total)}</span><span>{o.status}</span></div>)}
+ {tab==='settings' && <SettingsPanel ar={ar}/>}
  {tab==='returns' && data.returns.map(r=><div key={r.id} className="flex flex-wrap items-center gap-4 py-4"><div className="flex-1"><strong>{r.reason}</strong><p className="text-sm">{r.details}</p></div><select aria-label={ar?'حالة المرجع':'Statut du retour'} className="rounded-md border bg-background p-2" value={r.status} disabled={busy} onChange={e=>update(supabase.from('return_requests').update({status:e.target.value}).eq('id',r.id))}>{['pending','approved','rejected','completed'].map(s=><option key={s}>{s}</option>)}</select></div>)}
  </div></div>;
 }
