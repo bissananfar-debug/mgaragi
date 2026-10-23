@@ -81,6 +81,7 @@ export type Database = {
           address: string | null
           buyer_email: string
           buyer_name: string
+          carrier: string | null
           city: string
           code: string
           created_at: string
@@ -101,6 +102,7 @@ export type Database = {
           address?: string | null
           buyer_email: string
           buyer_name: string
+          carrier?: string | null
           city: string
           code: string
           created_at?: string
@@ -121,6 +123,7 @@ export type Database = {
           address?: string | null
           buyer_email?: string
           buyer_name?: string
+          carrier?: string | null
           city?: string
           code?: string
           created_at?: string
@@ -136,6 +139,24 @@ export type Database = {
           subtotal?: number
           total?: number
           user_id?: string | null
+        }
+        Relationships: []
+      }
+      platform_settings: {
+        Row: {
+          id: string
+          settings: Json
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          settings?: Json
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          settings?: Json
+          updated_at?: string
         }
         Relationships: []
       }
