@@ -11,6 +11,7 @@ import { marketOptions, useMarketProducts } from '@/lib/market';
 import { placeOrder } from '@/lib/orders.functions';
 import { shippingFor } from '@/lib/checkout-rules';
 import { Button } from '@/components/ui/button';
+import { DEFAULT_SETTINGS, enabledCarriers, settingsOptions } from '@/lib/platform-settings';
 export const Route=createFileRoute('/cart')({loader:({context})=>context.queryClient.ensureQueryData(marketOptions),head:()=>({meta:[{title:'Panier & commande — Pièce.ma'},{name:'description',content:'Finalisez votre commande et payez à la livraison au Maroc.'},{property:'og:title',content:'Panier — Pièce.ma'},{property:'og:description',content:'Livraison à domicile ou chez votre garage partenaire.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]}),errorComponent:()=> <p role="alert" className="p-6">Panier indisponible.</p>,notFoundComponent:()=> <p>Panier introuvable.</p>,component:Cart});
 function Cart(){
  const {cart,setQty,t,lang,clearCart,vehicle}=useStore();const ar=lang==='ar';const {user}=useAuth();const {products}=useMarketProducts();const submit=useServerFn(placeOrder);const qc=useQueryClient();
