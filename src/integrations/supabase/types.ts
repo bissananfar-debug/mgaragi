@@ -350,6 +350,62 @@ export type Database = {
         }
         Relationships: []
       }
+      vendor_verifications: {
+        Row: {
+          admin_note: string | null
+          created_at: string
+          document_path: string
+          ice: string
+          id: string
+          legal_name: string
+          owner_id: string
+          phone: string
+          rc_city: string
+          rc_number: string
+          reviewed_at: string | null
+          status: string
+          vendor_id: string
+        }
+        Insert: {
+          admin_note?: string | null
+          created_at?: string
+          document_path: string
+          ice: string
+          id?: string
+          legal_name: string
+          owner_id: string
+          phone: string
+          rc_city: string
+          rc_number: string
+          reviewed_at?: string | null
+          status?: string
+          vendor_id: string
+        }
+        Update: {
+          admin_note?: string | null
+          created_at?: string
+          document_path?: string
+          ice?: string
+          id?: string
+          legal_name?: string
+          owner_id?: string
+          phone?: string
+          rc_city?: string
+          rc_number?: string
+          reviewed_at?: string | null
+          status?: string
+          vendor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vendor_verifications_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       vendors: {
         Row: {
           city: string
@@ -358,6 +414,9 @@ export type Database = {
           name: string
           owner_id: string
           verified: boolean
+          verified_at: string | null
+          verified_ice: string | null
+          verified_legal_name: string | null
         }
         Insert: {
           city: string
@@ -366,6 +425,9 @@ export type Database = {
           name: string
           owner_id: string
           verified?: boolean
+          verified_at?: string | null
+          verified_ice?: string | null
+          verified_legal_name?: string | null
         }
         Update: {
           city?: string
@@ -374,6 +436,9 @@ export type Database = {
           name?: string
           owner_id?: string
           verified?: boolean
+          verified_at?: string | null
+          verified_ice?: string | null
+          verified_legal_name?: string | null
         }
         Relationships: []
       }
@@ -396,6 +461,14 @@ export type Database = {
       is_order_vendor: {
         Args: { _order_id: string; _user_id: string }
         Returns: boolean
+      }
+      review_vendor_verification: {
+        Args: { _approve: boolean; _id: string; _note: string }
+        Returns: undefined
+      }
+      revoke_vendor_verification: {
+        Args: { _vendor_id: string }
+        Returns: undefined
       }
     }
     Enums: {
