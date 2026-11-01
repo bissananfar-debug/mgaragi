@@ -15,11 +15,12 @@ export function isValidVehicle(v: Vehicle): boolean {
 
 export type Fitment = { make: string; model: string; yearFrom: number; yearTo: number; engines: string[] };
 
-export type Vendor = { id: string; name: string; city: string; rating: number; reviews: number; verified: boolean };
+// `verified` is true only after the Garagi team approved the seller's ICE/RC documents.
+export type Vendor = { id: string; name: string; city: string; rating: number; reviews: number; verified: boolean; verifiedAt?: string | undefined; legalName?: string | undefined; ice?: string | undefined };
 export const VENDORS: Vendor[] = [
-  { id: "v1", name: "Auto Pièces Derb Omar", city: "Casablanca", rating: 4.8, reviews: 1240, verified: true },
-  { id: "v2", name: "Casse Moulay Rachid", city: "Casablanca", rating: 4.5, reviews: 380, verified: true },
-  { id: "v3", name: "Moto Atlas Marrakech", city: "Marrakech", rating: 4.7, reviews: 612, verified: true },
+  { id: "v1", name: "Auto Pièces Derb Omar", city: "Casablanca", rating: 4.8, reviews: 1240, verified: false },
+  { id: "v2", name: "Casse Moulay Rachid", city: "Casablanca", rating: 4.5, reviews: 380, verified: false },
+  { id: "v3", name: "Moto Atlas Marrakech", city: "Marrakech", rating: 4.7, reviews: 612, verified: false },
   { id: "v4", name: "Garage Pièces Fès", city: "Fès", rating: 4.1, reviews: 95, verified: false },
 ];
 
