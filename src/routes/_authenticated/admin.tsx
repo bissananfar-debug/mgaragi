@@ -1,12 +1,13 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { queryOptions, useSuspenseQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useStore } from '@/lib/store';
 import { mad } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import { SettingsPanel } from '@/components/SettingsPanel';
-import { ShieldCheck, Eye, EyeOff, BadgeCheck } from 'lucide-react';
+import { AdminVendors } from '@/components/AdminVendors';
+import { ShieldCheck, Eye, EyeOff } from 'lucide-react';
 
 const adminOptions = queryOptions({ queryKey: ['admin-content'], queryFn: async () => {
  const { data: session } = await supabase.auth.getUser(); if (!session.user) throw new Error('Connexion requise');
@@ -32,7 +33,7 @@ function Admin() {
  {message && <p role="status" className="my-3">{message}</p>}
  <div className="mt-5 divide-y">
  {tab==='products' && data.products.map(p=><div key={p.id} className="flex flex-wrap items-center gap-4 py-4"><div className="min-w-0 flex-1"><strong>{p.name_fr}</strong><p className="text-sm text-muted-foreground">OEM {p.oem} · {mad(p.price)} · {p.stock}</p></div><Button disabled={busy} variant="outline" onClick={()=>update(supabase.from('products').update({active:!p.active}).eq('id',p.id))}>{p.active?<EyeOff/>:<Eye/>}{p.active?(ar?'إخفاء':'Masquer'):(ar?'إظهار':'Afficher')}</Button></div>)}
- {tab==='vendors' && data.vendors.map(v=><div key={v.id} className="flex items-center gap-3 py-4"><div className="flex-1"><strong>{v.name}</strong><p className="text-sm text-muted-foreground">{v.city}</p></div><Button disabled={busy} variant={v.verified?'default':'outline'} onClick={()=>update(supabase.from('vendors').update({verified:!v.verified}).eq('id',v.id))}><BadgeCheck/>{v.verified?(ar?'موثوق':'Vérifié'):(ar?'توثيق':'Vérifier')}</Button></div>)}
+ {tab==='vendors' && <Suspense fallback={<p className="py-4">…</p>}><AdminVendors ar={ar}/></Suspense>}
  {tab==='orders' && data.orders.map(o=><div key={o.id} className="flex flex-wrap justify-between gap-3 py-4"><strong>{o.code}</strong><span>{o.city}</span><span>{mad(o.total)}</span><span>{o.status}</span></div>)}
  {tab==='settings' && <SettingsPanel ar={ar}/>}
  {tab==='returns' && data.returns.map(r=><div key={r.id} className="flex flex-wrap items-center gap-4 py-4"><div className="flex-1"><strong>{r.reason}</strong><p className="text-sm">{r.details}</p></div><select aria-label={ar?'حالة المرجع':'Statut du retour'} className="rounded-md border bg-background p-2" value={r.status} disabled={busy} onChange={e=>update(supabase.from('return_requests').update({status:e.target.value}).eq('id',r.id))}>{['pending','approved','rejected','completed'].map(s=><option key={s}>{s}</option>)}</select></div>)}

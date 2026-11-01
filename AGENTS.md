@@ -11,3 +11,4 @@
 
 - Keep catalog query normalization, filtering and ranking in `src/lib/catalog-search.ts` so UI and regression tests use the same search engine.
 - Confirm vehicle compatibility only with explicit verified year-range and engine records; legacy model lists and wildcard entries remain unverified to avoid unsupported fitment claims.
+- Seller "Vérifié" badges come only from admin-approved document reviews (`review_vendor_verification` RPC); never toggle `vendors.verified` directly, so every badge is backed by checked ICE/RC documents.

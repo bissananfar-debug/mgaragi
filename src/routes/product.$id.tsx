@@ -58,6 +58,7 @@ function ProductPage() {
           <div className="mt-5 rounded-xl border bg-card p-4">
             <div className="text-xs text-muted-foreground">{t("soldBy")}</div>
             <div className="flex items-center gap-2 font-semibold">{v.name}{v.verified && <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 text-[11px] text-primary"><BadgeCheck className="size-3" />{t("verified")}</span>}</div>
+            {v.verified && v.verifiedAt && <div className="mt-2 rounded-lg bg-primary/5 p-2 text-xs"><p className="font-semibold text-primary">{lang === "ar" ? "وثائق التاجر تراجعات من طرف كراجي" : "Documents contrôlés par Garagi"}</p><p className="mt-0.5 text-muted-foreground">{v.legalName} · ICE {v.ice} · {lang === "ar" ? "موثق منذ" : "vérifié le"} {new Date(v.verifiedAt).toLocaleDateString(lang === "ar" ? "ar-MA" : "fr-MA")}</p></div>}
             <div className="mt-1 flex items-center gap-1 text-sm"><Star className="size-4 fill-accent text-accent" />{v.rating} · {v.reviews} avis · {v.city}</div>
           </div>
           <h2 className="mt-5 font-semibold">{t("specs")}</h2>
