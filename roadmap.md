@@ -17,3 +17,8 @@
 - [ ] Seller photo upload, AI suggestions and review before publishing.
 - [ ] Role-protected content administration.
 - [ ] Regression tests and signed-in end-to-end verification.
+# Seller verification
+- [x] Seller verification request (ICE, RC, phone, private document upload).
+- [x] Admin review: view document, approve/refuse with reason, revoke badge.
+- [x] Customer sees verified badge with legal name, ICE and verification date.
+- [ ] Admin sign-in / confirmation / password-reset emails (reported earlier, not yet fixed).
