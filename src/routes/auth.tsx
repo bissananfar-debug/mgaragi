@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useStore } from "@/lib/store";
 
 export const Route = createFileRoute("/auth")({
-  head: () => ({ meta: [{ title: "Connexion & inscription — Pièce.ma" }, { name: "description", content: "Connectez-vous pour acheter et vendre vos pièces au Maroc." }, { property: "og:title", content: "Connexion — Pièce.ma" }, { property: "og:description", content: "Votre compte acheteur et vendeur." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
+  head: () => ({ meta: [{ title: "Connexion & inscription — Garagi" }, { name: "description", content: "Connectez-vous à Garagi pour acheter et vendre vos pièces au Maroc." }, { property: "og:title", content: "Connexion — Garagi" }, { property: "og:description", content: "Votre compte acheteur et vendeur Garagi." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Auth,
 });
 function Auth() {
@@ -19,16 +19,23 @@ function Auth() {
     try { const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: window.location.origin }); if (result.error) throw result.error; if (!result.redirected) await nav({ to: "/account" }); }
     catch { setMessage(ar ? "تعذر الدخول، حاول من جديد." : "Connexion impossible, réessayez."); } finally { setBusy(false); }
   }
-  return <div className="mx-auto max-w-md px-4 py-10"><h1 className="font-display text-2xl font-bold">{ar ? "حسابك في Pièce.ma" : "Votre compte Pièce.ma"}</h1>
+  return <div className="mx-auto max-w-md px-4 py-10"><h1 className="font-display text-2xl font-bold">{ar ? "حسابك في كراجي" : "Votre compte Garagi"}</h1>
     <div className="my-5 flex gap-2"><Button variant={mode === "login" ? "default" : "outline"} onClick={() => { setMode("login"); setMessage(""); }}>{ar ? "الدخول" : "Connexion"}</Button><Button variant={mode === "signup" ? "default" : "outline"} onClick={() => { setMode("signup"); setMessage(""); }}>{ar ? "إنشاء حساب" : "Créer un compte"}</Button></div>
     <form className="space-y-3" onSubmit={async e => {
       e.preventDefault(); const f = new FormData(e.currentTarget); setBusy(true); setMessage("");
+      const email = String(f.get("email")).trim(); const password = String(f.get("password"));
       try {
-        const email = String(f.get("email")); const password = String(f.get("password"));
-        if (mode === "forgot") { const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` }); if (error) throw error; setMessage(ar ? "راجع بريدك لإعادة تعيين كلمة المرور." : "Consultez votre email pour réinitialiser le mot de passe."); }
-        else if (mode === "signup") { const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin, data: { full_name: String(f.get("name")) } } }); if (error) throw error; if (data.session) await nav({ to: "/account" }); else setMessage(ar ? "راجع بريدك لتأكيد الحساب قبل الدخول." : "Confirmez votre compte avec le lien reçu par email avant de vous connecter."); }
+        if (mode === "forgot") { const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` }); if (error) throw error; setMessage(ar ? "راجع بريدك (وحتى الرسائل غير المرغوبة) لإعادة تعيين كلمة المرور." : "Consultez votre email (et les spams) pour réinitialiser le mot de passe."); }
+        else if (mode === "signup") { const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin, data: { full_name: String(f.get("name")) } } }); if (error) throw error; if (data.session) await nav({ to: "/account" }); else setMessage(ar ? "راجع بريدك (وحتى الرسائل غير المرغوبة) لتأكيد الحساب قبل الدخول." : "Confirmez votre compte avec le lien reçu par email (vérifiez les spams)."); }
         else { const { error } = await supabase.auth.signInWithPassword({ email, password }); if (error) throw error; await nav({ to: "/account" }); }
-      } catch { setMessage(ar ? "تعذر إتمام العملية. تحقق من المعلومات وتأكيد البريد." : "Opération impossible. Vérifiez vos informations et la confirmation de votre email."); } finally { setBusy(false); }
+      } catch (err) {
+        const code = (err as { code?: string }).code ?? "";
+        if (code === "email_not_confirmed") { await supabase.auth.resend({ type: "signup", email, options: { emailRedirectTo: window.location.origin } }); setMessage(ar ? "البريد مازال غير مؤكد. صيفطنا ليك رابط تأكيد جديد." : "Email non confirmé. Un nouveau lien de confirmation vient d'être envoyé."); }
+        else if (code === "invalid_credentials") setMessage(ar ? "البريد أو كلمة المرور غير صحيحين." : "Email ou mot de passe incorrect.");
+        else if (code === "user_already_exists") setMessage(ar ? "هاد البريد عندو حساب. سجّل الدخول أو استرجع كلمة المرور." : "Ce compte existe déjà. Connectez-vous ou réinitialisez le mot de passe.");
+        else if (code === "over_email_send_rate_limit") setMessage(ar ? "بزاف ديال الطلبات، عاود بعد شوية." : "Trop de demandes, réessayez dans quelques minutes.");
+        else setMessage(ar ? "تعذر إتمام العملية، حاول من جديد." : "Opération impossible, réessayez.");
+      } finally { setBusy(false); }
     }}>
       {mode === "signup" && <input name="name" required minLength={2} autoComplete="name" aria-label={ar ? "الاسم الكامل" : "Nom complet"} placeholder={ar ? "الاسم الكامل" : "Nom complet"} className={input} />}
       <input name="email" required type="email" autoComplete="email" aria-label="Email" placeholder="Email" className={input} />
