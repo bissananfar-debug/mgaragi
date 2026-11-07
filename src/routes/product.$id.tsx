@@ -14,9 +14,9 @@ export const Route = createFileRoute("/product/$id")({
   errorComponent: () => <p role="alert" className="p-6">Pièce indisponible. Réessayez plus tard.</p>,
   notFoundComponent: () => <p className="p-6">Pièce introuvable.</p>,
   head: ({ loaderData }) => ({ meta: loaderData ? [
-    { title: `${loaderData.name.fr} ${loaderData.brand} — Pièce.ma` },
+    { title: `${loaderData.name.fr} ${loaderData.brand} — Garagi` },
     { name: "description", content: `${loaderData.name.fr} ${loaderData.brand}, OEM ${loaderData.oem}. Livraison partout au Maroc.` },
-    { property: "og:title", content: `${loaderData.name.fr} — Pièce.ma` },
+    { property: "og:title", content: `${loaderData.name.fr} — Garagi` },
     { property: "og:description", content: `OEM ${loaderData.oem} · ${loaderData.price} MAD` },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
@@ -32,15 +32,23 @@ function ProductPage() {
   const { lang, t, addToCart, vehicle } = useStore();
   const [zoom, setZoom] = useState(false);
   const [pos, setPos] = useState("50% 50%");
+  const [active, setActive] = useState(0);
   if (!p) return <p>Pièce introuvable.</p>;
   const v = vendorOf(p);
+  const gallery = p.images?.length ? p.images : [p.image];
+  const specs = Object.fromEntries(Object.entries(p.specs ?? {}).filter(([k]) => k !== "gallery" && k !== "description"));
+  const description = typeof (p.specs as Record<string, unknown>)?.["description"] === "string" ? String((p.specs as Record<string, unknown>)["description"]) : "";
   return (
     <div className="mx-auto max-w-6xl px-4 py-6">
       <div className="grid gap-8 md:grid-cols-2">
+        <div>
         <div className="aspect-square cursor-zoom-in overflow-hidden rounded-2xl border bg-card"
           onMouseEnter={() => setZoom(true)} onMouseLeave={() => setZoom(false)}
           onMouseMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); setPos(`${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`); }}>
-          <img src={p.image} alt={p.name[lang]} className="size-full object-cover transition-transform duration-200" style={{ transform: zoom ? "scale(2)" : "none", transformOrigin: pos }} />
+          <img src={gallery[active] ?? p.image} alt={p.name[lang]} className="size-full object-contain transition-transform duration-200" style={{ transform: zoom ? "scale(2)" : "none", transformOrigin: pos }} />
+        </div>
+        {gallery.length > 1 && <div className="mt-3 grid grid-cols-4 gap-2">{gallery.map((src, i) => <button key={i} type="button" aria-label={`Photo ${i + 1}`} onClick={() => setActive(i)} className={`aspect-square overflow-hidden rounded-lg border-2 bg-card ${i === active ? "border-primary" : "border-transparent"}`}><img src={src} alt="" className="size-full object-cover" /></button>)}</div>}
+        {description && <div className="mt-5 rounded-xl border bg-card p-4"><h2 className="font-display font-bold">{lang === "ar" ? "وصف القطعة" : "Description"}</h2><p className="mt-2 whitespace-pre-line text-sm leading-relaxed">{description}</p></div>}
         </div>
         <div>
           <div className="flex items-center gap-2"><ConditionTag c={p.condition} /><span className="text-sm font-semibold text-muted-foreground">{p.brand}</span></div>
@@ -57,13 +65,13 @@ function ProductPage() {
           </div>
           <div className="mt-5 rounded-xl border bg-card p-4">
             <div className="text-xs text-muted-foreground">{t("soldBy")}</div>
-            <div className="flex items-center gap-2 font-semibold">{v.name}{v.verified && <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 text-[11px] text-primary"><BadgeCheck className="size-3" />{t("verified")}</span>}</div>
+            <div className="flex items-center gap-2 font-semibold"><Link to="/store/$id" params={{ id: v.id }} className="underline-offset-2 hover:underline">{v.name}</Link>{v.verified && <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 text-[11px] text-primary"><BadgeCheck className="size-3" />{t("verified")}</span>}</div>
             {v.verified && v.verifiedAt && <div className="mt-2 rounded-lg bg-primary/5 p-2 text-xs"><p className="font-semibold text-primary">{lang === "ar" ? "وثائق التاجر تراجعات من طرف كراجي" : "Documents contrôlés par Garagi"}</p><p className="mt-0.5 text-muted-foreground">{v.legalName} · ICE {v.ice} · {lang === "ar" ? "موثق منذ" : "vérifié le"} {new Date(v.verifiedAt).toLocaleDateString(lang === "ar" ? "ar-MA" : "fr-MA")}</p></div>}
             <div className="mt-1 flex items-center gap-1 text-sm"><Star className="size-4 fill-accent text-accent" />{v.rating} · {v.reviews} avis · {v.city}</div>
           </div>
           <h2 className="mt-5 font-semibold">{t("specs")}</h2>
           <table className="mt-2 w-full text-sm"><tbody>
-            {Object.entries({ OEM: p.oem, Marque: p.brand, ...p.specs }).map(([k, val]) => <tr key={k} className="border-b"><td className="py-1.5 text-muted-foreground">{k}</td><td className="py-1.5 font-medium">{val}</td></tr>)}
+            {Object.entries({ OEM: p.oem, Marque: p.brand, ...specs }).map(([k, val]) => <tr key={k} className="border-b"><td className="py-1.5 text-muted-foreground">{k}</td><td className="py-1.5 font-medium">{val}</td></tr>)}
             <tr><td className="py-1.5 text-muted-foreground">{t("compatibility")}</td><td className="py-1.5 font-medium">{p.fits.includes("*") ? t("fitUnknown") : <>{p.fits.map((f) => f.replace("|", " ")).join(", ")}<span className="mt-1 block text-xs text-muted-foreground">{t("modelListing")}</span></>}</td></tr>
           </tbody></table>
         </div>

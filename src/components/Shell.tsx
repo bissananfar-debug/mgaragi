@@ -9,7 +9,8 @@ import { Button } from "@/components/ui/button";
 import { useStore } from "@/lib/store";
 import { CATALOG, YEARS, fitsVehicle, isValidVehicle, mad, vendorOf, type Product } from "@/lib/data";
 import { VEHICLE_CATALOG } from "@/lib/vehicles";
-import logo from "@/assets/garagi-mark.png";
+import logoAsset from "@/assets/garagi-official-logo.jpg.asset.json";
+const logo = logoAsset.url;
 
 export function Header() {
   const { t, lang, setLang, cart } = useStore();
@@ -21,7 +22,7 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40 bg-primary text-primary-foreground shadow-md">
       <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3">
-        <Link to="/" className="flex shrink-0 items-center gap-2 font-display text-xl font-extrabold"><img src={logo} width={1024} height={1024} alt="" className="size-10 rounded-md bg-card p-1" /><span className="hidden sm:inline">Garagi<span className="block text-xs font-normal text-primary-foreground/80">كراجي</span></span></Link>
+        <Link to="/" className="flex shrink-0 items-center gap-2 font-display text-xl font-extrabold"><span className="block h-12 w-14 overflow-hidden rounded-lg bg-card"><img src={logo} alt="Garagi" className="h-full w-full scale-[3.1] object-cover object-[50%_28%]" /></span><span className="hidden leading-tight sm:inline">Garagi<span className="block text-sm font-bold text-primary-foreground">كراجي</span></span></Link>
         <form className="flex flex-1 items-center rounded-lg bg-background text-foreground" onSubmit={(e) => { e.preventDefault(); nav({ to: "/catalog", search: { q } }); }}>
           <Search className="mx-3 size-4 text-muted-foreground" />
           <input aria-label={t("search")} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search")} className="w-full bg-transparent py-2.5 text-sm outline-none" />
@@ -65,7 +66,7 @@ export function FitmentBar() {
     );
   return (
     <div className="bg-secondary">
-      <form className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-4 pt-2 text-secondary-foreground" onSubmit={e => { e.preventDefault(); const result = decodeVin(vin); if (!result.ok) { setVinMessage(lang === "ar" ? "رقم الهيكل خاصو 17 حرف ورقم، بلا I أو O أو Q." : "VIN : 17 caractères, sans I, O ou Q."); return; } setYear(result.year ?? ""); setMake(result.make ?? ""); setModel(""); setEngine(""); setVinMessage(lang === "ar" ? "الماركة والسنة اقتراح فقط؛ أكد السنة من البطاقة الرمادية واختر الموديل والمحرك." : "Marque et année suggérées : confirmez l'année sur la carte grise, puis le modèle et le moteur."); }}>
+      <form className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-4 pt-2 text-secondary-foreground" onSubmit={e => { e.preventDefault(); const result = decodeVin(vin); if (!result.ok) { setVinMessage(lang === "ar" ? "رقم الهيكل خاصو 17 حرف ورقم، بلا I أو O أو Q." : "VIN : 17 caractères, sans I, O ou Q."); return; } setYear(result.year ?? ""); setMake(result.make ?? ""); setModel(""); setEngine(""); const found = [result.make ?? (lang === "ar" ? "ماركة غير معروفة" : "marque inconnue"), result.year ?? "?", result.country ?? ""].filter(Boolean).join(" · "); setVinMessage(`${found} — ${lang === "ar" ? "اقتراح فقط؛ أكد السنة من البطاقة الرمادية (الخانة E) واختر الموديل والمحرك." : "suggestion : confirmez l'année sur la carte grise (case E), puis le modèle et le moteur."}`); }}>
         <input aria-label="VIN" placeholder={lang === "ar" ? "رقم الهيكل VIN" : "N° de châssis VIN"} value={vin} onChange={e => setVin(e.target.value)} className="min-w-0 flex-1 rounded-md bg-background px-3 py-2 text-sm text-foreground" /><Button type="submit" variant="outline">{lang === "ar" ? "بحث VIN" : "Rechercher VIN"}</Button>
         {vinMessage && <p role="status" className="w-full text-xs">{vinMessage}</p>}
       </form>
@@ -130,7 +131,7 @@ export function Footer() {
   return (
     <footer className="mt-16 border-t bg-card">
       <div className="mx-auto max-w-7xl px-4 py-8 text-sm text-muted-foreground">
-        <div className="flex items-center gap-2 font-display text-lg font-bold text-foreground"><img src={logo} alt="" loading="lazy" width={1024} height={1024} className="size-9" />Garagi · كراجي</div>
+        <div className="flex items-center gap-2 font-display text-lg font-bold text-foreground"><img src={logo} alt="Garagi · كراجي" loading="lazy" className="h-28 w-auto rounded-lg" /></div>
         <Link to="/admin" className="mt-2 inline-block text-xs">Administration · الإدارة</Link>
         <p>Marketplace de pièces auto & moto · Casablanca · Rabat · Marrakech · Fès · Tanger · Agadir</p>
         <p className="mt-2">Paiement à la livraison · الدفع عند الاستلام — © 2026</p>

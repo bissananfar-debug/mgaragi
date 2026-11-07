@@ -77,7 +77,7 @@
   --secondary: oklch(0.95 0.012 160);
   --secondary-foreground: oklch(0.25 0.03 150);
   --muted: oklch(0.95 0.005 160);
-  --muted-foreground: oklch(0.5 0.02 150);
+  --muted-foreground: oklch(0.42 0.02 150);
   --accent: oklch(0.83 0.16 90);
   --accent-foreground: oklch(0.18 0.03 50);
   --success: oklch(0.58 0.15 150);
@@ -148,7 +148,9 @@
   }
 }
 
-body { font-family: var(--font-sans); }
+body { font-family: var(--font-sans); font-weight: 500; -webkit-font-smoothing: antialiased; }
+[dir="rtl"] body, [dir="rtl"] { font-family: "Cairo", var(--font-sans); }
+label, th, dt { font-weight: 600; }
 .font-display { font-family: var(--font-display); }
 
 .garagi-scene { animation: garagi-pan 16s ease-in-out infinite alternate; }
