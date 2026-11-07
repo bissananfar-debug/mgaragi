@@ -4,9 +4,9 @@ import carPhoto from "@/assets/garagi-car.jpg";
 import motoPhoto from "@/assets/garagi-motorcycle.jpg";
 import { Button } from "@/components/ui/button";
 import { useStore } from "@/lib/store";
-import { CATEGORIES, PRODUCTS } from "@/lib/data";
+import { CATEGORIES } from "@/lib/data";
 import { ProductCard } from "@/components/Shell";
-import { marketOptions, useMarketProducts } from "@/lib/market";
+import { useMarketProducts } from "@/lib/market";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -19,9 +19,7 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(marketOptions),
-  errorComponent: () => <p role="alert" className="p-6">Catalogue indisponible. Réessayez plus tard.</p>,
-  notFoundComponent: () => <p>Catalogue introuvable.</p>,
+  // تم إزالة الـ loader المعلق هنا لضمان استقرار الواجهة وثباتها عند الـ Refresh
   component: Home,
 });
 
@@ -31,6 +29,7 @@ const BRANDS = ["Bosch", "Valeo", "Michelin", "NGK", "Brembo", "Gates", "Monroe"
 function Home() {
   const { t, lang, vehicleType, setVehicleType } = useStore();
   const { products } = useMarketProducts();
+  
   return (
     <div>
       <section className="relative isolate overflow-hidden bg-foreground">
@@ -47,38 +46,38 @@ function Home() {
           <Button asChild variant="link" className="mt-4 w-fit p-0 text-background"><Link to="/catalog" search={{ cat: vehicleType === 'moto' ? 'moto' : undefined }}>{t('findParts')}<ArrowUpRight /></Link></Button>
         </div>
       </section>
+      
       <div className="mx-auto max-w-7xl px-4">
+        <div className="grid grid-cols-3 gap-2 border-b py-4 text-xs sm:text-sm">
+          {[{ I: Banknote, l: t("cod") }, { I: Truck, l: "24-72h" }, { I: ShieldCheck, l: t("verified") }].map(({ I, l }) => (
+            <div key={l} className="flex items-center justify-center gap-2 p-2 font-semibold"><I className="size-4 shrink-0 text-primary" />{l}</div>
+          ))}
+        </div>
 
-      <div className="grid grid-cols-3 gap-2 border-b py-4 text-xs sm:text-sm">
-        {[{ I: Banknote, l: t("cod") }, { I: Truck, l: "24-72h" }, { I: ShieldCheck, l: t("verified") }].map(({ I, l }) => (
-          <div key={l} className="flex items-center justify-center gap-2 p-2 font-semibold"><I className="size-4 shrink-0 text-primary" />{l}</div>
-        ))}
-      </div>
+        <h2 className="font-display mt-8 text-xl font-bold">{t("categories")}</h2>
+        <div className="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-6">
+          {CATEGORIES.map((c) => { const I = ICONS[c.icon]; return (
+            <Link key={c.id} to="/catalog" search={{ cat: c.id }} className="flex flex-col items-center gap-2 rounded-xl border bg-card p-4 text-center text-sm font-semibold transition hover:border-primary hover:shadow">
+              <span className="grid size-12 place-items-center rounded-full bg-secondary"><I className="size-6 text-primary" /></span>{c[lang]}
+            </Link>); })}
+        </div>
 
-      <h2 className="font-display mt-8 text-xl font-bold">{t("categories")}</h2>
-      <div className="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-6">
-        {CATEGORIES.map((c) => { const I = ICONS[c.icon]; return (
-          <Link key={c.id} to="/catalog" search={{ cat: c.id }} className="flex flex-col items-center gap-2 rounded-xl border bg-card p-4 text-center text-sm font-semibold transition hover:border-primary hover:shadow">
-            <span className="grid size-12 place-items-center rounded-full bg-secondary"><I className="size-6 text-primary" /></span>{c[lang]}
-          </Link>); })}
-      </div>
+        <div className="mt-8 grid gap-3 sm:grid-cols-3">
+          {(["oem", "adaptable", "used"] as const).map((c) => (
+            <Link key={c} to="/catalog" search={{ cond: c }} className={`rounded-xl p-5 font-display text-lg font-bold ${c === "oem" ? "bg-primary text-primary-foreground" : c === "used" ? "bg-foreground text-background" : "bg-accent text-accent-foreground"}`}>
+              {c === "used" ? `${t("lasCasse")} · ` : ""}{t(c)} →
+            </Link>
+          ))}
+        </div>
 
-      <div className="mt-8 grid gap-3 sm:grid-cols-3">
-        {(["oem", "adaptable", "used"] as const).map((c) => (
-          <Link key={c} to="/catalog" search={{ cond: c }} className={`rounded-xl p-5 font-display text-lg font-bold ${c === "oem" ? "bg-primary text-primary-foreground" : c === "used" ? "bg-foreground text-background" : "bg-accent text-accent-foreground"}`}>
-            {c === "used" ? `${t("lasCasse")} · ` : ""}{t(c)} →
-          </Link>
-        ))}
-      </div>
+        <h2 className="font-display mt-8 text-xl font-bold">{t("deals")}</h2>
+        <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+          {products.filter(p => (p.vehicleType ?? (p.category === 'moto' ? 'moto' : 'car')) === vehicleType).sort((a,b) => Number(!!b.oldPrice) - Number(!!a.oldPrice)).slice(0, 12).map((p) => <ProductCard key={p.id} p={p} />)}
+        </div>
 
-      <h2 className="font-display mt-8 text-xl font-bold">{t("deals")}</h2>
-      <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
-        {products.filter(p => (p.vehicleType ?? (p.category === 'moto' ? 'moto' : 'car')) === vehicleType).sort((a,b) => Number(!!b.oldPrice) - Number(!!a.oldPrice)).slice(0, 12).map((p) => <ProductCard key={p.id} p={p} />)}
-      </div>
-
-      <div className="mt-8 flex flex-wrap justify-center gap-3">
-        {BRANDS.map((b) => <Link key={b} to="/catalog" search={{ q: b }} className="rounded-full border bg-card px-5 py-2 font-display font-bold text-muted-foreground hover:text-primary">{b}</Link>)}
-      </div>
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          {BRANDS.map((b) => <Link key={b} to="/catalog" search={{ q: b }} className="rounded-full border bg-card px-5 py-2 font-display font-bold text-muted-foreground hover:text-primary">{b}</Link>)}
+        </div>
       </div>
     </div>
   );
