@@ -13,9 +13,9 @@ export const Route = createFileRoute("/catalog")({
     cond: s.cond ? String(s.cond) : undefined, fit: s.fit === true || s.fit === "true" ? true : undefined,
   }),
   head: () => ({ meta: [
-    { title: "Catalogue pièces auto & moto — Pièce.ma" },
+    { title: "Catalogue pièces auto & moto — Garagi" },
     { name: "description", content: "Recherchez par véhicule, catégorie ou numéro OEM parmi des milliers de pièces." },
-    { property: "og:title", content: "Catalogue — Pièce.ma" },
+    { property: "og:title", content: "Catalogue — Garagi" },
     { property: "og:description", content: "Pièces neuves, adaptables et d'occasion au Maroc." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },

@@ -20,7 +20,19 @@ export const Route = createFileRoute("/product/$id")({
     { property: "og:description", content: `OEM ${loaderData.oem} · ${loaderData.price} MAD` },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
-  ] : [{ title: "Pièce introuvable" }, { name: "robots", content: "noindex" }] }),
+    ...(loaderData.image.startsWith("https://") ? [
+      { property: "og:image", content: loaderData.image },
+      { name: "twitter:image", content: loaderData.image },
+    ] : []),
+  ] : [
+    { title: "Pièce introuvable — Garagi" },
+    { name: "description", content: "Cette pièce n’est plus disponible sur Garagi." },
+    { property: "og:title", content: "Pièce introuvable — Garagi" },
+    { property: "og:description", content: "Retrouvez les pièces auto et moto disponibles sur Garagi." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex" },
+  ] }),
   component: ProductPage,
 });
 

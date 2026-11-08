@@ -22,3 +22,9 @@
 - [x] Admin review: view document, approve/refuse with reason, revoke badge.
 - [x] Customer sees verified badge with legal name, ICE and verification date.
 - [x] Admin sign-in / confirmation / password-reset emails.
+
+# External hosting
+- [x] Select the correct Vercel/Netlify deployment target without changing Lovable publishing.
+- [x] Show a clear setup error when hosting configuration is missing.
+- [x] Test configuration handling and document external-host setup and limitations.
+- [ ] Verify a real external deployment — waits on a linked Vercel/Netlify project and its connection settings; checkout and AI also require external service migration.

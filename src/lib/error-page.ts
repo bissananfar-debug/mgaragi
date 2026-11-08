@@ -1,9 +1,9 @@
-export function renderErrorPage(): string {
+export function renderErrorPage(configurationMissing = false): string {
   return `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>This page didn't load</title>
+    <title>${configurationMissing ? "Garagi — Configuration requise" : "Garagi — Page indisponible"}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <style>
       body { font: 15px/1.5 system-ui, -apple-system, sans-serif; background: #fafafa; color: #111; display: grid; place-items: center; min-height: 100vh; margin: 0; padding: 1.5rem; }
@@ -18,11 +18,12 @@ export function renderErrorPage(): string {
   </head>
   <body>
     <div class="card">
-      <h1>This page didn't load</h1>
-      <p>Something went wrong on our end. You can try refreshing or head back home.</p>
+      <h1>${configurationMissing ? "Garagi — إعدادات الاستضافة غير مكتملة" : "Garagi — تعذر تحميل الصفحة"}</h1>
+      <p dir="rtl">${configurationMissing ? "يجب على صاحب الموقع إضافة إعدادات الاتصال في الاستضافة ثم إعادة النشر. لا توجد حاجة لتغيير كلمة المرور." : "حدث خطأ أثناء تحميل الموقع. أعد المحاولة بعد قليل."}</p>
+      <p>${configurationMissing ? "Configuration d’hébergement incomplète. Le propriétaire doit ajouter les paramètres de connexion puis redéployer le site." : "Cette page n’a pas pu être chargée. Réessayez dans quelques instants."}</p>
       <div class="actions">
-        <button class="primary" onclick="location.reload()">Try again</button>
-        <a class="secondary" href="/">Go home</a>
+        <button class="primary" onclick="location.reload()">Réessayer · إعادة المحاولة</button>
+        <a class="secondary" href="/">Accueil · الرئيسية</a>
       </div>
     </div>
   </body>

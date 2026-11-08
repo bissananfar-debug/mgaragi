@@ -15,6 +15,8 @@ import { AuthProvider } from "@/hooks/use-auth";
 import { Header, Footer } from "@/components/Shell";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { missingBrowserConfiguration } from "@/lib/hosting-config";
+import { Button } from "@/components/ui/button";
 
 function NotFoundComponent() {
   return (
@@ -41,6 +43,7 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
+  const configurationMissing = missingBrowserConfiguration(import.meta.env).length > 0;
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
@@ -49,27 +52,28 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
+          {configurationMissing ? "Garagi — إعدادات الاستضافة غير مكتملة" : "Garagi — تعذر تحميل الصفحة"}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
+          {configurationMissing ? "يجب على صاحب الموقع إضافة إعدادات الاتصال في الاستضافة ثم إعادة النشر." : "حدث خطأ أثناء تحميل الصفحة. أعد المحاولة بعد قليل."}
         </p>
+        <p className="mt-2 text-sm text-muted-foreground">{configurationMissing ? "Configuration d’hébergement incomplète. Ajoutez les paramètres de connexion et redéployez le site." : "Cette page n’a pas pu être chargée. Réessayez dans quelques instants."}</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <button
+          <Button
             onClick={() => {
               router.invalidate();
               reset();
             }}
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Try again
-          </button>
-          <a
+            Réessayer · إعادة المحاولة
+          </Button>
+          <Button asChild variant="outline"><a
             href="/"
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
           >
-            Go home
-          </a>
+            Accueil · الرئيسية
+          </a></Button>
         </div>
       </div>
     </div>
@@ -77,6 +81,11 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  beforeLoad: () => {
+    if (missingBrowserConfiguration(import.meta.env).length) {
+      throw new Error("Garagi hosting configuration is incomplete");
+    }
+  },
   head: () => ({
     meta: [
       { charSet: "utf-8" },
