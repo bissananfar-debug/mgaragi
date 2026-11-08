@@ -8,13 +8,14 @@ export const productDraftSchema = z.object({
   condition: z.enum(['oem', 'adaptable', 'used']),
   category: z.enum(['engine', 'brakes', 'electric', 'suspension', 'accessories', 'moto']),
   price: z.coerce.number().positive(),
+  old_price: z.coerce.number().min(0).default(0),
   stock: z.coerce.number().int().min(0),
   vehicle_type: z.enum(['car', 'moto']),
   fits: z.string().max(2000),
   description: z.string().trim().max(3000).default(''),
 });
 export type ProductDraft = z.infer<typeof productDraftSchema>;
-export const emptyDraft: ProductDraft = { name_fr: '', name_ar: '', brand: '', oem: '', condition: 'adaptable', category: 'engine', price: 0, stock: 1, vehicle_type: 'car', fits: '', description: '' };
+export const emptyDraft: ProductDraft = { name_fr: '', name_ar: '', brand: '', oem: '', condition: 'adaptable', category: 'engine', price: 0, old_price: 0, stock: 1, vehicle_type: 'car', fits: '', description: '' };
 
 export const photoAnalysisSchema = z.object({
   name_fr: z.string().nullable(), name_ar: z.string().nullable(), brand: z.string().nullable(),

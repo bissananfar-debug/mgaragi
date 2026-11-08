@@ -22,7 +22,7 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40 bg-primary text-primary-foreground shadow-md">
       <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3">
-        <Link to="/" className="flex shrink-0 items-center gap-2 font-display text-xl font-extrabold"><span className="block h-12 w-14 overflow-hidden rounded-lg bg-card"><img src={logo} alt="Garagi" className="h-full w-full scale-[3.1] object-cover object-[50%_28%]" /></span><span className="hidden leading-tight sm:inline">Garagi<span className="block text-sm font-bold text-primary-foreground">كراجي</span></span></Link>
+        <Link to="/" className="flex shrink-0 items-center gap-2 font-display text-xl font-extrabold"><span className="block h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-card p-0.5"><img src={logo} alt="Garagi" className="h-full w-full object-contain" /></span><span className="hidden leading-tight sm:inline">Garagi<span className="block text-sm font-bold text-primary-foreground">كراجي</span></span></Link>
         <form className="flex flex-1 items-center rounded-lg bg-background text-foreground" onSubmit={(e) => { e.preventDefault(); nav({ to: "/catalog", search: { q } }); }}>
           <Search className="mx-3 size-4 text-muted-foreground" />
           <input aria-label={t("search")} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search")} className="w-full bg-transparent py-2.5 text-sm outline-none" />
@@ -131,7 +131,7 @@ export function Footer() {
   return (
     <footer className="mt-16 border-t bg-card">
       <div className="mx-auto max-w-7xl px-4 py-8 text-sm text-muted-foreground">
-        <div className="flex items-center gap-2 font-display text-lg font-bold text-foreground"><img src={logo} alt="Garagi · كراجي" loading="lazy" className="h-28 w-auto rounded-lg" /></div>
+        <div className="flex items-center gap-2 font-display text-lg font-bold text-foreground"><img src={logo} alt="Garagi · كراجي" loading="lazy" className="h-36 w-auto rounded-lg bg-card object-contain" /></div>
         <Link to="/admin" className="mt-2 inline-block text-xs">Administration · الإدارة</Link>
         <p>Marketplace de pièces auto & moto · Casablanca · Rabat · Marrakech · Fès · Tanger · Agadir</p>
         <p className="mt-2">Paiement à la livraison · الدفع عند الاستلام — © 2026</p>

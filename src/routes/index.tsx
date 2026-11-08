@@ -70,9 +70,18 @@ function Home() {
           ))}
         </div>
 
+        {(() => { const sales = products.filter(p => p.oldPrice && p.oldPrice > p.price).sort((a, b) => (1 - a.price / a.oldPrice!) < (1 - b.price / b.oldPrice!) ? 1 : -1); const best = sales[0] ? Math.round((1 - sales[0].price / sales[0].oldPrice!) * 100) : 0; return sales.length > 0 && (
+          <section className="mt-8 rounded-2xl bg-primary p-4 text-primary-foreground sm:p-6">
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <div><p className="text-xs font-bold uppercase opacity-80">Promotions · تخفيضات</p><h2 className="font-display text-2xl font-extrabold">{lang === 'ar' ? 'كتالوج التخفيضات' : 'Catalogue des remises'}</h2></div>
+              <span className="rounded-full bg-accent px-3 py-1 font-display text-sm font-extrabold text-accent-foreground">{lang === 'ar' ? `حتى -${best}%` : `Jusqu'à -${best}%`}</span>
+            </div>
+            <div className="mt-4 grid grid-cols-2 gap-3 text-foreground sm:grid-cols-4 lg:grid-cols-6">{sales.slice(0, 12).map(p => <ProductCard key={p.id} p={p} />)}</div>
+          </section>); })()}
+
         <h2 className="font-display mt-8 text-xl font-bold">{t("deals")}</h2>
         <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
-          {products.filter(p => (p.vehicleType ?? (p.category === 'moto' ? 'moto' : 'car')) === vehicleType).sort((a,b) => Number(!!b.oldPrice) - Number(!!a.oldPrice)).slice(0, 12).map((p) => <ProductCard key={p.id} p={p} />)}
+          {products.filter(p => (p.vehicleType ?? (p.category === 'moto' ? 'moto' : 'car')) === vehicleType).slice(0, 12).map((p) => <ProductCard key={p.id} p={p} />)}
         </div>
 
         <div className="mt-8 flex flex-wrap justify-center gap-3">
