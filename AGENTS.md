@@ -13,3 +13,4 @@
 - Confirm vehicle compatibility only with explicit verified year-range and engine records; legacy model lists and wildcard entries remain unverified to avoid unsupported fitment claims.
 - Seller "Vérifié" badges come only from admin-approved document reviews (`review_vendor_verification` RPC); never toggle `vendors.verified` directly, so every badge is backed by checked ICE/RC documents.
 - Resolve external hosting targets and required public configuration through `src/lib/hosting-config.ts`; preserve Lovable's managed preset and check missing configuration before auth/catalog access so incomplete deployments show a safe setup error.
+- Keep Facebook ad text parsing (phones, price, title) in `src/lib/fb-import.ts` so the admin importer and tests share one parser.

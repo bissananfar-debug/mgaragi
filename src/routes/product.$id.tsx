@@ -48,7 +48,8 @@ function ProductPage() {
   if (!p) return <p>Pièce introuvable.</p>;
   const v = vendorOf(p);
   const gallery = p.images?.length ? p.images : [p.image];
-  const specs = Object.fromEntries(Object.entries(p.specs ?? {}).filter(([k]) => k !== "gallery" && k !== "description"));
+  const specs = Object.fromEntries(Object.entries(p.specs ?? {}).filter(([k]) => !["gallery","description","phone","source_url","source","review"].includes(k)));
+  const sellerPhone = typeof (p.specs as Record<string, unknown>)?.["phone"] === "string" ? String((p.specs as Record<string, unknown>)["phone"]) : "";
   const description = typeof (p.specs as Record<string, unknown>)?.["description"] === "string" ? String((p.specs as Record<string, unknown>)["description"]) : "";
   return (
     <div className="mx-auto max-w-6xl px-4 py-6">
@@ -70,6 +71,7 @@ function ProductPage() {
           <div className="mt-4 flex items-baseline gap-3"><span className="text-3xl font-extrabold">{mad(p.price)}</span>{p.oldPrice && <span className="text-muted-foreground line-through">{mad(p.oldPrice)}</span>}</div>
           <p className="mt-1 text-sm text-success">{t("stock")}: {p.stock}</p>
           <Button disabled={p.stock < 1} onClick={() => addToCart(p.id)} className="mt-4 w-full bg-accent text-accent-foreground">{t("addCart")}</Button>
+          {sellerPhone && <Button asChild variant="outline" className="mt-2 w-full"><a href={`tel:${sellerPhone}`}>{lang === "ar" ? "اتصل بالبائع" : "Appeler le vendeur"} · <span dir="ltr">{sellerPhone}</span></a></Button>}
           <WhatsAppButton name={p.name.fr} oem={p.oem} />
           <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
             <div className="flex items-center gap-2 rounded-lg bg-secondary p-2"><Truck className="size-4 text-primary" />{t("cod")}</div>

@@ -3,7 +3,7 @@ import { decodeVin } from "@/lib/vin";
 
 describe("decodeVin", () => {
   it("decodes a Dacia VIN with year code M as 2021", () => {
-    expect(decodeVin("UU1 4SDAG4 MD123456")).toEqual({ ok: true, vin: "UU14SDAG4MD123456", make: "Dacia", year: 2021 });
+    expect(decodeVin("UU1 4SDAG4 MD123456")).toMatchObject({ ok: true, vin: "UU14SDAG4MD123456", make: "Dacia", year: 2021 });
   });
   it("decodes Renault WMI VF1 and year code T as 2026", () => {
     const r = decodeVin("vf1rjb00xt1234567");

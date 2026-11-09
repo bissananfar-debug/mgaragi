@@ -28,3 +28,4 @@
 - [x] Show a clear setup error when hosting configuration is missing.
 - [x] Test configuration handling and document external-host setup and limitations.
 - [ ] Verify a real external deployment — waits on a linked Vercel/Netlify project and its connection settings; checkout and AI also require external service migration.
+- [x] Logo natural size, navy/red palette, Smart FB Importer in admin
