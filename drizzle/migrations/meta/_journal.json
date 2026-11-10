@@ -43,6 +43,13 @@
       "when": 1793501924452,
       "tag": "0005_vendor_verification",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794328847874,
+      "tag": "0006_carrier_shipping_fee",
+      "breakpoints": true
     }
   ]
 }

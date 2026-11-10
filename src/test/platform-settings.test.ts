@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { normalizeSettings, enabledCarriers } from '@/lib/platform-settings';
+import { normalizeSettings, enabledCarriers, carrierFee } from '@/lib/platform-settings';
 
 describe('platform settings', () => {
   it('install can be switched off by admin', () => {
@@ -11,6 +11,18 @@ describe('platform settings', () => {
     expect(s.payments.wallet).toBe(false);
   });
   it('disabled carriers are hidden', () => {
-    expect(enabledCarriers(normalizeSettings({ carriers: { amana: false } })).map(c => c.id)).toEqual(['cathedis', 'ctm']);
+    expect(enabledCarriers(normalizeSettings({ carriers: { amana: false } })).map(c => c.id)).toEqual(['ghazala', 'ctm', 'cathedis']);
+  });
+  it('carrier fee = fixed base + variable per extra piece', () => {
+    const st = normalizeSettings({});
+    expect(carrierFee(st, 'ghazala', 1, 100)).toBe(30);
+    expect(carrierFee(st, 'ghazala', 3, 100)).toBe(50);
+    expect(carrierFee(st, 'ctm', 2, 100)).toBe(45);
+  });
+  it('shipping is free above 500 DH', () => {
+    expect(carrierFee(normalizeSettings({}), 'amana', 4, 600)).toBe(0);
+  });
+  it('admin rates override defaults', () => {
+    expect(carrierFee(normalizeSettings({ carrierRates: { ctm: { base: 25, perItem: 5 } } }), 'ctm', 2, 100)).toBe(30);
   });
 });
