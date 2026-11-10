@@ -45,6 +45,13 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
+// Public (publishable) values baked in at build time let external hosts run without
+// re-entering them as runtime settings. Never fall back for secret keys.
+if (typeof process !== "undefined") {
+  process.env.SUPABASE_URL ||= import.meta.env.VITE_SUPABASE_URL;
+  process.env.SUPABASE_PUBLISHABLE_KEY ||= import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
