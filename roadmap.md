@@ -24,6 +24,7 @@
 - [x] Admin sign-in / confirmation / password-reset emails.
 
 # External hosting
+- [x] Fix shared SSR router/cache instances and test isolation between requests.
 - [x] Select the correct Vercel/Netlify deployment target without changing Lovable publishing.
 - [x] Show a clear setup error when hosting configuration is missing.
 - [x] Test configuration handling and document external-host setup and limitations.

@@ -15,3 +15,4 @@
 - Resolve external hosting targets and required public configuration through `src/lib/hosting-config.ts`; preserve Lovable's managed preset and check missing configuration before auth/catalog access so incomplete deployments show a safe setup error.
 - Keep Facebook ad text parsing (phones, price, title) in `src/lib/fb-import.ts` so the admin importer and tests share one parser.
 - External hosts fall back to the build-time public connection values (src/server.ts) so only secret keys need host settings.
+- Create a fresh router and QueryClient inside getRouter for every SSR request; shared instances break repeat dehydration and can leak cached data between visitors.
