@@ -31,7 +31,12 @@ export function mapDbProduct(r: DbProductRow): Product {
 export const PRODUCT_SELECT = "id, vendor_id, name_fr, name_ar, brand, oem, category, condition, price, old_price, stock, fits, specs, image_url, vehicle_type, vendors(id, name, city, verified, verified_at, verified_legal_name, verified_ice)";
 
 export const marketOptions = queryOptions({
-  queryKey: ["market-products"], queryFn: async () => (await fetchMarket() as unknown as DbProductRow[]).map(mapDbProduct), staleTime: 60_000,
+  queryKey: ["market-products"], queryFn: async () => {
+    try {
+      const rows = await Promise.race([fetchMarket(), new Promise<never>((_, rej) => setTimeout(() => rej(new Error('timeout')), 8000))]);
+      return ((rows ?? []) as unknown as DbProductRow[]).map(mapDbProduct);
+    } catch (e) { console.error('Market unavailable, using built-in catalog', e); return []; }
+  }, staleTime: 60_000, retry: false,
 });
 export function useMarketProducts() {
   const q = useSuspenseQuery(marketOptions);
