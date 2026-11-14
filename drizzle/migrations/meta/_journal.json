@@ -50,6 +50,13 @@
       "when": 1794328847874,
       "tag": "0006_carrier_shipping_fee",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1794660388987,
+      "tag": "0007_tighten_public_vendor_settings_reads",
+      "breakpoints": true
     }
   ]
 }
