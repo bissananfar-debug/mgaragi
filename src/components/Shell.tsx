@@ -9,10 +9,10 @@ import { Button } from "@/components/ui/button";
 import { useStore } from "@/lib/store";
 import { CATALOG, YEARS, fitsVehicle, isValidVehicle, mad, vendorOf, type Product } from "@/lib/data";
 import { VEHICLE_CATALOG } from "@/lib/vehicles";
-import logoAsset from "@/assets/garagi-official-logo.jpg.asset.json";
-import markAsset from "@/assets/garagi-mark.png.asset.json";
-const logo = logoAsset.url;
-const mark = markAsset.url;
+import logoUrl from "@/assets/garagi-official-logo.jpg";
+import markUrl from "@/assets/garagi-mark.png";
+const logo = logoUrl;
+const mark = markUrl;
 
 export function Header() {
   const { t, lang, setLang, cart } = useStore();

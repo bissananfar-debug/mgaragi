@@ -77,7 +77,7 @@ npm run dev
 
 - استخدم Node.js 22 أو أحدث، وأمر البناء `npm run build`.
 - **Vercel:** اختر Framework Preset: Other، واترك Output Directory بدون تعديل. يتعرف المشروع على Vercel تلقائياً؛ يمكن تحديد `NITRO_PRESET=vercel` صراحةً. يولّد Nitro إعدادات التشغيل داخل `.vercel/output`.
-- **Netlify:** أمر البناء `npm run build`، ومجلد النشر `.output/public`. يتعرف المشروع على Netlify تلقائياً؛ يمكن تحديد `NITRO_PRESET=netlify` صراحةً. لا تضف تحويل كل الروابط إلى `index.html`، لأن صفحات الموقع تحتاج تشغيل الخادم.
+- **Netlify:** أمر البناء `npm run build`، ومجلد النشر `dist`. يتعرف المشروع على Netlify تلقائياً؛ يمكن تحديد `NITRO_PRESET=netlify` صراحةً. لا تضف تحويل كل الروابط إلى `index.html`، لأن صفحات الموقع تحتاج تشغيل الخادم.
 
 أضف إعدادات الاتصال التالية إلى إعدادات الاستضافة **قبل البناء**، في بيئتي Production وPreview عند الحاجة، ثم أعد النشر:
 
