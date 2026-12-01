@@ -4,7 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { decodeVin } from "@/lib/vin";
-import { Car, Search, ShoppingCart, User, Store, X, CheckCircle2, XCircle, Star, BadgeCheck, CircleHelp } from "lucide-react";
+import { Car, Search, ShoppingCart, User, Store, X, CheckCircle2, XCircle, Star, BadgeCheck, CircleHelp, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useStore } from "@/lib/store";
 import { CATALOG, YEARS, fitsVehicle, isValidVehicle, mad, vendorOf, type Product } from "@/lib/data";
@@ -33,6 +33,7 @@ export function Header() {
         <Button variant="ghost" size="sm" onClick={() => setLang(lang === "fr" ? "ar" : "fr")} className="px-2 text-xs">{lang === "fr" ? "العربية" : "FR"}</Button>
         <Button asChild variant="ghost" size="icon"><Link to={user ? "/account" : "/auth"} title={user ? t("account") : lang === "ar" ? "الدخول" : "Connexion"} aria-label={user ? t("account") : lang === "ar" ? "الدخول" : "Connexion"}><User className="size-5" /></Link></Button>
         <Button asChild variant="ghost" size="icon"><Link to="/vendor" title={t("vendor")} aria-label={t("vendor")}><Store className="size-5" /></Link></Button>
+        {user && <Button asChild variant="ghost" size="icon"><Link to="/admin" title={lang === "ar" ? "الإدارة" : "Administration"} aria-label={lang === "ar" ? "الإدارة" : "Administration"}><ShieldCheck className="size-5" /></Link></Button>}
         {user && <Button variant="ghost" size="sm" onClick={async () => { await queryClient.cancelQueries(); queryClient.clear(); await supabase.auth.signOut(); await nav({ to: "/auth", replace: true }); }}>{lang === "ar" ? "خروج" : "Sortir"}</Button>}
         <Link to="/cart" className="relative" aria-label={t("cart")}>
           <ShoppingCart className="size-5" />

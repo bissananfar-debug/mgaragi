@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,8 @@ function Auth() {
   const { lang } = useStore(); const ar = lang === "ar"; const nav = useNavigate();
   const [mode, setMode] = useState<"login" | "signup" | "forgot">("login");
   const [busy, setBusy] = useState(false); const [message, setMessage] = useState("");
+  const [onLovableHost, setOnLovableHost] = useState(false);
+  useEffect(() => { setOnLovableHost(/lovable\.(app|dev)$|lovableproject\.com$|^localhost$/.test(window.location.hostname)); }, []);
   const input = "w-full rounded-md border bg-background px-3 py-2";
   async function social(provider: "google" | "lovable") {
     setBusy(true); setMessage("");
@@ -44,7 +46,7 @@ function Auth() {
     </form>
     {message && <p role="status" className="mt-4 text-sm">{message}</p>}
     <Button variant="link" onClick={() => { setMode("forgot"); setMessage(""); }}>{ar ? "نسيت كلمة المرور؟" : "Mot de passe oublié ?"}</Button>
-    <div className="mt-4 grid gap-2"><Button disabled={busy} variant="outline" onClick={() => social("google")}>Google</Button><Button disabled={busy} variant="outline" onClick={() => social("lovable")}>Lovable</Button></div>
+    {onLovableHost && <div className="mt-4 grid gap-2"><Button disabled={busy} variant="outline" onClick={() => social("google")}>Google</Button><Button disabled={busy} variant="outline" onClick={() => social("lovable")}>Lovable</Button></div>}
     <Link to="/vendor" className="mt-6 block text-sm text-primary">{ar ? "فتح متجر بائع ←" : "Ouvrir ma boutique →"}</Link>
   </div>;
 }
