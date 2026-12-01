@@ -21,6 +21,7 @@ export type Database = {
           message: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           denied?: boolean
           id: string
@@ -46,6 +47,7 @@ export type Database = {
           unit_price: number
           vendor_id: string | null
         }
+        ComputedFields: never
         Insert: {
           id?: string
           name: string
@@ -98,6 +100,7 @@ export type Database = {
           total: number
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           buyer_email: string
@@ -145,17 +148,18 @@ export type Database = {
       platform_settings: {
         Row: {
           id: string
-          settings: Json
+          settings: NonNullable<Json>
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
-          settings?: Json
+          settings?: NonNullable<Json>
           updated_at?: string
         }
         Update: {
           id?: string
-          settings?: Json
+          settings?: NonNullable<Json>
           updated_at?: string
         }
         Relationships: []
@@ -175,11 +179,12 @@ export type Database = {
           oem: string
           old_price: number | null
           price: number
-          specs: Json
+          specs: NonNullable<Json>
           stock: number
           vehicle_type: string
           vendor_id: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           brand?: string
@@ -194,7 +199,7 @@ export type Database = {
           oem?: string
           old_price?: number | null
           price: number
-          specs?: Json
+          specs?: NonNullable<Json>
           stock?: number
           vehicle_type?: string
           vendor_id: string
@@ -213,7 +218,7 @@ export type Database = {
           oem?: string
           old_price?: number | null
           price?: number
-          specs?: Json
+          specs?: NonNullable<Json>
           stock?: number
           vehicle_type?: string
           vendor_id?: string
@@ -240,6 +245,7 @@ export type Database = {
           region: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           city?: string | null
@@ -274,6 +280,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           details?: string
@@ -312,6 +319,7 @@ export type Database = {
           user_id: string
           year: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           engine: string
@@ -338,6 +346,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -366,6 +375,7 @@ export type Database = {
           status: string
           vendor_id: string
         }
+        ComputedFields: never
         Insert: {
           admin_note?: string | null
           created_at?: string
@@ -418,6 +428,7 @@ export type Database = {
           verified_ice: string | null
           verified_legal_name: string | null
         }
+        ComputedFields: never
         Insert: {
           city: string
           created_at?: string
