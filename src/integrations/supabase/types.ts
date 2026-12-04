@@ -423,10 +423,12 @@ export type Database = {
           id: string
           name: string
           owner_id: string
+          phone: string | null
           verified: boolean
           verified_at: string | null
           verified_ice: string | null
           verified_legal_name: string | null
+          whatsapp: string | null
         }
         ComputedFields: never
         Insert: {
@@ -435,10 +437,12 @@ export type Database = {
           id?: string
           name: string
           owner_id: string
+          phone?: string | null
           verified?: boolean
           verified_at?: string | null
           verified_ice?: string | null
           verified_legal_name?: string | null
+          whatsapp?: string | null
         }
         Update: {
           city?: string
@@ -446,10 +450,12 @@ export type Database = {
           id?: string
           name?: string
           owner_id?: string
+          phone?: string | null
           verified?: boolean
           verified_at?: string | null
           verified_ice?: string | null
           verified_legal_name?: string | null
+          whatsapp?: string | null
         }
         Relationships: []
       }
@@ -458,6 +464,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_import_fb_product: {
+        Args: {
+          _description: string
+          _image: string
+          _phone: string
+          _price: number
+          _publish: boolean
+          _source_url: string
+          _title: string
+        }
+        Returns: string
+      }
       checkout_atomic: {
         Args: { buyer_id: string; demo_lines: Json; payload: Json }
         Returns: Json

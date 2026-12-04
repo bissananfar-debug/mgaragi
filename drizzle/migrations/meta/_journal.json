@@ -64,6 +64,13 @@
       "when": 1796360690429,
       "tag": "0008_fix_vendor_product_policy_recursion",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796364100379,
+      "tag": "0009_vendor_contact_and_fb_import",
+      "breakpoints": true
     }
   ]
 }
