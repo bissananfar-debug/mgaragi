@@ -57,6 +57,13 @@
       "when": 1794660388987,
       "tag": "0007_tighten_public_vendor_settings_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796360690429,
+      "tag": "0008_fix_vendor_product_policy_recursion",
+      "breakpoints": true
     }
   ]
 }

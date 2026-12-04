@@ -16,3 +16,4 @@
 - Keep Facebook ad text parsing (phones, price, title) in `src/lib/fb-import.ts` so the admin importer and tests share one parser.
 - External hosts fall back to the build-time public connection values (src/server.ts) so only secret keys need host settings.
 - Create a fresh router and QueryClient inside getRouter for every SSR request; shared instances break repeat dehydration and can leak cached data between visitors.
+- RLS policies that check another table (vendors <-> products) go through SECURITY DEFINER helpers (owns_vendor, vendor_has_active_products); direct cross-table subqueries looped and broke the store and admin pages.

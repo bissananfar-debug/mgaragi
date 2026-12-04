@@ -473,6 +473,10 @@ export type Database = {
         Args: { _order_id: string; _user_id: string }
         Returns: boolean
       }
+      owns_vendor: {
+        Args: { _user_id: string; _vendor_id: string }
+        Returns: boolean
+      }
       review_vendor_verification: {
         Args: { _approve: boolean; _id: string; _note: string }
         Returns: undefined
@@ -480,6 +484,10 @@ export type Database = {
       revoke_vendor_verification: {
         Args: { _vendor_id: string }
         Returns: undefined
+      }
+      vendor_has_active_products: {
+        Args: { _vendor_id: string }
+        Returns: boolean
       }
     }
     Enums: {
