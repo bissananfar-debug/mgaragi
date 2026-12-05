@@ -1,10 +1,11 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { decodeVin } from "@/lib/vin";
-import { Car, Search, ShoppingCart, User, Store, X, CheckCircle2, XCircle, Star, BadgeCheck, CircleHelp, ShieldCheck } from "lucide-react";
+import { Car, Search, ShoppingCart, User, Store, X, CheckCircle2, XCircle, Star, BadgeCheck, CircleHelp, ShieldCheck, Facebook, Instagram, Youtube, Music2 } from "lucide-react";
+import { settingsOptions, SOCIAL_NETWORKS } from "@/lib/platform-settings";
 import { Button } from "@/components/ui/button";
 import { useStore } from "@/lib/store";
 import { CATALOG, YEARS, fitsVehicle, isValidVehicle, mad, vendorOf, type Product } from "@/lib/data";
@@ -131,12 +132,17 @@ export function ProductCard({ p }: { p: Product }) {
 }
 
 export function Footer() {
+  const { lang } = useStore();
+  const { data } = useQuery(settingsOptions);
+  const icons = { facebook: Facebook, instagram: Instagram, tiktok: Music2, youtube: Youtube };
+  const social = SOCIAL_NETWORKS.filter((network) => data?.social[network.id]);
   return (
     <footer className="mt-16 border-t bg-card">
       <div className="mx-auto max-w-7xl px-4 py-8 text-sm text-muted-foreground">
         <div className="flex items-center gap-2 font-display text-lg font-bold text-foreground"><img src={logo} alt="Garagi · كراجي" loading="lazy" className="h-24 w-auto rounded-lg bg-card object-contain" /></div>
         <Link to="/admin" className="mt-2 inline-block text-xs">Administration · الإدارة</Link>
         <p>Marketplace de pièces auto & moto · Casablanca · Rabat · Marrakech · Fès · Tanger · Agadir</p>
+        {social.length > 0 && <div className="mt-5"><p className="mb-2 font-semibold text-foreground">{lang === "ar" ? "تابعنا على" : "Suivez-nous"}</p><div className="flex flex-wrap gap-2">{social.map((network) => { const Icon = icons[network.id]; return <Button key={network.id} asChild variant="outline" size="icon"><a href={data?.social[network.id]} target="_blank" rel="noreferrer" aria-label={network.label} title={network.label}><Icon className="size-5" /></a></Button>; })}</div></div>}
         <p className="mt-2">Paiement à la livraison · الدفع عند الاستلام — © 2026</p>
       </div>
     </footer>

@@ -25,4 +25,9 @@ describe('platform settings', () => {
   it('admin rates override defaults', () => {
     expect(carrierFee(normalizeSettings({ carrierRates: { ctm: { base: 25, perItem: 5 } } }), 'ctm', 2, 100)).toBe(30);
   });
+  it('keeps safe social pages and removes unsafe links', () => {
+    const s = normalizeSettings({ social: { facebook: 'https://facebook.com/garagi', instagram: 'javascript:alert(1)', tiktok: '', youtube: '' } });
+    expect(s.social.facebook).toBe('https://facebook.com/garagi');
+    expect(s.social.instagram).toBe('');
+  });
 });

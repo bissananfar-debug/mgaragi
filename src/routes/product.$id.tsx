@@ -4,7 +4,8 @@ import { useSuspenseQuery, useQuery } from "@tanstack/react-query";
 import { settingsOptions } from "@/lib/platform-settings";
 import { marketOptions, useMarketProducts } from "@/lib/market";
 import { Button } from "@/components/ui/button";
-import { BadgeCheck, Star, Wrench, Truck } from "lucide-react";
+import { BadgeCheck, Star, Wrench, Truck, MessageCircle } from "lucide-react";
+import { whatsappHref } from "@/lib/contact";
 import { useStore } from "@/lib/store";
 import { PRODUCTS, vendorOf, mad } from "@/lib/data";
 import { FitBadge, ConditionTag, ProductCard } from "@/components/Shell";
@@ -48,9 +49,12 @@ function ProductPage() {
   if (!p) return <p>Pièce introuvable.</p>;
   const v = vendorOf(p);
   const gallery = p.images?.length ? p.images : [p.image];
-  const specs = Object.fromEntries(Object.entries(p.specs ?? {}).filter(([k]) => !["gallery","description","phone","source_url","source","review"].includes(k)));
-  const sellerPhone = typeof (p.specs as Record<string, unknown>)?.["phone"] === "string" ? String((p.specs as Record<string, unknown>)["phone"]) : "";
-  const description = typeof (p.specs as Record<string, unknown>)?.["description"] === "string" ? String((p.specs as Record<string, unknown>)["description"]) : "";
+  const specs = Object.fromEntries(Object.entries(p.specs ?? {}).filter(([k]) => !["gallery","description","phone","whatsapp","source_url","source","review"].includes(k)));
+  const rawSpecs = (p.specs ?? {}) as Record<string, unknown>;
+  const sellerPhone = v.phone || (typeof rawSpecs["phone"] === "string" ? rawSpecs["phone"] : "");
+  const sellerWhatsapp = typeof rawSpecs["whatsapp"] === "string" ? rawSpecs["whatsapp"] : "";
+  const description = typeof rawSpecs["description"] === "string" ? rawSpecs["description"] : "";
+  const sellerWhatsappHref = whatsappHref(v.whatsapp || sellerWhatsapp || sellerPhone, `${lang === "ar" ? "السلام، بغيت نسول على" : "Bonjour, je souhaite des informations sur"} : ${p.name[lang]} (OEM ${p.oem}) ${typeof window !== "undefined" ? window.location.href : ""}`);
   return (
     <div className="mx-auto max-w-6xl px-4 py-6">
       <div className="grid gap-8 md:grid-cols-2">
@@ -72,6 +76,7 @@ function ProductPage() {
           <p className="mt-1 text-sm text-success">{t("stock")}: {p.stock}</p>
           <Button disabled={p.stock < 1} onClick={() => addToCart(p.id)} className="mt-4 w-full bg-accent text-accent-foreground">{t("addCart")}</Button>
           {sellerPhone && <Button asChild variant="outline" className="mt-2 w-full"><a href={`tel:${sellerPhone}`}>{lang === "ar" ? "اتصل بالبائع" : "Appeler le vendeur"} · <span dir="ltr">{sellerPhone}</span></a></Button>}
+          {sellerWhatsappHref && <Button asChild className="mt-2 w-full"><a href={sellerWhatsappHref} target="_blank" rel="noreferrer"><MessageCircle />{lang === "ar" ? "تواصل مع البائع عبر واتساب" : "Contacter le vendeur sur WhatsApp"}</a></Button>}
           <WhatsAppButton name={p.name.fr} oem={p.oem} />
           <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
             <div className="flex items-center gap-2 rounded-lg bg-secondary p-2"><Truck className="size-4 text-primary" />{t("cod")}</div>

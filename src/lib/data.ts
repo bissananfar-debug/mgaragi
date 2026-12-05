@@ -16,7 +16,7 @@ export function isValidVehicle(v: Vehicle): boolean {
 export type Fitment = { make: string; model: string; yearFrom: number; yearTo: number; engines: string[] };
 
 // `verified` is true only after the Garagi team approved the seller's ICE/RC documents.
-export type Vendor = { id: string; name: string; city: string; rating: number; reviews: number; verified: boolean; verifiedAt?: string | undefined; legalName?: string | undefined; ice?: string | undefined };
+export type Vendor = { id: string; name: string; city: string; rating: number; reviews: number; verified: boolean; verifiedAt?: string | undefined; legalName?: string | undefined; ice?: string | undefined; phone?: string | undefined; whatsapp?: string | undefined };
 export const VENDORS: Vendor[] = [
   { id: "v1", name: "Auto Pièces Derb Omar", city: "Casablanca", rating: 4.8, reviews: 1240, verified: false },
   { id: "v2", name: "Casse Moulay Rachid", city: "Casablanca", rating: 4.5, reviews: 380, verified: false },

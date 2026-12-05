@@ -1,5 +1,7 @@
 import { createFileRoute, notFound, Link } from "@tanstack/react-router";
-import { BadgeCheck, MapPin, Star, Package, ShieldCheck, Truck } from "lucide-react";
+import { BadgeCheck, MapPin, Star, Package, ShieldCheck, Truck, Phone, MessageCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { whatsappHref } from "@/lib/contact";
 import { marketOptions, useMarketProducts } from "@/lib/market";
 import { PRODUCTS, VENDORS, vendorOf } from "@/lib/data";
 import { useStore } from "@/lib/store";
@@ -39,6 +41,7 @@ function StorePage() {
   const v = first ? vendorOf(first) : VENDORS.find((x) => x.id === id);
   if (!v) return null;
   const cats = new Set(items.map((p) => p.category)).size;
+  const wa = whatsappHref(v.whatsapp || v.phone || "", ar ? `السلام، بغيت نسول على قطع متجر ${v.name}` : `Bonjour, je souhaite des informations sur les pièces de ${v.name}`);
   return (
     <div className="mx-auto max-w-6xl px-4 py-6">
       <div className="relative overflow-hidden rounded-2xl border">
@@ -61,6 +64,7 @@ function StorePage() {
         <Stat icon={v.verified ? <BadgeCheck className="size-5 text-primary" /> : <ShieldCheck className="size-5 text-muted-foreground" />} label={ar ? "التوثيق" : "Vérification"} value={v.verified ? (ar ? "موثق" : "Vérifié") : (ar ? "غير موثق بعد" : "Non vérifié")} />
       </div>
       {v.verified && v.legalName && <p className="mt-3 rounded-lg bg-primary/5 p-3 text-sm">{v.legalName} · ICE {v.ice}</p>}
+      {(v.phone || wa) && <div className="mt-4 flex flex-wrap gap-3">{v.phone && <Button asChild variant="outline"><a href={`tel:${v.phone}`}><Phone />{ar ? "اتصل بالمتجر" : "Appeler la boutique"} · <span dir="ltr">{v.phone}</span></a></Button>}{wa && <Button asChild><a href={wa} target="_blank" rel="noreferrer"><MessageCircle />{ar ? "تواصل عبر واتساب" : "Contacter sur WhatsApp"}</a></Button>}</div>}
       <h2 className="font-display mt-8 text-xl font-bold">{ar ? "قطع المتجر" : "Pièces de la boutique"}</h2>
       {items.length ? <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">{items.map((p) => <ProductCard key={p.id} p={p} />)}</div> : <p className="mt-3 text-muted-foreground">{ar ? "لا توجد قطع حالياً." : "Aucune pièce pour le moment."}</p>}
       <Link to="/catalog" className="mt-6 inline-block text-sm font-semibold text-primary">← Catalogue</Link>

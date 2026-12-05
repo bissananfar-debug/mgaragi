@@ -30,3 +30,9 @@
 - [x] Test configuration handling and document external-host setup and limitations.
 - [ ] Verify a real external deployment — waits on a linked Vercel/Netlify project and its connection settings; checkout and AI also require external service migration.
 - [x] Logo natural size, navy/red palette, Smart FB Importer in admin
+
+# Seller contact and social channels
+- [ ] Save and publish Facebook imports through the admin-only database function.
+- [ ] Add seller phone/WhatsApp contact fields and customer contact buttons.
+- [ ] Add admin-managed social links to the site footer.
+- [ ] Update photo analysis to the current AI SDK and verify the seller flow.

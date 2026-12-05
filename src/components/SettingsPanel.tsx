@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
-import { CARRIERS, DEFAULT_SETTINGS, settingsOptions, type PlatformSettings } from '@/lib/platform-settings';
+import { CARRIERS, DEFAULT_SETTINGS, normalizeSettings, settingsOptions, SOCIAL_NETWORKS, type PlatformSettings } from '@/lib/platform-settings';
 
 export function SettingsPanel({ ar }: { ar: boolean }) {
   const qc = useQueryClient();
@@ -21,9 +21,12 @@ export function SettingsPanel({ ar }: { ar: boolean }) {
   );
 
   async function save() {
-    setBusy(true); setMsg('');
-    const { error } = await supabase.from('platform_settings').update({ settings: s, updated_at: new Date().toISOString() }).eq('id', 'main');
+    setBusy(true);
+    setMsg('');
+    const next = normalizeSettings(s);
+    const { error } = await supabase.from('platform_settings').update({ settings: next, updated_at: new Date().toISOString() }).eq('id', 'main');
     setBusy(false);
+    setS(next);
     setMsg(error ? (ar ? 'تعذر الحفظ' : 'Enregistrement impossible') : (ar ? 'تم الحفظ' : 'Enregistré'));
     if (!error) await qc.invalidateQueries({ queryKey: ['platform-settings'] });
   }
@@ -48,7 +51,12 @@ export function SettingsPanel({ ar }: { ar: boolean }) {
         <Row label={ar ? 'الطلب عبر واتساب' : 'Commande WhatsApp'} checked={s.whatsapp.enabled} onChange={v => setS({ ...s, whatsapp: { ...s.whatsapp, enabled: v } })} />
         <input inputMode="tel" placeholder="212600000000" aria-label={ar ? 'رقم واتساب' : 'Numéro WhatsApp'} value={s.whatsapp.number} onChange={e => setS({ ...s, whatsapp: { ...s.whatsapp, number: e.target.value.replace(/[^0-9]/g, '') } })} className="mt-2 w-full rounded-md border bg-background px-3 py-2 text-sm" />
       </section>
-      <Button disabled={busy} onClick={save}>{ar ? 'حفظ الإعدادات' : 'Enregistrer'}</Button>
+      <section>
+        <h2 className="pb-2 text-lg font-bold">{ar ? 'صفحات التواصل الاجتماعي' : 'Réseaux sociaux'}</h2>
+        <p className="mb-3 text-sm text-muted-foreground">{ar ? 'أضف الروابط الكاملة وستظهر أيقوناتها أسفل الموقع.' : 'Ajoutez les liens complets ; leurs icônes apparaîtront dans le pied de page.'}</p>
+        <div className="grid gap-3">{SOCIAL_NETWORKS.map(network => <label key={network.id} className="grid gap-1.5 text-sm font-medium">{network.label}<input type="url" dir="ltr" aria-label={`${network.label} URL`} placeholder={`https://${network.id}.com/…`} value={s.social[network.id]} onChange={e => setS({ ...s, social: { ...s.social, [network.id]: e.target.value } })} className="w-full rounded-md border bg-background px-3 py-2 text-sm" /></label>)}</div>
+      </section>
+      <Button disabled={busy} onClick={save}>{busy ? (ar ? 'جاري الحفظ…' : 'Enregistrement…') : (ar ? 'حفظ الإعدادات' : 'Enregistrer')}</Button>
       {msg && <p role="status">{msg}</p>}
     </div>
   );

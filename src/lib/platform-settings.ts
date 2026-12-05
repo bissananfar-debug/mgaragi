@@ -1,5 +1,6 @@
 import { queryOptions } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { safeExternalUrl } from '@/lib/contact';
 
 export type CarrierRate = { base: number; perItem: number };
 export const CARRIERS = [
@@ -13,12 +14,21 @@ export type CarrierId = (typeof CARRIERS)[number]['id'];
 /** Payment methods that are actually connected and can be enabled. */
 export const CONNECTED_PAYMENTS = ['cod'] as const;
 
+export const SOCIAL_NETWORKS = [
+  { id: 'facebook', label: 'Facebook' },
+  { id: 'instagram', label: 'Instagram' },
+  { id: 'tiktok', label: 'TikTok' },
+  { id: 'youtube', label: 'YouTube' },
+] as const;
+export type SocialLinks = Record<(typeof SOCIAL_NETWORKS)[number]['id'], string>;
+
 export type PlatformSettings = {
   payments: { cod: boolean; card: boolean; wallet: boolean };
   carriers: Record<string, boolean>;
   carrierRates: Record<string, CarrierRate>;
   install: boolean;
   whatsapp: { enabled: boolean; number: string };
+  social: SocialLinks;
 };
 
 export const DEFAULT_SETTINGS: PlatformSettings = {
@@ -27,6 +37,7 @@ export const DEFAULT_SETTINGS: PlatformSettings = {
   carrierRates: Object.fromEntries(CARRIERS.map(c => [c.id, { ...c.rate }])),
   install: true,
   whatsapp: { enabled: false, number: '' },
+  social: { facebook: '', instagram: '', tiktok: '', youtube: '' },
 };
 
 export function normalizeSettings(raw: unknown): PlatformSettings {
@@ -42,6 +53,12 @@ export function normalizeSettings(raw: unknown): PlatformSettings {
     })),
     install: r.install ?? true,
     whatsapp: { enabled: r.whatsapp?.enabled ?? false, number: (r.whatsapp?.number ?? '').replace(/[^0-9]/g, '') },
+    social: {
+      facebook: safeExternalUrl(r.social?.facebook),
+      instagram: safeExternalUrl(r.social?.instagram),
+      tiktok: safeExternalUrl(r.social?.tiktok),
+      youtube: safeExternalUrl(r.social?.youtube),
+    },
   };
 }
 

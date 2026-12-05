@@ -71,6 +71,13 @@
       "when": 1796364100379,
       "tag": "0009_vendor_contact_and_fb_import",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796446495331,
+      "tag": "0010_fix_shared_fb_import_store",
+      "breakpoints": true
     }
   ]
 }
