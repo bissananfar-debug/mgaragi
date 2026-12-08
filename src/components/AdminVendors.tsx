@@ -8,7 +8,7 @@ const adminVendorsOptions = queryOptions({
   queryKey: ["admin-vendors"],
   queryFn: async () => {
     const [v, r] = await Promise.all([
-      supabase.from("vendors").select("id,name,city,verified,verified_at,verified_legal_name,verified_ice").order("created_at", { ascending: false }),
+      supabase.from("vendors").select("id,name,city,verified,verified_at,managed_by_admin").order("created_at", { ascending: false }),
       supabase.from("vendor_verifications").select("id,vendor_id,legal_name,ice,rc_number,rc_city,phone,document_path,status,admin_note,created_at").order("created_at", { ascending: false }),
     ]);
     if (v.error) throw v.error; if (r.error) throw r.error;
@@ -78,7 +78,7 @@ export function AdminVendors({ ar }: { ar: boolean }) {
             <div className="min-w-0 flex-1">
               <strong>{v.name}</strong>
               {v.verified ? <span className="ms-2 inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 text-xs text-primary"><BadgeCheck className="size-3" />Vérifié</span> : <span className="ms-2 text-xs text-muted-foreground">{ar ? "غير موثق" : "Non vérifié"}</span>}
-              <p className="text-sm text-muted-foreground">{v.city}{v.verified && v.verified_at ? ` · ${v.verified_legal_name} · ICE ${v.verified_ice} · ${date(v.verified_at)}` : ""}</p>
+              <p className="text-sm text-muted-foreground">{v.city}{v.managed_by_admin ? (ar ? " · متجر تديره الإدارة" : " · Géré par l’admin") : ""}{v.verified && v.verified_at ? ` · ${date(v.verified_at)}` : ""}</p>
             </div>
             {v.verified && <Button disabled={busy} variant="outline" onClick={() => { if (confirm(ar ? "سحب التوثيق؟" : "Retirer le badge vérifié ?")) void run(() => supabase.rpc("revoke_vendor_verification", { _vendor_id: v.id }), ar ? "تم سحب التوثيق" : "Badge retiré"); }}><ShieldOff />{ar ? "سحب التوثيق" : "Retirer"}</Button>}
           </div>

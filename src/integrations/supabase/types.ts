@@ -421,6 +421,7 @@ export type Database = {
           city: string
           created_at: string
           id: string
+          managed_by_admin: boolean
           name: string
           owner_id: string
           phone: string | null
@@ -435,6 +436,7 @@ export type Database = {
           city: string
           created_at?: string
           id?: string
+          managed_by_admin?: boolean
           name: string
           owner_id: string
           phone?: string | null
@@ -448,6 +450,7 @@ export type Database = {
           city?: string
           created_at?: string
           id?: string
+          managed_by_admin?: boolean
           name?: string
           owner_id?: string
           phone?: string | null
@@ -464,6 +467,29 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_add_product: {
+        Args: {
+          _brand: string
+          _category: string
+          _condition: string
+          _description: string
+          _fits: string[]
+          _images: Json
+          _name_ar: string
+          _name_fr: string
+          _oem: string
+          _old_price: number
+          _price: number
+          _publish: boolean
+          _stock: number
+          _store_city: string
+          _store_name: string
+          _store_phone: string
+          _vehicle_type: string
+          _vendor_id: string
+        }
+        Returns: string
+      }
       admin_import_fb_product: {
         Args: {
           _description: string

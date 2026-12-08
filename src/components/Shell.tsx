@@ -123,7 +123,7 @@ export function ProductCard({ p }: { p: Product }) {
           {p.oldPrice && <span className="text-xs text-muted-foreground line-through">{mad(p.oldPrice)}</span>}
         </div>
         <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
-          {v.verified && <BadgeCheck className="size-3 text-primary" />}{v.name} · <Star className="size-3 fill-accent text-accent" />{v.rating}
+          {v.verified && <BadgeCheck className="size-4 fill-amber-400 text-amber-900" />}{v.name} · <Star className="size-3 fill-accent text-accent" />{v.rating}
         </div>
         <Button onClick={() => addToCart(p.id)} disabled={p.stock < 1} aria-label={`${lang === "ar" ? "أضف للسلة" : "Ajouter au panier"} ${p.name[lang]}`} className="mt-1 bg-accent text-accent-foreground"><ShoppingCart />+</Button>
       </div>
@@ -147,4 +147,10 @@ export function Footer() {
       </div>
     </footer>
   );
+}
+
+export function VerifiedBadge({ ar, size = "md" }: { ar: boolean; size?: "sm" | "md" | "lg" }) {
+  const cls = size === "lg" ? "px-4 py-2 text-base gap-2" : size === "sm" ? "px-2 py-0.5 text-[11px] gap-1" : "px-3 py-1 text-sm gap-1.5";
+  const icon = size === "lg" ? "size-5" : size === "sm" ? "size-3" : "size-4";
+  return <span className={`inline-flex shrink-0 items-center rounded-full border border-amber-500 bg-linear-to-r from-amber-300 via-yellow-400 to-amber-500 font-extrabold text-amber-950 shadow-md ${cls}`}><BadgeCheck className={icon} />{ar ? "متجر موثوق" : "Boutique vérifiée"}</span>;
 }

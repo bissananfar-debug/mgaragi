@@ -1,0 +1,49 @@
+import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { PartEditor } from "@/components/PartEditor";
+import { CITIES } from "@/lib/data";
+import type { ProductDraft } from "@/lib/product-draft";
+
+type V = { id: string; name: string; city: string };
+const inp = "w-full rounded-md border bg-background px-3 py-2.5 text-sm";
+
+export function AdminProductCreator({ ar, vendors }: { ar: boolean; vendors: V[] }) {
+  const qc = useQueryClient();
+  const [vendorId, setVendorId] = useState("");
+  const [store, setStore] = useState({ name: "", city: "", phone: "" });
+  const [msg, setMsg] = useState("");
+  const [key, setKey] = useState(0);
+
+  async function submit(d: ProductDraft, images: string[]) {
+    if (!vendorId && store.name.trim().length < 2) { setMsg(ar ? "اختر متجرا أو اكتب اسم متجر جديد" : "Choisissez une boutique ou saisissez un nouveau nom"); throw new Error("store"); }
+    const { error } = await supabase.rpc("admin_add_product", {
+      _vendor_id: (vendorId || null) as string, _store_name: store.name, _store_city: store.city, _store_phone: store.phone,
+      _name_fr: d.name_fr, _name_ar: d.name_ar, _brand: d.brand, _oem: d.oem, _category: d.category, _condition: d.condition,
+      _price: d.price, _old_price: d.old_price, _stock: d.stock, _vehicle_type: d.vehicle_type,
+      _fits: d.fits.split(",").map((s) => s.trim()).filter(Boolean), _description: d.description, _images: images, _publish: true,
+    });
+    if (error) { setMsg(ar ? "تعذر إضافة القطعة" : "Ajout impossible"); throw error; }
+  }
+
+  return (
+    <section className="py-4">
+      <h2 className="font-display text-xl font-bold">{ar ? "إضافة قطعة باسم متجر" : "Ajouter une pièce pour une boutique"}</h2>
+      <div className="mt-4 grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-2">
+        <label className="grid gap-1.5 text-sm font-medium sm:col-span-2">{ar ? "المتجر" : "Boutique"}
+          <select aria-label="Boutique" className={inp} value={vendorId} onChange={(e) => setVendorId(e.target.value)}>
+            <option value="">{ar ? "➕ متجر جديد" : "➕ Nouvelle boutique"}</option>
+            {vendors.map((v) => <option key={v.id} value={v.id}>{v.name} · {v.city}</option>)}
+          </select>
+        </label>
+        {!vendorId && <>
+          <label className="grid gap-1.5 text-sm font-medium">{ar ? "اسم المتجر الجديد" : "Nom de la boutique"}<input className={inp} maxLength={80} value={store.name} onChange={(e) => setStore({ ...store, name: e.target.value })} /></label>
+          <label className="grid gap-1.5 text-sm font-medium">{ar ? "هاتف / واتساب المتجر" : "Téléphone / WhatsApp"}<input dir="ltr" type="tel" className={inp} value={store.phone} onChange={(e) => setStore({ ...store, phone: e.target.value })} /></label>
+          <label className="grid gap-1.5 text-sm font-medium">{ar ? "المدينة" : "Ville"}<select className={inp} value={store.city} onChange={(e) => setStore({ ...store, city: e.target.value })}><option value="">—</option>{Object.values(CITIES).flat().map((c) => <option key={c}>{c}</option>)}</select></label>
+        </>}
+      </div>
+      {msg && <p role="status" className="mt-3 text-sm font-semibold">{msg}</p>}
+      <PartEditor key={key} vendorId={vendorId} submit={submit} onPublished={async () => { setMsg(ar ? "تم نشر القطعة ✓" : "Pièce publiée ✓"); setKey((k) => k + 1); await qc.invalidateQueries({ queryKey: ["admin-content"] }); await qc.invalidateQueries({ queryKey: ["market-products"] }); }} />
+    </section>
+  );
+}

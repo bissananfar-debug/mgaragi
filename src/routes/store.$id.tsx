@@ -5,7 +5,7 @@ import { whatsappHref } from "@/lib/contact";
 import { marketOptions, useMarketProducts } from "@/lib/market";
 import { PRODUCTS, VENDORS, vendorOf } from "@/lib/data";
 import { useStore } from "@/lib/store";
-import { ProductCard } from "@/components/Shell";
+import { ProductCard, VerifiedBadge } from "@/components/Shell";
 import cover from "@/assets/store-cover.jpg";
 
 export const Route = createFileRoute("/store/$id")({
@@ -51,7 +51,7 @@ function StorePage() {
           <div className="flex items-center gap-3">
             <div className="grid size-16 place-items-center rounded-xl bg-card font-display text-2xl font-extrabold text-primary">{v.name.slice(0, 2).toUpperCase()}</div>
             <div>
-              <h1 className="font-display text-2xl font-extrabold sm:text-3xl">{v.name}</h1>
+              <h1 className="font-display text-2xl font-extrabold sm:text-3xl">{v.name}</h1>{v.verified && <div className="mt-1"><VerifiedBadge ar={ar} size="lg" /></div>}
               <p className="flex items-center gap-1 text-sm font-semibold"><MapPin className="size-4" />{v.city}</p>
             </div>
           </div>
@@ -61,9 +61,8 @@ function StorePage() {
         <Stat icon={<Star className="size-5 fill-accent text-accent" />} label={ar ? "التقييم" : "Note"} value={`${v.rating} (${v.reviews})`} />
         <Stat icon={<Package className="size-5 text-primary" />} label={ar ? "القطع" : "Pièces"} value={`${items.length} · ${cats} ${ar ? "أصناف" : "rayons"}`} />
         <Stat icon={<Truck className="size-5 text-primary" />} label={ar ? "التوصيل" : "Livraison"} value={ar ? "كل المغرب" : "Tout le Maroc"} />
-        <Stat icon={v.verified ? <BadgeCheck className="size-5 text-primary" /> : <ShieldCheck className="size-5 text-muted-foreground" />} label={ar ? "التوثيق" : "Vérification"} value={v.verified ? (ar ? "موثق" : "Vérifié") : (ar ? "غير موثق بعد" : "Non vérifié")} />
+        <Stat icon={v.verified ? <BadgeCheck className="size-5 fill-amber-400 text-amber-900" /> : <ShieldCheck className="size-5 text-muted-foreground" />} label={ar ? "التوثيق" : "Vérification"} value={v.verified ? (ar ? "موثق" : "Vérifié") : (ar ? "غير موثق بعد" : "Non vérifié")} />
       </div>
-      {v.verified && v.legalName && <p className="mt-3 rounded-lg bg-primary/5 p-3 text-sm">{v.legalName} · ICE {v.ice}</p>}
       {(v.phone || wa) && <div className="mt-4 flex flex-wrap gap-3">{v.phone && <Button asChild variant="outline"><a href={`tel:${v.phone}`}><Phone />{ar ? "اتصل بالمتجر" : "Appeler la boutique"} · <span dir="ltr">{v.phone}</span></a></Button>}{wa && <Button asChild><a href={wa} target="_blank" rel="noreferrer"><MessageCircle />{ar ? "تواصل عبر واتساب" : "Contacter sur WhatsApp"}</a></Button>}</div>}
       <h2 className="font-display mt-8 text-xl font-bold">{ar ? "قطع المتجر" : "Pièces de la boutique"}</h2>
       {items.length ? <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">{items.map((p) => <ProductCard key={p.id} p={p} />)}</div> : <p className="mt-3 text-muted-foreground">{ar ? "لا توجد قطع حالياً." : "Aucune pièce pour le moment."}</p>}

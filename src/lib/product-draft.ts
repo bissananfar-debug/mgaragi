@@ -23,11 +23,12 @@ export const photoAnalysisSchema = z.object({
   condition: z.enum(['oem', 'adaptable', 'used']).nullable(),
   vehicle_type: z.enum(['car', 'moto']).nullable(),
   description: z.string().nullable(),
+  fits: z.string().nullable(),
   notes: z.string(),
 }).strict();
 export function applyPhotoSuggestions(draft: ProductDraft, suggestions: z.infer<typeof photoAnalysisSchema>): ProductDraft {
   return { ...draft, name_fr: suggestions.name_fr || draft.name_fr, name_ar: suggestions.name_ar || draft.name_ar,
     brand: suggestions.brand || draft.brand, oem: suggestions.oem || draft.oem,
     category: suggestions.category || draft.category, condition: suggestions.condition || draft.condition,
-    vehicle_type: suggestions.vehicle_type || draft.vehicle_type, description: draft.description || suggestions.description || '' };
+    vehicle_type: suggestions.vehicle_type || draft.vehicle_type, description: draft.description || suggestions.description || '', fits: draft.fits || suggestions.fits || '' };
 }

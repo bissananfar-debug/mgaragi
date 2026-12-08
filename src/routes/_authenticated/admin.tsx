@@ -8,7 +8,8 @@ import { Button } from '@/components/ui/button';
 import { SettingsPanel } from '@/components/SettingsPanel';
 import { AdminVendors } from '@/components/AdminVendors';
 import { AdminFbImporter } from '@/components/AdminFbImporter';
-import { ShieldCheck, Eye, EyeOff } from 'lucide-react';
+import { AdminProductCreator } from '@/components/AdminProductCreator';
+import { ShieldCheck, Eye, EyeOff, Trash2 } from 'lucide-react';
 
 const adminOptions = queryOptions({ queryKey: ['admin-content'], queryFn: async () => {
  const { data: session } = await supabase.auth.getUser(); if (!session.user) throw new Error('Connexion requise');
@@ -25,15 +26,17 @@ export const Route = createFileRoute('/_authenticated/admin')({
  errorComponent: () => <p role="alert" className="p-6">Administration indisponible · تعذر تحميل الإدارة</p>,
 });
 function Admin() {
- const {data} = useSuspenseQuery(adminOptions); const {lang} = useStore(); const ar = lang === 'ar'; const qc = useQueryClient(); const [tab,setTab] = useState('products'); const [message,setMessage] = useState(''); const [busy,setBusy] = useState(false);
+ const {data} = useSuspenseQuery(adminOptions); const {lang} = useStore(); const ar = lang === 'ar'; const qc = useQueryClient(); const [tab,setTab] = useState('products'); const [message,setMessage] = useState(''); const [busy,setBusy] = useState(false); const [q,setQ] = useState('');
  async function update(work: PromiseLike<{error: {message:string}|null}>) { setBusy(true); try { const {error} = await work; if (error) throw error; setMessage(ar?'تم الحفظ':'Enregistré'); await qc.invalidateQueries({queryKey:['admin-content']}); await qc.invalidateQueries({queryKey:['market-products']}); } catch {setMessage(ar?'تعذر الحفظ':'Enregistrement impossible');} finally {setBusy(false);} }
  if (!data.allowed) return <div className="mx-auto max-w-4xl px-4 py-12"><ShieldCheck className="size-10 text-primary"/><h1 className="mt-4 text-2xl font-bold">{ar?'الإدارة':'Administration'}</h1><p className="mt-3">{ar?'هاد الصفحة مخصصة لحسابات الإدارة فقط.':'Cette page est réservée aux comptes administrateurs.'}</p></div>;
  return <div className="mx-auto max-w-6xl px-4 py-8"><h1 className="font-display text-2xl font-bold">{ar?'إدارة كراجي':'Administration Garagi'}</h1>
- <div className="my-6 grid grid-cols-2 gap-5 border-y py-5 sm:grid-cols-4">{[[data.products.length,ar?'القطع':'Pièces'],[data.vendors.length,ar?'التجار':'Vendeurs'],[data.orders.length,ar?'الطلبات':'Commandes'],[data.returns.length,ar?'المرجعات':'Retours']].map(([value,label])=><div key={label}><strong className="block text-3xl">{value}</strong><span className="text-sm text-muted-foreground">{label}</span></div>)}</div>
- <div className="flex flex-wrap gap-2">{[['products',ar?'القطع':'Pièces'],['vendors',ar?'التجار':'Vendeurs'],['orders',ar?'الطلبات':'Commandes'],['returns',ar?'المرجعات':'Retours'],['fb',ar?'مستورد فيسبوك ⚡':'Import FB ⚡'],['settings',ar?'الإعدادات':'Réglages']].map(([value,label])=><Button key={value} variant={tab===value?'default':'outline'} onClick={()=>setTab(value ?? 'products')}>{label}</Button>)}</div>
+ <div className="my-6 grid grid-cols-2 gap-3 sm:grid-cols-4">{[[data.products.length,ar?'القطع':'Pièces'],[data.vendors.length,ar?'التجار':'Vendeurs'],[data.orders.length,ar?'الطلبات':'Commandes'],[data.returns.length,ar?'المرجعات':'Retours']].map(([value,label])=><div key={label} className="rounded-xl border-s-4 border-primary bg-card p-4 shadow-sm"><strong className="block text-3xl">{value}</strong><span className="text-sm text-muted-foreground">{label}</span></div>)}</div>
+ <div className="flex flex-wrap gap-2">{[['add',ar?'➕ إضافة قطعة':'➕ Ajouter'],['products',ar?'القطع':'Pièces'],['vendors',ar?'التجار':'Vendeurs'],['orders',ar?'الطلبات':'Commandes'],['returns',ar?'المرجعات':'Retours'],['fb',ar?'مستورد فيسبوك ⚡':'Import FB ⚡'],['settings',ar?'الإعدادات':'Réglages']].map(([value,label])=><Button key={value} variant={tab===value?'default':'outline'} onClick={()=>setTab(value ?? 'products')}>{label}</Button>)}</div>
  {message && <p role="status" className="my-3">{message}</p>}
  <div className="mt-5 divide-y">
- {tab==='products' && data.products.map(p=><div key={p.id} className="flex flex-wrap items-center gap-4 py-4"><div className="min-w-0 flex-1"><strong>{p.name_fr}</strong><p className="text-sm text-muted-foreground">OEM {p.oem} · {mad(p.price)} · {p.stock}</p></div><Button disabled={busy} variant="outline" onClick={()=>update(supabase.from('products').update({active:!p.active}).eq('id',p.id))}>{p.active?<EyeOff/>:<Eye/>}{p.active?(ar?'إخفاء':'Masquer'):(ar?'إظهار':'Afficher')}</Button></div>)}
+ {tab==='add' && <AdminProductCreator ar={ar} vendors={data.vendors}/>}
+ {tab==='products' && <input aria-label={ar?'بحث في القطع':'Rechercher une pièce'} placeholder={ar?'بحث بالاسم أو OEM…':'Rechercher nom ou OEM…'} value={q} onChange={e=>setQ(e.target.value)} className="mb-2 w-full rounded-md border bg-background p-2.5 text-sm"/>}
+ {tab==='products' && data.products.filter(p=>`${p.name_fr} ${p.oem}`.toLowerCase().includes(q.toLowerCase())).map(p=><div key={p.id} className="flex flex-wrap items-center gap-4 py-4"><div className="min-w-0 flex-1"><strong>{p.name_fr}</strong><p className="text-sm text-muted-foreground">OEM {p.oem} · {mad(p.price)} · {p.stock}</p></div><Button disabled={busy} variant="outline" onClick={()=>update(supabase.from('products').update({active:!p.active}).eq('id',p.id))}>{p.active?<EyeOff/>:<Eye/>}{p.active?(ar?'إخفاء':'Masquer'):(ar?'إظهار':'Afficher')}</Button><Button disabled={busy} variant="destructive" size="icon" aria-label={`Supprimer ${p.name_fr}`} onClick={()=>{ if (confirm(ar?'حذف القطعة؟':'Supprimer cette pièce ?')) void update(supabase.from('products').delete().eq('id',p.id)); }}><Trash2/></Button></div>)}
  {tab==='vendors' && <Suspense fallback={<p className="py-4">…</p>}><AdminVendors ar={ar}/></Suspense>}
  {tab==='orders' && data.orders.map(o=><div key={o.id} className="flex flex-wrap justify-between gap-3 py-4"><strong>{o.code}</strong><span>{o.city}</span><span>{mad(o.total)}</span><span>{o.status}</span></div>)}
  {tab==='settings' && <SettingsPanel ar={ar}/>}

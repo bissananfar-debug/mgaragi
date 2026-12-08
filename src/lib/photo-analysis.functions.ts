@@ -8,7 +8,8 @@ export const analyzePartPhoto = createServerFn({ method: 'POST' })
   .inputValidator((value: unknown) => z.object({ images: z.array(z.string().max(550000).regex(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/)).min(1).max(4) }).parse(value))
   .handler(async ({ data, context }) => {
     const { data: vendor } = await context.supabase.from('vendors').select('id').eq('owner_id', context.userId).maybeSingle();
-    if (!vendor) return { error: 'Ouvrez votre boutique avant l’analyse · افتح متجرك أولا', suggestions: null };
+    const { data: isAdmin } = await context.supabase.rpc('has_role', { _user_id: context.userId, _role: 'admin' });
+    if (!vendor && !isAdmin) return { error: 'Ouvrez votre boutique avant l’analyse · افتح متجرك أولا', suggestions: null };
     try {
       const { analyzePartImages } = await import('./ai-responses.server');
       const suggestions = await analyzePartImages(getRequest(), data.images);

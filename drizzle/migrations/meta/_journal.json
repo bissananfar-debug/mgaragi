@@ -78,6 +78,13 @@
       "when": 1796446495331,
       "tag": "0010_fix_shared_fb_import_store",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796743613413,
+      "tag": "0011_admin_stores_and_private_license",
+      "breakpoints": true
     }
   ]
 }
