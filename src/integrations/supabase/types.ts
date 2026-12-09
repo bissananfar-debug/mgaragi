@@ -419,7 +419,9 @@ export type Database = {
       vendors: {
         Row: {
           city: string
+          cover_url: string | null
           created_at: string
+          description: string | null
           id: string
           managed_by_admin: boolean
           name: string
@@ -434,7 +436,9 @@ export type Database = {
         ComputedFields: never
         Insert: {
           city: string
+          cover_url?: string | null
           created_at?: string
+          description?: string | null
           id?: string
           managed_by_admin?: boolean
           name: string
@@ -448,7 +452,9 @@ export type Database = {
         }
         Update: {
           city?: string
+          cover_url?: string | null
           created_at?: string
+          description?: string | null
           id?: string
           managed_by_admin?: boolean
           name?: string

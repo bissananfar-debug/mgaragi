@@ -85,6 +85,13 @@
       "when": 1796743613413,
       "tag": "0011_admin_stores_and_private_license",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796782529604,
+      "tag": "0012_vendor_store_profiles",
+      "breakpoints": true
     }
   ]
 }

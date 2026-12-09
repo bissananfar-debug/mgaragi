@@ -32,3 +32,33 @@ export function applyPhotoSuggestions(draft: ProductDraft, suggestions: z.infer<
     category: suggestions.category || draft.category, condition: suggestions.condition || draft.condition,
     vehicle_type: suggestions.vehicle_type || draft.vehicle_type, description: draft.description || suggestions.description || '', fits: draft.fits || suggestions.fits || '' };
 }
+
+type StoredProduct = {
+  name_fr: string; name_ar: string | null; brand: string; oem: string;
+  condition: string; category: string; price: number; old_price: number | null;
+  stock: number; vehicle_type: string; fits: string[]; specs: unknown;
+};
+
+export function galleryFromSpecs(specs: unknown, imageUrl?: string | null): string[] {
+  const gallery = specs && typeof specs === 'object' && !Array.isArray(specs) ? (specs as Record<string, unknown>)['gallery'] : null;
+  if (Array.isArray(gallery)) return gallery.filter((image): image is string => typeof image === 'string' && image.length > 0).slice(0, 6);
+  return imageUrl ? [imageUrl] : [];
+}
+
+export function productToDraft(product: StoredProduct): ProductDraft {
+  const specs = product.specs && typeof product.specs === 'object' && !Array.isArray(product.specs) ? product.specs as Record<string, unknown> : {};
+  return productDraftSchema.parse({
+    name_fr: product.name_fr,
+    name_ar: product.name_ar ?? '',
+    brand: product.brand,
+    oem: product.oem,
+    condition: product.condition,
+    category: product.category,
+    price: Number(product.price),
+    old_price: product.old_price ? Number(product.old_price) : 0,
+    stock: product.stock,
+    vehicle_type: product.vehicle_type,
+    fits: product.fits.join(', '),
+    description: typeof specs['description'] === 'string' ? specs['description'] : '',
+  });
+}

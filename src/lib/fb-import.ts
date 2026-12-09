@@ -14,7 +14,7 @@ export function extractPhones(text: string): string[] {
 }
 
 export function extractPrice(text: string): string {
-  const re = /(\d[\d\s.,]{0,9}\d|\d)\s*(?:dh|dhs|mad|درهم|د\.م)|(?:prix|ثمن|الثمن|price|السعر)\s*[:\-]?\s*(\d[\d\s.,]{0,9})/i;
+  const re = /(\d[\d .,]{0,9}\d|\d) *(?:dh|dhs|mad|درهم|د\.م)|(?:prix|ثمن|الثمن|price|السعر) *[:\-]? *(\d[\d .,]{0,9})/i;
   const m = text.match(re);
   const raw = (m?.[1] ?? m?.[2] ?? "").replace(/[\s.,]/g, "");
   return raw && Number(raw) > 0 ? String(Number(raw)) : "";
@@ -30,4 +30,9 @@ export function extractUrl(text: string): string {
 
 export function parseFbPost(text: string): FbDraft {
   return { title: extractTitle(text), price: extractPrice(text), phone: extractPhones(text)[0] ?? "", description: text.trim(), sourceUrl: extractUrl(text) };
+}
+
+/** Paste several ads separated by a line containing at least three dashes. */
+export function parseFbPosts(text: string): FbDraft[] {
+  return text.split(/\r?\n\s*-{3,}\s*\r?\n/).map((part) => parseFbPost(part)).filter((part) => part.description.length > 0);
 }
