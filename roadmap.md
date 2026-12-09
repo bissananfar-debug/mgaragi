@@ -1,3 +1,10 @@
+# Current continuation
+- [ ] Fix preview/build errors and verify admin product creation and Facebook import.
+- [ ] Let sellers edit their store identity, cover image and contact details.
+- [ ] Let sellers edit every product field, including photos, price and stock.
+- [ ] Add practical multi-post import and connected website/page scanning for admins.
+- [ ] Verify private license details, gold verified badges and signed-in workflows.
+
 # Search and compatibility QA
 - [x] Correct OEM normalization, matching and ranking.
 - [x] Distinguish confirmed compatibility from incomplete sample fitment data; reset vehicle filters safely.
