@@ -468,6 +468,37 @@ export type Database = {
         }
         Relationships: []
       }
+      vin_cache: {
+        Row: {
+          engine: string | null
+          fetched_at: string
+          make: string
+          model: string
+          source: string
+          vin_hash: string
+          year: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          engine?: string | null
+          fetched_at?: string
+          make: string
+          model: string
+          source?: string
+          vin_hash: string
+          year?: number | null
+        }
+        Update: {
+          engine?: string | null
+          fetched_at?: string
+          make?: string
+          model?: string
+          source?: string
+          vin_hash?: string
+          year?: number | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

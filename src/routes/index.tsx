@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Cog, Disc, Zap, Wrench, Sparkles, Bike, ShieldCheck, Truck, Banknote, Car, ArrowUpRight } from "lucide-react";
-import carPhoto from "@/assets/garagi-car.jpg";
+import carAsset from "@/assets/garagi-car-unbranded.jpg.asset.json";
+const carPhoto = carAsset.url;
 import motoPhoto from "@/assets/garagi-motorcycle.jpg";
 import { Button } from "@/components/ui/button";
 import { useStore } from "@/lib/store";
@@ -33,7 +34,7 @@ function Home() {
   return (
     <div>
       <section className="relative isolate overflow-hidden bg-foreground">
-        <img key={vehicleType} src={vehicleType === 'car' ? carPhoto : motoPhoto} alt={vehicleType === 'car' ? 'Voiture dans un garage marocain' : 'Motos dans un atelier marocain'} width={1600} height={800} className="garagi-scene absolute inset-0 h-full w-full object-cover" />
+        <img key={vehicleType} src={vehicleType === 'car' ? carPhoto : motoPhoto} alt={vehicleType === 'car' ? 'Voiture dans un garage marocain' : 'Motos dans un atelier marocain'} fetchPriority="high" width={1774} height={887} className="garagi-scene absolute inset-0 h-full w-full object-cover" />
         <div className="garagi-shade absolute inset-0" />
         <div className="relative mx-auto flex min-h-[390px] max-w-7xl flex-col justify-center px-5 py-10 text-background sm:min-h-[430px] sm:px-8">
           <p className="mb-3 text-xs font-bold uppercase text-accent">Auto & Moto · Maroc</p>

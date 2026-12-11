@@ -1,9 +1,11 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { decodeVin } from "@/lib/vin";
+import { useServerFn } from "@tanstack/react-start";
+import { lookupVehicleVin } from "@/lib/vin-lookup.functions";
 import { Car, Search, ShoppingCart, User, Store, X, CheckCircle2, XCircle, Star, BadgeCheck, CircleHelp, ShieldCheck, Facebook, Instagram, Youtube, Music2 } from "lucide-react";
 import { settingsOptions, SOCIAL_NETWORKS } from "@/lib/platform-settings";
 import { Button } from "@/components/ui/button";
@@ -49,6 +51,9 @@ export function Header() {
 export function FitmentBar() {
   const { t, lang, vehicle, setVehicle, vehicleType } = useStore();
   const catalog = VEHICLE_CATALOG[vehicleType];
+  const { user } = useAuth();
+  const lookup = useServerFn(lookupVehicleVin);
+  const vinLookup = useMutation({ mutationFn: lookup });
   const [vin, setVin] = useState("");
   const [vinMessage, setVinMessage] = useState("");
   const [year, setYear] = useState<number | "">("");
@@ -70,8 +75,27 @@ export function FitmentBar() {
     );
   return (
     <div className="bg-secondary">
-      <form className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-4 pt-2 text-secondary-foreground" onSubmit={e => { e.preventDefault(); const result = decodeVin(vin); if (!result.ok) { setVinMessage(lang === "ar" ? "رقم الهيكل خاصو 17 حرف ورقم، بلا I أو O أو Q." : "VIN : 17 caractères, sans I, O ou Q."); return; } setYear(result.year ?? ""); setMake(result.make ?? ""); setModel(""); setEngine(""); const found = [result.make ?? (lang === "ar" ? "ماركة غير معروفة" : "marque inconnue"), result.year ?? "?", result.country ?? ""].filter(Boolean).join(" · "); setVinMessage(`${found} — ${lang === "ar" ? "اقتراح فقط؛ أكد السنة من البطاقة الرمادية (الخانة E) واختر الموديل والمحرك." : "suggestion : confirmez l'année sur la carte grise (case E), puis le modèle et le moteur."}`); }}>
-        <input aria-label="VIN" placeholder={lang === "ar" ? "رقم الهيكل VIN" : "N° de châssis VIN"} value={vin} onChange={e => setVin(e.target.value)} className="min-w-0 flex-1 rounded-md bg-background px-3 py-2 text-sm text-foreground" /><Button type="submit" variant="outline">{lang === "ar" ? "بحث VIN" : "Rechercher VIN"}</Button>
+      <form className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-4 pt-2 text-secondary-foreground" onSubmit={async e => {
+        e.preventDefault();
+        const result = decodeVin(vin);
+        if (!result.ok) { setVinMessage(lang === "ar" ? "رقم الهيكل خاصو 17 حرف ورقم، بلا I أو O أو Q." : "VIN : 17 caractères, sans I, O ou Q."); return; }
+        setYear(result.year ?? ""); setMake(result.make ?? ""); setModel(""); setEngine("");
+        const manual = lang === "ar" ? "اقتراح فقط؛ أكد السنة واختر الموديل والمحرك. التعرف على السيارة لا يؤكد توافق القطعة." : "Suggestion : confirmez l’année, le modèle et le moteur. Identifier le véhicule ne confirme pas la compatibilité.";
+        setVinMessage(`${result.make ?? "?"} · ${result.year ?? "?"} — ${manual}`);
+        if (!user) { setVinMessage(`${manual} ${lang === "ar" ? "سجّل الدخول للاستعلام الخارجي عن الشاسيه." : "Connectez-vous pour interroger le service VIN."}`); return; }
+        try {
+          const decoded = await vinLookup.mutateAsync({ data: { vin: result.vin } });
+          if (!decoded.vehicle) { setVinMessage(`${lang === "ar" ? "المعلومات غير كافية لدى الخدمة؛ اختر السيارة يدوياً." : "Données insuffisantes : sélectionnez le véhicule manuellement."} ${manual}`); return; }
+          const v = decoded.vehicle;
+          const matchedMake = Object.keys(catalog).find(key => key.toLowerCase() === v.make.toLowerCase());
+          const matchedModel = matchedMake ? Object.keys(catalog[matchedMake] ?? {}).find(key => key.toLowerCase() === v.model.toLowerCase()) : undefined;
+          setYear(v.year && YEARS.includes(v.year) ? v.year : "");
+          setMake(matchedMake ?? ""); setModel(matchedModel ?? ""); setEngine("");
+          const source = decoded.source === "cache" ? (lang === "ar" ? "نتيجة محفوظة" : "Résultat enregistré") : "NHTSA";
+          setVinMessage(`${source} · ${[v.make, v.model, v.year, v.engine].filter(Boolean).join(" · ")} — ${manual}`);
+        } catch { setVinMessage(manual); }
+      }}>
+        <input aria-label="VIN" placeholder={lang === "ar" ? "رقم الهيكل VIN" : "N° de châssis VIN"} value={vin} onChange={e => setVin(e.target.value)} className="min-w-0 flex-1 rounded-md bg-background px-3 py-2 text-sm text-foreground" /><Button type="submit" variant="outline" disabled={vinLookup.isPending}>{vinLookup.isPending ? (lang === "ar" ? "جارٍ البحث…" : "Recherche…") : (lang === "ar" ? "بحث VIN" : "Rechercher VIN")}</Button>
         {vinMessage && <p role="status" className="w-full text-xs">{vinMessage}</p>}
       </form>
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-2 px-4 py-2 sm:grid-cols-5">

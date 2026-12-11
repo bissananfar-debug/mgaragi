@@ -43,3 +43,9 @@
 - [ ] Add seller phone/WhatsApp contact fields and customer contact buttons.
 - [ ] Add admin-managed social links to the site footer.
 - [ ] Update photo analysis to the current AI SDK and verify the seller flow.
+
+# Current VIN and image request
+- [x] Remove manufacturer badges from the home image and verify visually.
+- [x] Add authenticated VIN lookup with private shared caching and safe manual fallback.
+- [x] Test VIN caching and browser search (94 tests and live first/repeated lookup).
+- [ ] Comprehensive European identification/fitment awaits a licensed provider subscription.

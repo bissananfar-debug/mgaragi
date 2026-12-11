@@ -17,3 +17,6 @@
 - External hosts fall back to the build-time public connection values (src/server.ts) so only secret keys need host settings.
 - Create a fresh router and QueryClient inside getRouter for every SSR request; shared instances break repeat dehydration and can leak cached data between visitors.
 - RLS policies that check another table (vendors <-> products) go through SECURITY DEFINER helpers (owns_vendor, vendor_has_active_products); direct cross-table subqueries looped and broke the store and admin pages.
+
+- VIN lookups require a signed-in caller and use a server-only SHA-256 cache; keep provider decoding separate from verified product fitment.
+- Keep VIN provider parsing/cache rules in src/lib/vin-lookup.ts so regression tests share the production rules.
