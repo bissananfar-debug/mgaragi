@@ -11,11 +11,12 @@ export const analyzePartPhoto = createServerFn({ method: 'POST' })
     const { data: isAdmin } = await context.supabase.rpc('has_role', { _user_id: context.userId, _role: 'admin' });
     if (!vendor && !isAdmin) return { error: 'Ouvrez votre boutique avant l’analyse · افتح متجرك أولا', suggestions: null };
     try {
-      const { analyzePartImages } = await import('./ai-responses.server');
-      const suggestions = await analyzePartImages(getRequest(), data.images);
+      const { analyzeConfiguredPartImages } = await import('./photo-provider.server');
+      const suggestions = await analyzeConfiguredPartImages(getRequest(), data.images);
       return { error: null, suggestions };
     } catch (error) {
-      console.error('Photo analysis failed', error instanceof Error ? error.message : 'unknown error');
-      return { error: 'Analyse impossible. Vos photos sont conservées · تعذر التحليل، الصور محفوظة', suggestions: null };
+      const { photoProviderMessage } = await import('./photo-provider.server');
+      console.error('Photo analysis failed');
+      return { error: photoProviderMessage(error), suggestions: null };
     }
   });

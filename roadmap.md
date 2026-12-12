@@ -1,3 +1,9 @@
+# Gemini external-host support
+- [ ] Add server-only Gemini photo analysis, retaining Lovable analysis when no Gemini key is configured.
+- [ ] Test structured suggestions, provider failures and unchanged authentication checks.
+- [ ] Confirm live Gemini analysis with the securely supplied key.
+- [ ] External deployment waits on the owner adding GEMINI_API_KEY to Netlify and redeploying.
+
 # Current continuation
 - [ ] Fix preview/build errors and verify admin product creation and Facebook import.
 - [ ] Let sellers edit their store identity, cover image and contact details.

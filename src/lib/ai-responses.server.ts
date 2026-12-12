@@ -2,7 +2,7 @@ import { streamResponse } from "@lovable.dev/ai-gateway";
 import { photoAnalysisSchema } from "./product-draft";
 import { getLovableAiGatewayRunId } from "./ai-run-id.server";
 
-const PHOTO_ANALYSIS_JSON_SCHEMA = {
+export const PHOTO_ANALYSIS_JSON_SCHEMA = {
   type: "object",
   additionalProperties: false,
   properties: {
