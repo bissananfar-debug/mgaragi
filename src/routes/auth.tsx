@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { Button } from "@/components/ui/button";
 import { useStore } from "@/lib/store";
+import { isNetworkError, networkMessage } from "@/lib/auth-errors";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({ meta: [{ title: "Connexion & inscription — Garagi" }, { name: "description", content: "Connectez-vous à Garagi pour acheter et vendre vos pièces au Maroc." }, { property: "og:title", content: "Connexion — Garagi" }, { property: "og:description", content: "Votre compte acheteur et vendeur Garagi." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
@@ -19,7 +20,7 @@ function Auth() {
   async function social(provider: "google" | "lovable") {
     setBusy(true); setMessage("");
     try { const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: window.location.origin }); if (result.error) throw result.error; if (!result.redirected) await nav({ to: "/account" }); }
-    catch { setMessage(ar ? "تعذر الدخول، حاول من جديد." : "Connexion impossible, réessayez."); } finally { setBusy(false); }
+    catch (err) { setMessage(isNetworkError(err) ? networkMessage(ar) : ar ? "تعذر الدخول، حاول من جديد." : "Connexion impossible, réessayez."); } finally { setBusy(false); }
   }
   return <div className="mx-auto max-w-md px-4 py-10"><h1 className="font-display text-2xl font-bold">{ar ? "حسابك في كراجي" : "Votre compte Garagi"}</h1>
     <div className="my-5 flex gap-2"><Button variant={mode === "login" ? "default" : "outline"} onClick={() => { setMode("login"); setMessage(""); }}>{ar ? "الدخول" : "Connexion"}</Button><Button variant={mode === "signup" ? "default" : "outline"} onClick={() => { setMode("signup"); setMessage(""); }}>{ar ? "إنشاء حساب" : "Créer un compte"}</Button></div>
@@ -32,7 +33,8 @@ function Auth() {
         else { const { error } = await supabase.auth.signInWithPassword({ email, password }); if (error) throw error; await nav({ to: "/account" }); }
       } catch (err) {
         const code = (err as { code?: string }).code ?? "";
-        if (code === "email_not_confirmed") { await supabase.auth.resend({ type: "signup", email, options: { emailRedirectTo: window.location.origin } }); setMessage(ar ? "البريد مازال غير مؤكد. صيفطنا ليك رابط تأكيد جديد." : "Email non confirmé. Un nouveau lien de confirmation vient d'être envoyé."); }
+        if (isNetworkError(err)) setMessage(networkMessage(ar));
+        else if (code === "email_not_confirmed") { await supabase.auth.resend({ type: "signup", email, options: { emailRedirectTo: window.location.origin } }); setMessage(ar ? "البريد مازال غير مؤكد. صيفطنا ليك رابط تأكيد جديد." : "Email non confirmé. Un nouveau lien de confirmation vient d'être envoyé."); }
         else if (code === "invalid_credentials") setMessage(ar ? "البريد أو كلمة المرور غير صحيحين." : "Email ou mot de passe incorrect.");
         else if (code === "user_already_exists") setMessage(ar ? "هاد البريد عندو حساب. سجّل الدخول أو استرجع كلمة المرور." : "Ce compte existe déjà. Connectez-vous ou réinitialisez le mot de passe.");
         else if (code === "over_email_send_rate_limit") setMessage(ar ? "بزاف ديال الطلبات، عاود بعد شوية." : "Trop de demandes, réessayez dans quelques minutes.");
