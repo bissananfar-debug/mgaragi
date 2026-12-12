@@ -20,3 +20,4 @@
 
 - VIN lookups require a signed-in caller and use a server-only SHA-256 cache; keep provider decoding separate from verified product fitment.
 - Keep VIN provider parsing/cache rules in src/lib/vin-lookup.ts so regression tests share the production rules.
+- Images the app shows are bundled files in `src/assets/` (not `.asset.json` CDN pointers), because `/__l5e/` asset URLs only resolve on Lovable hosting and break on Netlify/Vercel.

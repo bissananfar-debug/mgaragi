@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Cog, Disc, Zap, Wrench, Sparkles, Bike, ShieldCheck, Truck, Banknote, Car, ArrowUpRight } from "lucide-react";
-import carAsset from "@/assets/garagi-car-unbranded.jpg.asset.json";
-const carPhoto = carAsset.url;
+import carPhoto from "@/assets/garagi-car-unbranded.jpg";
 import motoPhoto from "@/assets/garagi-motorcycle.jpg";
 import { Button } from "@/components/ui/button";
 import { useStore } from "@/lib/store";
