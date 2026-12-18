@@ -17,7 +17,7 @@ const geminiEnvelope = z.object({
 
 export async function analyzeWithGemini(images: string[], apiKey: string) {
   const { PHOTO_ANALYSIS_JSON_SCHEMA } = await import('./ai-responses.server');
-  const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', {
+  const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
     body: JSON.stringify({
@@ -28,6 +28,7 @@ export async function analyzeWithGemini(images: string[], apiKey: string) {
   });
   // Never expose upstream error bodies: they can include credentials or image data.
   if (!response.ok) {
+    console.error('Gemini status:', response.status);
     throw new PhotoProviderError(response.status === 429 ? 'quota' : [400, 401, 403, 404].includes(response.status) ? 'setup' : 'unavailable');
   }
   const envelope = geminiEnvelope.parse(await response.json());
