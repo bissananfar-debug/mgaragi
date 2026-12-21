@@ -1,5 +1,7 @@
 import { createFileRoute, notFound, Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { galleryFromSpecs } from "@/lib/product-draft";
+import { supabase } from "@/integrations/supabase/client";
 import { useSuspenseQuery, useQuery } from "@tanstack/react-query";
 import { settingsOptions } from "@/lib/platform-settings";
 import { marketOptions, useMarketProducts } from "@/lib/market";
@@ -46,9 +48,14 @@ function ProductPage() {
   const [zoom, setZoom] = useState(false);
   const [pos, setPos] = useState("50% 50%");
   const [active, setActive] = useState(0);
+  // The full gallery is heavy, so it is loaded only for the product being viewed.
+  const extra = useQuery({ queryKey: ["product-gallery", id], enabled: Boolean(p?.vendor), queryFn: async () => {
+    const { data: row } = await supabase.from("products").select("specs").eq("id", id).maybeSingle();
+    return galleryFromSpecs(row?.specs);
+  } });
   if (!p) return <p>Pièce introuvable.</p>;
   const v = vendorOf(p);
-  const gallery = p.images?.length ? p.images : [p.image];
+  const gallery = extra.data?.length ? extra.data : p.images?.length ? p.images : [p.image];
   const specs = Object.fromEntries(Object.entries(p.specs ?? {}).filter(([k]) => !["gallery","description","phone","whatsapp","source_url","source","review"].includes(k)));
   const rawSpecs = (p.specs ?? {}) as Record<string, unknown>;
   const sellerPhone = v.phone || (typeof rawSpecs["phone"] === "string" ? rawSpecs["phone"] : "");

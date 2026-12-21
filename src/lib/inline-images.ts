@@ -23,8 +23,9 @@ export async function serveProductImage(request: Request, load: (id: string) => 
   if (!match) return null;
   const row = await load(match[1]!);
   const src = match[2] === 'main' ? row?.image_url : gallery(row?.specs)[Number(match[2])];
+  if (src?.startsWith('https://')) return Response.redirect(src, 302);
   const data = src?.match(/^data:(image\/(?:jpeg|png|webp));base64,(.+)$/);
   if (!data) return new Response('Not found', { status: 404 });
   const bytes = Uint8Array.from(atob(data[2]!), (c) => c.charCodeAt(0));
-  return new Response(bytes, { headers: { 'content-type': data[1]!, 'cache-control': 'public, max-age=86400', 'x-content-type-options': 'nosniff' } });
+  return new Response(bytes, { headers: { 'content-type': data[1]!, 'cache-control': 'public, max-age=300', 'x-content-type-options': 'nosniff' } });
 }
