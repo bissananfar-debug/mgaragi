@@ -66,6 +66,12 @@ export default {
           headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
         });
       }
+      // Temporary diagnostic: public data only, no keys. Remove once the home page is fixed.
+      if (new URL(request.url).pathname === "/health-market") {
+        const start = Date.now();
+        const { data, error } = await publicClient()!.from("products").select("id, vendor_id, name_fr, name_ar, brand, oem, category, condition, price, old_price, stock, fits, specs, image_url, vehicle_type, vendors(id, name, city, verified, verified_at, phone, whatsapp, cover_url, description)").eq("active", true).order("created_at", { ascending: false });
+        return Response.json({ host: new URL(process.env["SUPABASE_URL"]!).host, count: data?.length ?? 0, error: error?.message ?? null, ms: Date.now() - start, kb: Math.round(JSON.stringify(data ?? []).length / 1024) }, { headers: { "cache-control": "no-store" } });
+      }
       const image = await serveProductImage(request, async (id) => {
         const { data } = await publicClient()!.from("products").select("image_url, specs").eq("id", id).eq("active", true).maybeSingle();
         return data;
