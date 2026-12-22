@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Cog, Disc, Zap, Wrench, Sparkles, Bike, ShieldCheck, Truck, Banknote, Car, ArrowUpRight } from "lucide-react";
 import carPhoto from "@/assets/garagi-car-unbranded.jpg";
@@ -29,6 +30,7 @@ const BRANDS = ["Bosch", "Valeo", "Michelin", "NGK", "Brembo", "Gates", "Monroe"
 function Home() {
   const { t, lang, vehicleType, setVehicleType } = useStore();
   const { products } = useMarketProducts();
+  const [shown, setShown] = useState(12);
   
   return (
     <div>
@@ -80,9 +82,12 @@ function Home() {
           </section>); })()}
 
         <h2 className="font-display mt-8 text-xl font-bold">{t("deals")}</h2>
-        <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
-          {products.filter(p => (p.vehicleType ?? (p.category === 'moto' ? 'moto' : 'car')) === vehicleType).slice(0, 12).map((p) => <ProductCard key={p.id} p={p} />)}
-        </div>
+        {(() => { const deals = products.filter(p => (p.vehicleType ?? (p.category === 'moto' ? 'moto' : 'car')) === vehicleType); return <>
+          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">{deals.slice(0, shown).map((p) => <ProductCard key={p.id} p={p} />)}</div>
+          <div className="mt-5 flex flex-wrap justify-center gap-3">
+            {deals.length > shown && <Button variant="outline" onClick={() => setShown(n => n + 12)}>{lang === 'ar' ? `عرض المزيد (${deals.length - shown})` : `Voir plus (${deals.length - shown})`}</Button>}
+            <Button asChild><Link to="/catalog" search={{ cat: vehicleType === 'moto' ? 'moto' : undefined }}>{lang === 'ar' ? 'كل الكتالوج' : 'Tout le catalogue'}<ArrowUpRight /></Link></Button>
+          </div></>; })()}
 
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           {BRANDS.map((b) => <Link key={b} to="/catalog" search={{ q: b }} className="rounded-full border bg-card px-5 py-2 font-display font-bold text-muted-foreground hover:text-primary">{b}</Link>)}
