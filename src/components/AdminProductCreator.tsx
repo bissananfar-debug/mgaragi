@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { PartEditor } from "@/components/PartEditor";
+import { migrateImages } from "@/lib/image-storage";
 import { CITIES } from "@/lib/data";
 import type { ProductDraft } from "@/lib/product-draft";
 
@@ -14,6 +15,16 @@ export function AdminProductCreator({ ar, vendors }: { ar: boolean; vendors: V[]
   const [store, setStore] = useState({ name: "", city: "", phone: "" });
   const [msg, setMsg] = useState("");
   const [key, setKey] = useState(0);
+
+  const [moving, setMoving] = useState("");
+  async function move() {
+    setMoving("…");
+    try {
+      const r = await migrateImages((done, total) => setMoving(`${done} / ${total}`));
+      setMoving(ar ? `انتهى: ${r.total} قطعة، تعذر نقل ${r.failed}` : `Terminé : ${r.total} pièces, ${r.failed} échecs`);
+      await qc.invalidateQueries({ queryKey: ["market-products"] });
+    } catch { setMoving(ar ? "تعذر النقل، أعد المحاولة" : "Échec, réessayez"); }
+  }
 
   async function submit(d: ProductDraft, images: string[]) {
     if (!vendorId && store.name.trim().length < 2) { setMsg(ar ? "اختر متجرا أو اكتب اسم متجر جديد" : "Choisissez une boutique ou saisissez un nouveau nom"); throw new Error("store"); }
@@ -42,6 +53,8 @@ export function AdminProductCreator({ ar, vendors }: { ar: boolean; vendors: V[]
           <label className="grid gap-1.5 text-sm font-medium">{ar ? "المدينة" : "Ville"}<select className={inp} value={store.city} onChange={(e) => setStore({ ...store, city: e.target.value })}><option value="">—</option>{Object.values(CITIES).flat().map((c) => <option key={c}>{c}</option>)}</select></label>
         </>}
       </div>
+      <button type="button" className={`${inp} mt-3 font-semibold`} onClick={move}>{ar ? "نقل الصور القديمة إلى التخزين" : "Déplacer les anciennes photos"}</button>
+      {moving && <p role="status" className="mt-2 text-sm">{moving}</p>}
       {msg && <p role="status" className="mt-3 text-sm font-semibold">{msg}</p>}
       <PartEditor key={key} vendorId={vendorId} submit={submit} onPublished={async () => { setMsg(ar ? "تم نشر القطعة ✓" : "Pièce publiée ✓"); setKey((k) => k + 1); await qc.invalidateQueries({ queryKey: ["admin-content"] }); await qc.invalidateQueries({ queryKey: ["market-products"] }); }} />
     </section>

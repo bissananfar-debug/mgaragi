@@ -46,6 +46,9 @@ export type Database = {
           qty: number
           unit_price: number
           vendor_id: string | null
+          vendor_note: string | null
+          vendor_status: string
+          updated_at: string
         }
         ComputedFields: never
         Insert: {
@@ -57,6 +60,9 @@ export type Database = {
           qty: number
           unit_price: number
           vendor_id?: string | null
+          vendor_note?: string | null
+          vendor_status?: string
+          updated_at?: string
         }
         Update: {
           id?: string
@@ -162,6 +168,13 @@ export type Database = {
           settings?: NonNullable<Json>
           updated_at?: string
         }
+        Relationships: []
+      }
+      product_costs: {
+        Row: { cost_price: number; product_id: string; updated_at: string; vendor_id: string }
+        ComputedFields: never
+        Insert: { cost_price: number; product_id: string; updated_at?: string; vendor_id: string }
+        Update: { cost_price?: number; product_id?: string; updated_at?: string; vendor_id?: string }
         Relationships: []
       }
       products: {
@@ -418,6 +431,7 @@ export type Database = {
       }
       vendors: {
         Row: {
+          avatar_url: string | null
           city: string
           cover_url: string | null
           created_at: string
@@ -435,6 +449,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          avatar_url?: string | null
           city: string
           cover_url?: string | null
           created_at?: string
@@ -451,6 +466,7 @@ export type Database = {
           whatsapp?: string | null
         }
         Update: {
+          avatar_url?: string | null
           city?: string
           cover_url?: string | null
           created_at?: string
@@ -504,6 +520,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      vendor_update_order_item: {
+        Args: { _item_id: string; _note?: string; _status: string }
+        Returns: string
+      }
       admin_add_product: {
         Args: {
           _brand: string

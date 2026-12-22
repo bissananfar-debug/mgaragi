@@ -17,7 +17,7 @@ export const fetchStore = createServerFn({ method: 'GET' })
   .handler(async ({ data }) => {
     const client = publicClient();
     if (!client) return null;
-    const { data: store, error } = await client.from('vendors').select('id, name, city, verified, verified_at, phone, whatsapp, cover_url, description').eq('id', data.id).maybeSingle();
+    const { data: store, error } = await client.from('vendors').select('id, name, city, verified, verified_at, phone, whatsapp, cover_url, description, avatar_url').eq('id', data.id).maybeSingle();
     if (error) { console.error('fetchStore failed', error.message); return null; }
     return store;
   });

@@ -17,7 +17,7 @@ export const Route = createFileRoute("/store/$id")({
     ]);
     const product = [...live, ...PRODUCTS].find(item => item.vendorId === params.id);
     const fromProduct = product ? vendorOf(product) : undefined;
-    const fromDatabase: Vendor | null = stored ? { id: stored.id, name: stored.name, city: stored.city, verified: stored.verified, verifiedAt: stored.verified_at ?? undefined, phone: stored.phone ?? undefined, whatsapp: stored.whatsapp ?? undefined, coverUrl: stored.cover_url ?? undefined, description: stored.description ?? undefined, rating: 0, reviews: 0 } : null;
+    const fromDatabase: Vendor | null = stored ? { id: stored.id, name: stored.name, city: stored.city, verified: stored.verified, verifiedAt: stored.verified_at ?? undefined, phone: stored.phone ?? undefined, whatsapp: stored.whatsapp ?? undefined, coverUrl: stored.cover_url ?? undefined, avatarUrl: stored.avatar_url ?? undefined, description: stored.description ?? undefined, rating: 0, reviews: 0 } : null;
     const vendor = fromDatabase ?? fromProduct ?? VENDORS.find(item => item.id === params.id);
     if (!vendor) throw notFound();
     return { store: vendor, name: vendor.name, city: vendor.city, coverUrl: vendor.coverUrl };
@@ -57,7 +57,7 @@ function StorePage() {
         <div className="garagi-shade absolute inset-0" />
         <div className="absolute bottom-4 start-4 text-primary-foreground">
           <div className="flex items-center gap-3">
-            <div className="grid size-16 place-items-center rounded-xl bg-card font-display text-2xl font-extrabold text-primary">{v.name.slice(0, 2).toUpperCase()}</div>
+            <div className="grid size-16 place-items-center overflow-hidden rounded-xl bg-card font-display text-2xl font-extrabold text-primary">{v.avatarUrl ? <img src={v.avatarUrl} alt="" width={64} height={64} className="size-full object-cover" /> : v.name.slice(0, 2).toUpperCase()}</div>
             <div>
               <h1 className="font-display text-2xl font-extrabold sm:text-3xl">{v.name}</h1>
               {v.verified && <div className="mt-1"><VerifiedBadge ar={ar} size="lg" /></div>}

@@ -11,7 +11,13 @@ const hostingPreset = resolveHostingPreset(process.env);
 
 export default defineConfig({
   // Leave managed Lovable builds alone; target the external host when detected.
-  nitro: hostingPreset ? { preset: hostingPreset } : true,
+  nitro: hostingPreset
+    ? {
+        preset: hostingPreset,
+        // Fixed Worker name, so Cloudflare Workers Builds can match it.
+        ...(hostingPreset.startsWith("cloudflare") ? { cloudflare: { wrangler: { name: "garagima" } } as never } : {}),
+      }
+    : true,
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
