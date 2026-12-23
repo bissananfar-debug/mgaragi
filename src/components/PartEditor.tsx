@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { FitmentFields, fitmentLabel } from '@/components/FitmentFields';
 import { emptyExtras, loadExtras, saveExtras, type PartExtras } from '@/lib/part-fitment';
 import { PART_TYPES, POSITIONS } from '@/lib/part-tree';
+import { suggestFitments } from '@/lib/fitment-suggest.functions';
+import type { Suggestion } from '@/lib/fitment-suggest';
 import { useServerFn } from '@tanstack/react-start';
 import { Button } from '@/components/ui/button';
 import { CATEGORIES, mad } from '@/lib/data';
@@ -18,13 +20,27 @@ export function PartEditor({ vendorId, onPublished, submit, initialDraft, initia
  const {lang,t,vehicleType} = useStore(); const ar = lang==='ar';
  const [draft,setDraft] = useState<ProductDraft>(initialDraft ? {...initialDraft} : {...emptyDraft,vehicle_type:vehicleType}); const [images,setImages] = useState<string[]>(initialImages.slice(0,6));
  const [busy,setBusy] = useState(false); const [review,setReview] = useState(false); const [message,setMessage] = useState(''); const [notes,setNotes] = useState(''); const [confirmed,setConfirmed] = useState(false);
+ const suggest = useServerFn(suggestFitments); const [suggestions,setSuggestions] = useState<Suggestion[]>([]); const [suggestNote,setSuggestNote] = useState(''); const [suggesting,setSuggesting] = useState(false);
+ async function findVehicles(d:ProductDraft) {
+  if(!d.oem.trim()){setSuggestNote(ar?'لم أجد رقم OEM. صوّر الرقم المطبوع على القطعة أو اكتبه.':'Référence OEM introuvable : photographiez-la ou saisissez-la.');return;}
+  setSuggesting(true);setSuggestNote('');setSuggestions([]);
+  try {
+   const r=await suggest({data:{oem:d.oem,brand:d.brand,name:d.name_fr,category:d.category,vehicleType:d.vehicle_type}});
+   if(r.error){setSuggestNote(r.error);return;}
+   setSuggestions(r.vehicles);
+   // Only fill what the seller left empty.
+   setExtras(x=>({...x,partType:x.partType||r.partType,position:x.position||r.position}));setConfirmed(false);
+   if(!r.vehicles.length)setSuggestNote(ar?'لا توجد اقتراحات موثوقة لهذا الرقم. اختر السيارات يدوياً إن كنت متأكداً.':'Aucune suggestion fiable pour cette référence.');
+  } catch {setSuggestNote(ar?'تعذر البحث عن السيارات.':'Recherche des véhicules impossible.');}
+  finally {setSuggesting(false);}
+ }
  const analyze = useServerFn(analyzePartPhoto); const inp='w-full rounded-md border bg-background px-3 py-2.5 text-sm';
  const [extras,setExtras] = useState<PartExtras>(emptyExtras); const [pending,setPending] = useState(false);
  // Stored values must be loaded before saving, otherwise an edit would erase them.
  const [extrasState,setExtrasState] = useState<'loading'|'ready'|'unavailable'>(productId?'loading':'ready');
  useEffect(()=>{if(!productId)return;let live=true;loadExtras(productId).then(x=>{if(live){setExtras(x);setExtrasState('ready');}}).catch(()=>{if(live)setExtrasState('unavailable');});return()=>{live=false;};},[productId]);
  function extra(next:Partial<PartExtras>) {setExtras(x=>({...x,...next}));setConfirmed(false);setMessage('');}
- function field<K extends keyof ProductDraft>(key:K,value:ProductDraft[K]) {setDraft(d=>({...d,[key]:value}));setConfirmed(false);}
+ function field<K extends keyof ProductDraft>(key:K,value:ProductDraft[K]) {if(key==='oem'||key==='vehicle_type'||key==='category'){setSuggestions([]);setSuggestNote('');}setDraft(d=>({...d,[key]:value}));setConfirmed(false);}
  async function create(d:ProductDraft,urls:string[]):Promise<string> {
   const {description,...fields}=d;
   const {data,error}=await supabase.from('products').insert({vendor_id:vendorId,...fields,old_price:d.old_price>d.price?d.old_price:null,fits:d.fits.split(',').map(s=>s.trim()).filter(Boolean),image_url:urls[0]??null,specs:{gallery:urls,...(description?{description}:{})},active:true}).select('id').single();
@@ -51,7 +67,7 @@ export function PartEditor({ vendorId, onPublished, submit, initialDraft, initia
  <div className="grid gap-6 lg:grid-cols-[300px_1fr]">
  <div><label className="flex min-h-40 cursor-pointer flex-col items-center justify-center gap-2 rounded-md border border-dashed bg-muted p-5 text-center"><Camera className="size-7 text-primary"/><span className="text-sm font-semibold">{ar?'إضافة الصور':'Ajouter des photos'}</span><span className="text-xs text-muted-foreground">JPG · PNG · WebP</span><input aria-label={ar?'صور القطعة':'Photos de la pièce'} type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" disabled={busy} onChange={async e=>{const files=Array.from(e.target.files??[]);e.target.value='';if(images.length+files.length>6){setMessage(ar?'حتى 6 صور للقطعة':'6 photos maximum');return;}setBusy(true);try{const next=await Promise.all(files.map(prepareProductImage));setImages(prev=>[...prev,...next]);setMessage('');}catch(err){setMessage(err instanceof Error?err.message:'Image indisponible');}finally{setBusy(false);}}}/></label>
  <div className="mt-3 grid grid-cols-3 gap-2">{[0].filter(i=>i>=images.length).map(i=><div key={"e"+i} className="grid aspect-square place-items-center rounded-md border border-dashed bg-muted text-center text-[10px] text-muted-foreground">{ar?"صورة القطعة":"Photo"}</div>)}{images.map((src,i)=><div key={i} className="relative aspect-square overflow-hidden rounded-md border"><img src={src} alt={`${ar?'صورة':'Photo'} ${i+1}`} width={1000} height={1000} className="size-full object-contain"/><Button type="button" variant="secondary" size="icon" aria-label={`Supprimer photo ${i+1}`} className="absolute end-1 top-1 size-7" disabled={busy} onClick={()=>setImages(images.filter((_,n)=>n!==i))}><X className="size-3"/></Button></div>)}</div>
- <Button type="button" className="mt-3 w-full" variant="outline" disabled={!images.length||busy} onClick={async()=>{setBusy(true);setMessage('');try{const result=await analyze({data:{images:images.slice(0,4)}});if(result.error)setMessage(result.error);else if(result.suggestions){setDraft(d=>applyPhotoSuggestions(d,result.suggestions));setNotes(result.suggestions.notes);}}catch{setMessage(ar?'تعذر تحليل الصور':'Analyse des photos impossible');}finally{setBusy(false);}}}><Sparkles/>{busy?(ar?'جاري المعالجة…':'Traitement…'):(ar?'تعبئة من الصور':'Remplir depuis les photos')}</Button>{notes&&<p role="status" className="mt-3 text-xs text-muted-foreground">{notes}</p>}</div>
+ <Button type="button" className="mt-3 w-full" variant="outline" disabled={!images.length||busy} onClick={async()=>{setBusy(true);setMessage('');try{const result=await analyze({data:{images:images.slice(0,4)}});if(result.error)setMessage(result.error);else if(result.suggestions){const next=applyPhotoSuggestions(draft,result.suggestions);setDraft(next);setNotes(result.suggestions.notes);if(extrasState==='ready')void findVehicles(next);}}catch{setMessage(ar?'تعذر تحليل الصور':'Analyse des photos impossible');}finally{setBusy(false);}}}><Sparkles/>{busy?(ar?'جاري المعالجة…':'Traitement…'):(ar?'تعبئة من الصور':'Remplir depuis les photos')}</Button>{notes&&<p role="status" className="mt-3 text-xs text-muted-foreground">{notes}</p>}</div>
  <div className="grid content-start gap-4 sm:grid-cols-2">
  {([['name_fr',ar?'اسم القطعة بالفرنسية':'Nom de la pièce'],['name_ar','اسم القطعة'],['brand',ar?'الماركة':'Marque'],['oem','OEM']] as const).map(([key,label])=><label key={key} className="grid gap-1.5 text-sm font-medium">{label}<input className={inp} aria-label={label} value={draft[key]} required={key!=='name_ar'} onChange={e=>field(key,e.target.value)}/></label>)}
  <label className="grid gap-1.5 text-sm font-medium">{ar?'الثمن (MAD)':'Prix (MAD)'}<input className={inp} aria-label="Prix MAD" type="number" min="0.01" step="0.01" required value={draft.price||''} onChange={e=>field('price',Number(e.target.value))}/></label>
@@ -63,7 +79,8 @@ export function PartEditor({ vendorId, onPublished, submit, initialDraft, initia
  {extrasState==='ready'&&<>
  <label className="grid gap-1.5 text-sm font-medium">{ar?'نوع القطعة':'Type de pièce'}<select className={inp} aria-label={ar?'نوع القطعة':'Famille de pièce'} value={extras.partType} onChange={e=>extra({partType:e.target.value})}><option value="">—</option>{(PART_TYPES[draft.category]??[]).map(x=><option key={x.id} value={x.id}>{x[lang]}</option>)}</select></label>
  <label className="grid gap-1.5 text-sm font-medium">{ar?'الموضع':'Position'}<select className={inp} aria-label={ar?'الموضع':'Position'} value={extras.position} onChange={e=>extra({position:e.target.value})}><option value="">—</option>{POSITIONS.map(x=><option key={x.id} value={x.id}>{x[lang]}</option>)}</select></label>
- <FitmentFields key={draft.vehicle_type} ar={ar} vehicleType={draft.vehicle_type} value={extras.fitments} onChange={fitments=>extra({fitments})} onPending={setPending}/>
+ <div className="sm:col-span-2"><Button type="button" variant="outline" disabled={suggesting||busy||!draft.oem.trim()} onClick={()=>findVehicles(draft)}><Sparkles/>{suggesting?(ar?'جاري البحث…':'Recherche…'):(ar?'اقترح السيارات من رقم OEM':'Suggérer les véhicules (OEM)')}</Button>{suggestNote&&<p role="status" className="mt-2 text-xs text-muted-foreground">{suggestNote}</p>}</div>
+ <FitmentFields suggestions={suggestions} key={draft.vehicle_type} ar={ar} vehicleType={draft.vehicle_type} value={extras.fitments} onChange={fitments=>extra({fitments})} onPending={setPending}/>
  </>}
  {extrasState!=='ready'&&<p role="status" className="text-sm text-muted-foreground sm:col-span-2">{extrasState==='loading'?(ar?'جاري تحميل بيانات التوافق…':'Chargement de la compatibilité…'):(ar?'تعذر تحميل بيانات التوافق، لن تتغير.':'Compatibilité indisponible : elle ne sera pas modifiée.')}</p>}
  <label className="grid gap-1.5 text-sm font-medium">{ar?'الموديلات المذكورة (غير مؤكدة)':'Modèles déclarés (non vérifiés)'}<input className={inp} aria-label="Modèles déclarés" value={draft.fits} placeholder="Dacia|Logan, Renault|Clio" onChange={e=>field('fits',e.target.value)}/></label>

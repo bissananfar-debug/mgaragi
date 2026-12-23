@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { YEARS, type Fitment } from "@/lib/data";
+import type { Suggestion } from "@/lib/fitment-suggest";
 import { fitmentError } from "@/lib/part-fitment";
 import { VEHICLE_CATALOG, type VehicleType } from "@/lib/vehicles";
 
@@ -17,9 +18,17 @@ type Props = {
   value: Fitment[];
   onChange: (value: Fitment[]) => void;
   onPending: (pending: boolean) => void;
+  suggestions?: Suggestion[];
 };
 
-export function FitmentFields({ ar, vehicleType, value, onChange, onPending }: Props) {
+export function FitmentFields({
+  ar,
+  vehicleType,
+  value,
+  onChange,
+  onPending,
+  suggestions = [],
+}: Props) {
   const [row, setRow] = useState<Fitment>(blank);
   const [message, setMessage] = useState("");
   const catalog = VEHICLE_CATALOG[vehicleType];
@@ -87,6 +96,54 @@ export function FitmentFields({ ar, vehicleType, value, onChange, onPending }: P
             </li>
           ))}
         </ul>
+      )}
+      {suggestions.length > 0 && (
+        <div className="mb-3 rounded-md border border-dashed p-2">
+          <p className="mb-1 text-xs font-bold">
+            {ar
+              ? "اقتراحات: راجع كل واحدة قبل إضافتها"
+              : "Suggestions : vérifiez chacune avant de l’ajouter"}
+          </p>
+          {suggestions.map((s, i) => {
+            const { source, ...fitment } = s;
+            const added = value.some(
+              (f) =>
+                f.make === s.make &&
+                f.model === s.model &&
+                f.yearFrom === s.yearFrom &&
+                f.yearTo === s.yearTo,
+            );
+            return (
+              <div
+                key={i}
+                className="flex flex-wrap items-center gap-2 border-t py-1.5 text-sm first-of-type:border-t-0"
+              >
+                <span dir="ltr">{fitmentLabel(fitment)}</span>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${source === "seller" ? "bg-success/15 text-success" : "bg-muted"}`}
+                >
+                  {source === "seller"
+                    ? ar
+                      ? "أكده بائع"
+                      : "Confirmé par un vendeur"
+                    : ar
+                      ? "ذكاء اصطناعي، غير مؤكد"
+                      : "IA, non vérifié"}
+                </span>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="ms-auto"
+                  disabled={added}
+                  onClick={() => update(fitment)}
+                >
+                  {added ? (ar ? "أضيفت" : "Ajouté") : ar ? "مراجعة" : "Vérifier"}
+                </Button>
+              </div>
+            );
+          })}
+        </div>
       )}
       <div className="grid grid-cols-2 gap-2">
         <select
