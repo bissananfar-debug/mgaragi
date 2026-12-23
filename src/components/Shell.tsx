@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
@@ -61,6 +61,7 @@ export function FitmentBar() {
   const [model, setModel] = useState("");
   const [engine, setEngine] = useState("");
   const nav = useNavigate();
+  const onParts = useRouterState({ select: (state) => state.location.pathname === "/parts" });
   const sel = "rounded-md bg-background px-2 py-2 text-sm text-foreground disabled:opacity-50";
   if (vehicle)
     return (
@@ -69,7 +70,7 @@ export function FitmentBar() {
           <Car className="size-4 text-primary" />
           <span className="font-semibold">{t("myVehicle")}:</span>
           <span>{vehicle.year} {vehicle.make} {vehicle.model} · {vehicle.engine}</span>
-          <button onClick={() => setVehicle(null)} className="ms-auto flex items-center gap-1 text-xs font-semibold text-primary"><X className="size-3" />{t("change")}</button>
+          <button onClick={() => { setVehicle(null); if (onParts) nav({ to: "/parts", search: {} }); }} className="ms-auto flex items-center gap-1 text-xs font-semibold text-primary"><X className="size-3" />{t("change")}</button>
         </div>
       </div>
     );
@@ -103,7 +104,7 @@ export function FitmentBar() {
         <select aria-label={t("make")} className={sel} disabled={!year} value={make} onChange={(e) => { setMake(e.target.value); setModel(""); setEngine(""); }}><option value="">{t("make")}</option>{Object.keys(catalog).map((m) => <option key={m}>{m}</option>)}</select>
         <select aria-label={t("model")} className={sel} disabled={!make} value={model} onChange={(e) => { setModel(e.target.value); setEngine(""); }}><option value="">{t("model")}</option>{Object.keys(catalog[make] ?? {}).map((m) => <option key={m}>{m}</option>)}</select>
         <select aria-label={t("engine")} className={sel} disabled={!model} value={engine} onChange={(e) => setEngine(e.target.value)}><option value="">{t("engine")}</option>{(catalog[make]?.[model] ?? []).map((m) => <option key={m}>{m}</option>)}</select>
-        <Button disabled={!isValidVehicle({ year: Number(year), make, model, engine })} onClick={() => { const next = { year: Number(year), make, model, engine }; if (!isValidVehicle(next)) return; setVehicle(next); nav({ to: "/catalog", search: { q: undefined, cat: undefined, cond: undefined, fit: undefined } }); }} className="col-span-2 bg-accent text-accent-foreground sm:col-span-1">{t("findParts")}</Button>
+        <Button disabled={!isValidVehicle({ year: Number(year), make, model, engine })} onClick={() => { const next = { year: Number(year), make, model, engine }; if (!isValidVehicle(next)) return; setVehicle(next); nav({ to: "/parts", search: { year: next.year, make, model, engine } }); }} className="col-span-2 bg-accent text-accent-foreground sm:col-span-1">{t("findParts")}</Button>
       </div>
     </div>
   );

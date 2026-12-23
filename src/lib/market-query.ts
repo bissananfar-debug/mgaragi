@@ -2,7 +2,7 @@ import type { publicClient } from './public-client';
 
 // Photos are stored inside the rows as base64, so the list must never select
 // image_url or specs.gallery: reading them makes the database time out.
-const COLUMNS = 'id, vendor_id, name_fr, name_ar, brand, oem, category, condition, price, old_price, stock, fits, vehicle_type, description:specs->>description, phone:specs->>phone, whatsapp:specs->>whatsapp, source_url:specs->>source_url, source:specs->>source, vendors(id, name, city, verified, verified_at, phone, whatsapp, cover_url, description)';
+export const COLUMNS = 'id, vendor_id, name_fr, name_ar, brand, oem, category, condition, price, old_price, stock, fits, vehicle_type, description:specs->>description, phone:specs->>phone, whatsapp:specs->>whatsapp, source_url:specs->>source_url, source:specs->>source, vendors(id, name, city, verified, verified_at, phone, whatsapp, cover_url, description)';
 
 export async function loadMarket(client: NonNullable<ReturnType<typeof publicClient>>) {
   const [list, bare] = await Promise.all([
