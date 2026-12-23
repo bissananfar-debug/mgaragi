@@ -1,7 +1,10 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useStore } from "@/lib/store";
 import { CATEGORIES, PRODUCTS } from "@/lib/data";
+import { useQuery } from "@tanstack/react-query";
 import { searchCatalog } from "@/lib/catalog-search";
+import { algoliaEnabled, searchIds } from "@/lib/algolia";
+import { mergeResults, rankByIds } from "@/lib/search-index";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/Shell";
 import { marketOptions, useMarketProducts } from "@/lib/market";
@@ -31,7 +34,10 @@ function Catalog() {
   const nav = useNavigate({ from: "/catalog" });
   const { t, lang, vehicle } = useStore();
   const { products } = useMarketProducts();
-  const list = searchCatalog(products.filter(p => p.stock > 0), s, vehicle);
+  const available = products.filter(p => p.stock > 0);
+  const local = searchCatalog(available, s, vehicle);
+  const remote = useQuery({ queryKey: ["algolia", s.q], queryFn: () => searchIds(s.q ?? ""), enabled: algoliaEnabled && Boolean(s.q?.trim()), staleTime: 60_000, retry: false });
+  const list = remote.data?.length ? mergeResults(rankByIds(searchCatalog(available, { ...s, q: undefined }, vehicle), remote.data), local) : local;
   const chip = (on: boolean) => `rounded-full border px-3 py-1 text-sm ${on ? "border-primary bg-primary text-primary-foreground" : "bg-card"}`;
   return (
     <div className="mx-auto max-w-7xl px-4 py-6">
