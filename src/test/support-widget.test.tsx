@@ -1,0 +1,30 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+
+const rpc = vi.fn(async (name: string) => (name === 'support_thread' ? { data: [{ id: '1', from_admin: true, body: 'Bonjour, comment aider ?', created_at: '2026-12-23T10:00:00Z' }], error: null } : { data: null, error: null }));
+vi.mock('@/integrations/supabase/client', () => ({ supabase: { rpc: (...args: [string]) => rpc(...args) } }));
+vi.mock('@/lib/store', () => ({ useStore: () => ({ lang: 'fr' }) }));
+
+import { SupportWidget } from '@/components/SupportWidget';
+
+const view = () => render(<QueryClientProvider client={new QueryClient()}><SupportWidget /></QueryClientProvider>);
+afterEach(() => { cleanup(); localStorage.clear(); rpc.mockClear(); Element.prototype.scrollIntoView = () => undefined; });
+
+describe('support widget', () => {
+  it('opens on the FAQ and sends a message from the chat tab', async () => {
+    Element.prototype.scrollIntoView = () => undefined;
+    view();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /aide et support/i }));
+    expect(screen.getByText(/Comment savoir si la pièce/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: /écrire à garagi/i }));
+    fireEvent.change(screen.getByLabelText('Téléphone ou e-mail'), { target: { value: '0600000000' } });
+    fireEvent.change(screen.getByLabelText('Votre message'), { target: { value: 'Bonjour' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Envoyer' }));
+    await waitFor(() => expect(rpc).toHaveBeenCalledWith('support_send', expect.objectContaining({ _contact: '0600000000', _body: 'Bonjour' })));
+    await waitFor(() => expect(screen.getByText('Bonjour, comment aider ?')).toBeTruthy());
+    expect(localStorage.getItem('garagi-support-thread')).toMatch(/^[0-9a-f-]{36}$/);
+  });
+});

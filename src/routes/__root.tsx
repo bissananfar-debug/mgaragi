@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import { StoreProvider } from "@/lib/store";
 import { AuthProvider } from "@/hooks/use-auth";
 import { Header, Footer } from "@/components/Shell";
+import { SupportWidget } from "@/components/SupportWidget";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { missingBrowserConfiguration } from "@/lib/hosting-config";
@@ -135,6 +136,7 @@ function RootComponent() {
           <Header />
           <main><Outlet /></main>
           <Footer />
+          <SupportWidget />
         </div>
       </StoreProvider></AuthProvider>
     </QueryClientProvider>

@@ -177,6 +177,13 @@ export type Database = {
         Update: { cost_price?: number; product_id?: string; updated_at?: string; vendor_id?: string }
         Relationships: []
       }
+      support_messages: {
+        Row: { body: string; contact: string; created_at: string; from_admin: boolean; id: string; name: string; read_by_admin: boolean; thread_id: string; user_id: string | null }
+        ComputedFields: never
+        Insert: { body: string; contact?: string; created_at?: string; from_admin?: boolean; id?: string; name?: string; read_by_admin?: boolean; thread_id: string; user_id?: string | null }
+        Update: { body?: string; contact?: string; created_at?: string; from_admin?: boolean; id?: string; name?: string; read_by_admin?: boolean; thread_id?: string; user_id?: string | null }
+        Relationships: []
+      }
       products: {
         Row: {
           active: boolean
@@ -520,6 +527,9 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      support_send: { Args: { _body: string; _contact: string; _name: string; _thread: string }; Returns: undefined }
+      support_reply: { Args: { _body: string; _thread: string }; Returns: undefined }
+      support_thread: { Args: { _thread: string }; Returns: { body: string; created_at: string; from_admin: boolean; id: string }[] }
       vendor_update_order_item: {
         Args: { _item_id: string; _note?: string; _status: string }
         Returns: string
