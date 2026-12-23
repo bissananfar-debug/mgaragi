@@ -66,20 +66,6 @@ export default {
           headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
         });
       }
-      // Temporary diagnostic, no secrets in the output. Remove once the AI works.
-      if (new URL(request.url).pathname === "/health-ai") {
-        const key = process.env["GEMINI_API_KEY"];
-        let upstream: unknown = null;
-        if (key) {
-          const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent", {
-            method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-            body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "Reply with the single word: ok" }] }], generationConfig: { maxOutputTokens: 16 } }),
-          });
-          const body = (await res.json().catch(() => ({}))) as { error?: { status?: string; message?: string } };
-          upstream = { httpStatus: res.status, status: body.error?.status ?? "OK", message: body.error?.message?.slice(0, 160) ?? null };
-        }
-        return Response.json({ geminiKeyPresent: Boolean(key), keyLength: key?.length ?? 0, serviceRoleKeyPresent: Boolean(process.env["SUPABASE_SERVICE_ROLE_KEY"]), upstream }, { headers: { "cache-control": "no-store" } });
-      }
       const image = await serveProductImage(request, async (id) => {
         const { data } = await publicClient()!.from("products").select("image_url, specs").eq("id", id).eq("active", true).maybeSingle();
         return data;
