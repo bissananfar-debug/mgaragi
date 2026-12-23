@@ -15,7 +15,7 @@ export default defineConfig({
     ? {
         preset: hostingPreset,
         // Fixed Worker name, so Cloudflare Workers Builds can match it.
-        ...(hostingPreset.startsWith("cloudflare") ? { cloudflare: { wrangler: { name: "garagima" } } as never } : {}),
+        ...(hostingPreset.startsWith("cloudflare") ? { cloudflare: { wrangler: { name: "garagima", keep_vars: true } } as never } : {}),
       }
     : true,
   tanstackStart: {
