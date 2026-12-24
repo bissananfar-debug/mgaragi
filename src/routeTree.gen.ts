@@ -17,10 +17,12 @@ import { Route as CatalogRouteImport } from './routes/catalog'
 import { Route as PartsRouteImport } from './routes/parts'
 import { Route as RequestsRouteImport } from './routes/requests'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as TrackRouteImport } from './routes/track'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedVendorRouteImport } from './routes/_authenticated/vendor'
 import { Route as InvoiceTokenRouteImport } from './routes/invoice.$token'
+import { Route as LegalPageRouteImport } from './routes/legal.$page'
 import { Route as ProductIdRouteImport } from './routes/product.$id'
 import { Route as StoreIdRouteImport } from './routes/store.$id'
 
@@ -63,6 +65,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TrackRoute = TrackRouteImport.update({
+  id: '/track',
+  path: '/track',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAccountRoute = AuthenticatedAccountRouteImport.update({
   id: '/account',
   path: '/account',
@@ -81,6 +88,11 @@ const AuthenticatedVendorRoute = AuthenticatedVendorRouteImport.update({
 const InvoiceTokenRoute = InvoiceTokenRouteImport.update({
   id: '/invoice/$token',
   path: '/invoice/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalPageRoute = LegalPageRouteImport.update({
+  id: '/legal/$page',
+  path: '/legal/$page',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProductIdRoute = ProductIdRouteImport.update({
@@ -102,10 +114,12 @@ export interface FileRoutesByFullPath {
   '/parts': typeof PartsRoute
   '/requests': typeof RequestsRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/track': typeof TrackRoute
   '/account': typeof AuthenticatedAccountRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/vendor': typeof AuthenticatedVendorRoute
   '/invoice/$token': typeof InvoiceTokenRoute
+  '/legal/$page': typeof LegalPageRoute
   '/product/$id': typeof ProductIdRoute
   '/store/$id': typeof StoreIdRoute
 }
@@ -117,10 +131,12 @@ export interface FileRoutesByTo {
   '/parts': typeof PartsRoute
   '/requests': typeof RequestsRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/track': typeof TrackRoute
   '/account': typeof AuthenticatedAccountRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/vendor': typeof AuthenticatedVendorRoute
   '/invoice/$token': typeof InvoiceTokenRoute
+  '/legal/$page': typeof LegalPageRoute
   '/product/$id': typeof ProductIdRoute
   '/store/$id': typeof StoreIdRoute
 }
@@ -134,10 +150,12 @@ export interface FileRoutesById {
   '/parts': typeof PartsRoute
   '/requests': typeof RequestsRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/track': typeof TrackRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/vendor': typeof AuthenticatedVendorRoute
   '/invoice/$token': typeof InvoiceTokenRoute
+  '/legal/$page': typeof LegalPageRoute
   '/product/$id': typeof ProductIdRoute
   '/store/$id': typeof StoreIdRoute
 }
@@ -151,10 +169,12 @@ export interface FileRouteTypes {
     | '/parts'
     | '/requests'
     | '/reset-password'
+    | '/track'
     | '/account'
     | '/admin'
     | '/vendor'
     | '/invoice/$token'
+    | '/legal/$page'
     | '/product/$id'
     | '/store/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -166,10 +186,12 @@ export interface FileRouteTypes {
     | '/parts'
     | '/requests'
     | '/reset-password'
+    | '/track'
     | '/account'
     | '/admin'
     | '/vendor'
     | '/invoice/$token'
+    | '/legal/$page'
     | '/product/$id'
     | '/store/$id'
   id:
@@ -182,10 +204,12 @@ export interface FileRouteTypes {
     | '/parts'
     | '/requests'
     | '/reset-password'
+    | '/track'
     | '/_authenticated/account'
     | '/_authenticated/admin'
     | '/_authenticated/vendor'
     | '/invoice/$token'
+    | '/legal/$page'
     | '/product/$id'
     | '/store/$id'
   fileRoutesById: FileRoutesById
@@ -199,7 +223,9 @@ export interface RootRouteChildren {
   PartsRoute: typeof PartsRoute
   RequestsRoute: typeof RequestsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  TrackRoute: typeof TrackRoute
   InvoiceTokenRoute: typeof InvoiceTokenRoute
+  LegalPageRoute: typeof LegalPageRoute
   ProductIdRoute: typeof ProductIdRoute
   StoreIdRoute: typeof StoreIdRoute
 }
@@ -262,6 +288,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/track': {
+      id: '/track'
+      path: '/track'
+      fullPath: '/track'
+      preLoaderRoute: typeof TrackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/account': {
       id: '/_authenticated/account'
       path: '/account'
@@ -288,6 +321,13 @@ declare module '@tanstack/react-router' {
       path: '/invoice/$token'
       fullPath: '/invoice/$token'
       preLoaderRoute: typeof InvoiceTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/$page': {
+      id: '/legal/$page'
+      path: '/legal/$page'
+      fullPath: '/legal/$page'
+      preLoaderRoute: typeof LegalPageRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/product/$id': {
@@ -331,7 +371,9 @@ const rootRouteChildren: RootRouteChildren = {
   PartsRoute: PartsRoute,
   RequestsRoute: RequestsRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  TrackRoute: TrackRoute,
   InvoiceTokenRoute: InvoiceTokenRoute,
+  LegalPageRoute: LegalPageRoute,
   ProductIdRoute: ProductIdRoute,
   StoreIdRoute: StoreIdRoute,
 }

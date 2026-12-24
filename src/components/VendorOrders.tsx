@@ -4,15 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { mad } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import { InvoicePanel } from '@/components/InvoicePanel';
-import { STATUS_LABEL, vendorOrdersOptions, type VendorLine, type VendorStatus } from '@/lib/vendor-orders';
-
-const NEXT: Record<VendorStatus, { to: VendorStatus; ar: string; fr: string; danger?: boolean }[]> = {
-  pending: [{ to: 'accepted', ar: 'قبول', fr: 'Accepter' }, { to: 'rejected', ar: 'رفض', fr: 'Refuser', danger: true }],
-  accepted: [{ to: 'shipped', ar: 'تم الشحن', fr: 'Marquer expédié' }, { to: 'rejected', ar: 'إلغاء الطلب', fr: 'Annuler', danger: true }],
-  shipped: [{ to: 'delivered', ar: 'تم التسليم', fr: 'Marquer livré' }],
-  delivered: [{ to: 'returned', ar: 'تأكيد الإرجاع', fr: 'Confirmer le retour' }],
-  rejected: [], returned: [],
-};
+import { NEXT, STATUS_LABEL, vendorOrdersOptions, type VendorLine, type VendorStatus } from '@/lib/vendor-orders';
 
 export function VendorOrders({ vendorId, ar }: { vendorId: string; ar: boolean }) {
   const qc = useQueryClient();

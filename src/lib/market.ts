@@ -3,7 +3,7 @@ import brakes from "@/assets/brakes.jpg";
 import engine from "@/assets/engine.jpg";
 import moto from "@/assets/moto.jpg";
 import { fetchMarket } from "./market.functions";
-import { PRODUCTS, type Condition, type Product } from "./data";
+import { type Condition, type Product } from "./data";
 
 export type DbProductRow = {
   id: string; vendor_id: string; name_fr: string; name_ar: string | null; brand: string; oem: string;
@@ -44,5 +44,5 @@ export const marketOptions = queryOptions({
 });
 export function useMarketProducts() {
   const q = useSuspenseQuery(marketOptions);
-  return { products: [...q.data, ...PRODUCTS] };
+  return { products: q.data };
 }

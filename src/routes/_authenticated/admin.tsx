@@ -1,3 +1,4 @@
+import { AdminOrders } from '@/components/AdminOrders';
 import { createFileRoute } from '@tanstack/react-router';
 import { queryOptions, useSuspenseQuery, useQueryClient } from '@tanstack/react-query';
 import { Suspense, useState } from 'react';
@@ -53,7 +54,7 @@ function Admin() {
  {tab==='products' && <input aria-label={ar?'بحث في القطع':'Rechercher une pièce'} placeholder={ar?'بحث بالاسم أو OEM…':'Rechercher nom ou OEM…'} value={q} onChange={e=>setQ(e.target.value)} className="mb-2 w-full rounded-md border bg-background p-2.5 text-sm"/>}
  {tab==='products' && data.products.filter(p=>`${p.name_fr} ${p.oem}`.toLowerCase().includes(q.toLowerCase())).map(p=><div key={p.id} className="flex flex-wrap items-center gap-4 py-4"><div className="min-w-0 flex-1"><strong>{p.name_fr}</strong><p className="text-sm text-muted-foreground">OEM {p.oem} · {mad(p.price)} · {p.stock}</p></div><Button disabled={busy} variant="outline" onClick={()=>update(supabase.from('products').update({active:!p.active}).eq('id',p.id))}>{p.active?<EyeOff/>:<Eye/>}{p.active?(ar?'إخفاء':'Masquer'):(ar?'إظهار':'Afficher')}</Button><Button disabled={busy} variant="destructive" size="icon" aria-label={`Supprimer ${p.name_fr}`} onClick={()=>{ if (confirm(ar?'حذف القطعة؟':'Supprimer cette pièce ?')) void update(supabase.from('products').delete().eq('id',p.id)); }}><Trash2/></Button></div>)}
  {tab==='vendors' && <Suspense fallback={<p className="py-4">…</p>}><AdminVendors ar={ar}/></Suspense>}
- {tab==='orders' && data.orders.map(o=><div key={o.id} className="flex flex-wrap justify-between gap-3 py-4"><strong>{o.code}</strong><span>{o.city}</span><span>{mad(o.total)}</span><span>{o.status}</span></div>)}
+ {tab==='orders' && <AdminOrders ar={ar}/>}
  {tab==='settings' && <SettingsPanel ar={ar}/>}
  {tab==='support' && <AdminSupport ar={ar}/>}
  {tab==='requests' && <RequestsInbox ar={ar} admin/>}

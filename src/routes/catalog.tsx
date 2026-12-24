@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useStore } from "@/lib/store";
-import { CATEGORIES, PRODUCTS } from "@/lib/data";
+import { CATEGORIES } from "@/lib/data";
 import { useQuery } from "@tanstack/react-query";
 import { searchCatalog } from "@/lib/catalog-search";
 import { algoliaEnabled, searchIds } from "@/lib/algolia";

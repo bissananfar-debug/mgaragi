@@ -2,15 +2,40 @@ import { supabase } from '@/integrations/supabase/client';
 
 const BUCKET = 'product-images';
 
-// Uploads an embedded (base64) photo and returns its public address.
+const STORED = `/storage/v1/object/public/${BUCKET}/`;
+
+// A 360px copy for the catalogue cards. Returns null where the browser cannot draw it.
+async function smallCopy(blob: Blob): Promise<Blob | null> {
+  try {
+    const bitmap = await createImageBitmap(blob);
+    const ratio = Math.min(1, 360 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(bitmap.width * ratio)); canvas.height = Math.max(1, Math.round(bitmap.height * ratio));
+    canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height); bitmap.close();
+    return await new Promise((resolve) => canvas.toBlob(resolve, blob.type, 0.7));
+  } catch { return null; }
+}
+
+// Photos that are embedded, or were uploaded before small copies existed.
+export const needsUpload = (src: string) => src.startsWith('data:') || (src.includes(STORED) && !/-f\.[a-z]+$/i.test(src));
+
+// Uploads a photo (and its small copy) and returns the public address.
 // If the upload fails the photo is returned unchanged, so nothing is lost.
 export async function storeImage(src: string): Promise<string> {
-  if (!src.startsWith('data:')) return src;
+  if (!needsUpload(src)) return src;
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) return src;
-  const blob = await (await fetch(src)).blob();
-  const path = `${auth.user.id}/${crypto.randomUUID()}.${blob.type.split('/')[1] ?? 'jpg'}`;
-  const { error } = await supabase.storage.from(BUCKET).upload(path, blob, { contentType: blob.type, cacheControl: '31536000' });
+  let blob: Blob;
+  try { blob = await (await fetch(src)).blob(); } catch { return src; }
+  const base = `${auth.user.id}/${crypto.randomUUID()}`;
+  const ext = blob.type.split('/')[1] ?? 'jpg';
+  const options = { contentType: blob.type, cacheControl: '31536000' };
+  const small = await smallCopy(blob);
+  const hasSmall = Boolean(small) && !(await supabase.storage.from(BUCKET).upload(`${base}-t.${ext}`, small!, options)).error;
+  // Without a small copy the old name is kept, so no card ever points at a missing file.
+  if (!hasSmall && !src.startsWith('data:')) return src;
+  const path = hasSmall ? `${base}-f.${ext}` : `${base}.${ext}`;
+  const { error } = await supabase.storage.from(BUCKET).upload(path, blob, options);
   if (error) { console.error('Image upload failed', error.message); return src; }
   return supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
 }
@@ -28,7 +53,7 @@ export async function migrateImages(progress: (done: number, total: number) => v
     const specs = (row.specs ?? {}) as { gallery?: unknown; [key: string]: unknown };
     const old = Array.isArray(specs.gallery) ? specs.gallery.filter((x): x is string => typeof x === 'string') : [];
     const all = [...new Set([...(row.image_url ? [row.image_url] : []), ...old])];
-    if (all.some((s) => s.startsWith('data:'))) {
+    if (all.some(needsUpload)) {
       const moved = new Map<string, string>();
       for (const s of all) moved.set(s, await storeImage(s));
       if ([...moved.values()].some((s) => s.startsWith('data:'))) failed++;

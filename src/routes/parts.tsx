@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ChevronDown, ChevronLeft } from "lucide-react";
 import { ProductCard } from "@/components/Shell";
 import { Button } from "@/components/ui/button";
-import { PRODUCTS, isValidVehicle, type Product, type Vehicle } from "@/lib/data";
+import { isValidVehicle, type Product, type Vehicle } from "@/lib/data";
 import { fetchVehicleParts } from "@/lib/fitment.functions";
 import { marketOptions, mapDbProduct, useMarketProducts, type DbProductRow } from "@/lib/market";
 import { OTHER, POSITIONS, SECTIONS, sectionParts, treeItems, type TreeItem } from "@/lib/part-tree";
@@ -51,7 +51,6 @@ export const Route = createFileRoute("/parts")({
   component: Parts,
 });
 
-const demoIds = new Set(PRODUCTS.map((p) => p.id));
 
 function Parts() {
   const s = Route.useSearch();
@@ -120,7 +119,7 @@ function Parts() {
     vehicle,
     vehicleType: vehicleTypeOf(vehicle.make, vehicle.model),
     confirmed: [...new Map(confirmed.map((p) => [p.id, p])).values()],
-    others: products.filter((p) => !demoIds.has(p.id) && !confirmedIds.has(p.id)),
+    others: products.filter((p) => !confirmedIds.has(p.id)),
     classes: query.data?.classes ?? {},
     linkedIds: query.data?.linkedIds ?? [],
   });

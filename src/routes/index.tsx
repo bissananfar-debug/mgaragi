@@ -15,7 +15,7 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Garagi · كراجي — Pièces auto & moto au Maroc" },
-      { name: "description", content: "Marketplace multi-vendeurs de pièces auto et moto au Maroc : neuf d'origine, adaptable et occasion certifiée. Paiement à la livraison." },
+      { name: "description", content: "Marketplace multi-vendeurs de pièces auto et moto au Maroc : neuf d'origine, adaptable et occasion. Paiement à la livraison." },
       { property: "og:title", content: "Garagi · كراجي — Pièces auto & moto au Maroc" },
       { property: "og:description", content: "Trouvez la pièce compatible avec votre véhicule, livrée partout au Maroc." },
       { property: "og:type", content: "website" },

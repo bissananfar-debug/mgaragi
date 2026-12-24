@@ -1,5 +1,6 @@
+import { PRODUCTS } from "./fixtures/demo";
 import { describe, expect, it } from "vitest";
-import { PRODUCTS, fitsVehicle, isValidVehicle, type Product, type Vehicle } from "@/lib/data";
+import { fitsVehicle, isValidVehicle, type Product, type Vehicle } from "@/lib/data";
 import { searchCatalog } from "@/lib/catalog-search";
 
 const logan: Vehicle = { year: 2020, make: "Dacia", model: "Logan", engine: "1.5 dCi 75" };

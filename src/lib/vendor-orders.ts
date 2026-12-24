@@ -17,6 +17,14 @@ export const STATUS_LABEL: Record<VendorStatus, { ar: string; fr: string }> = {
   returned: { ar: 'مرتجع', fr: 'Retourné' },
 };
 
+export const NEXT: Record<VendorStatus, { to: VendorStatus; ar: string; fr: string; danger?: boolean }[]> = {
+  pending: [{ to: 'accepted', ar: 'قبول', fr: 'Accepter' }, { to: 'rejected', ar: 'رفض', fr: 'Refuser', danger: true }],
+  accepted: [{ to: 'shipped', ar: 'تم الشحن', fr: 'Marquer expédié' }, { to: 'rejected', ar: 'إلغاء الطلب', fr: 'Annuler', danger: true }],
+  shipped: [{ to: 'delivered', ar: 'تم التسليم', fr: 'Marquer livré' }],
+  delivered: [{ to: 'returned', ar: 'تأكيد الإرجاع', fr: 'Confirmer le retour' }],
+  rejected: [], returned: [],
+};
+
 export const vendorOrdersOptions = (vendorId: string) => queryOptions({
   queryKey: ['vendor-orders', vendorId],
   queryFn: async () => {

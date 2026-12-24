@@ -1,10 +1,11 @@
 import { z } from 'zod';
+import { isValidOem } from './oem';
 
 export const productDraftSchema = z.object({
   name_fr: z.string().trim().min(2).max(160),
   name_ar: z.string().trim().max(160),
   brand: z.string().trim().min(1).max(80),
-  oem: z.string().trim().min(1).max(100),
+  oem: z.string().trim().max(100).refine(isValidOem, 'oem'),
   condition: z.enum(['oem', 'adaptable', 'used']),
   category: z.enum(['engine', 'brakes', 'electric', 'suspension', 'accessories', 'moto']),
   price: z.coerce.number().positive(),

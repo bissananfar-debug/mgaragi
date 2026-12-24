@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { whatsappHref } from "@/lib/contact";
 import { marketOptions, useMarketProducts } from "@/lib/market";
 import { fetchStore } from "@/lib/market.functions";
-import { PRODUCTS, VENDORS, vendorOf, type Vendor } from "@/lib/data";
+import { vendorOf, type Vendor } from "@/lib/data";
 import { useStore } from "@/lib/store";
 import { ProductCard, VerifiedBadge } from "@/components/Shell";
 import cover from "@/assets/store-cover.jpg";
@@ -15,10 +15,10 @@ export const Route = createFileRoute("/store/$id")({
       context.queryClient.ensureQueryData(marketOptions),
       fetchStore({ data: { id: params.id } }),
     ]);
-    const product = [...live, ...PRODUCTS].find(item => item.vendorId === params.id);
+    const product = live.find(item => item.vendorId === params.id);
     const fromProduct = product ? vendorOf(product) : undefined;
     const fromDatabase: Vendor | null = stored ? { id: stored.id, name: stored.name, city: stored.city, verified: stored.verified, verifiedAt: stored.verified_at ?? undefined, phone: stored.phone ?? undefined, whatsapp: stored.whatsapp ?? undefined, coverUrl: stored.cover_url ?? undefined, avatarUrl: stored.avatar_url ?? undefined, description: stored.description ?? undefined, rating: 0, reviews: 0 } : null;
-    const vendor = fromDatabase ?? fromProduct ?? VENDORS.find(item => item.id === params.id);
+    const vendor = fromDatabase ?? fromProduct;
     if (!vendor) throw notFound();
     return { store: vendor, name: vendor.name, city: vendor.city, coverUrl: vendor.coverUrl };
   },
@@ -68,7 +68,7 @@ function StorePage() {
       </div>
       {v.description && <p className="mt-4 rounded-xl border bg-card p-4 text-sm leading-relaxed">{v.description}</p>}
       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Stat icon={<Star className="size-5 fill-accent text-accent" />} label={ar ? "التقييم" : "Note"} value={`${v.rating} (${v.reviews})`} />
+        <Stat icon={<Star className="size-5 fill-accent text-accent" />} label={ar ? "التقييم" : "Note"} value={v.reviews ? `${v.rating} (${v.reviews})` : ar ? "متجر جديد" : "Nouveau"} />
         <Stat icon={<Package className="size-5 text-primary" />} label={ar ? "القطع" : "Pièces"} value={`${items.length} · ${cats} ${ar ? "أصناف" : "rayons"}`} />
         <Stat icon={<Truck className="size-5 text-primary" />} label={ar ? "التوصيل" : "Livraison"} value={ar ? "كل المغرب" : "Tout le Maroc"} />
         <Stat icon={v.verified ? <BadgeCheck className="size-5 fill-amber-400 text-amber-900" /> : <ShieldCheck className="size-5 text-muted-foreground" />} label={ar ? "التوثيق" : "Vérification"} value={v.verified ? (ar ? "موثق" : "Vérifié") : (ar ? "غير موثق بعد" : "Non vérifié")} />

@@ -63,7 +63,7 @@ export function AdminProductCreator({ ar, vendors }: { ar: boolean; vendors: V[]
           <label className="grid gap-1.5 text-sm font-medium">{ar ? "المدينة" : "Ville"}<select className={inp} value={store.city} onChange={(e) => setStore({ ...store, city: e.target.value })}><option value="">—</option>{Object.values(CITIES).flat().map((c) => <option key={c}>{c}</option>)}</select></label>
         </>}
       </div>
-      <button type="button" className={`${inp} mt-3 font-semibold`} onClick={move}>{ar ? "نقل الصور القديمة إلى التخزين" : "Déplacer les anciennes photos"}</button>
+      <button type="button" className={`${inp} mt-3 font-semibold`} onClick={move}>{ar ? "تسريع الموقع: تصغير ونقل الصور القديمة" : "Alléger les anciennes photos"}</button>
       <button type="button" className={`${inp} mt-3 font-semibold`} onClick={reindex}>{ar ? "تحديث فهرس البحث (Algolia)" : "Mettre à jour l'index de recherche (Algolia)"}</button>
       {indexing && <p role="status" className="mt-2 text-sm">{indexing}</p>}
       {moving && <p role="status" className="mt-2 text-sm">{moving}</p>}

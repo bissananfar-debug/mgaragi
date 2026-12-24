@@ -4,6 +4,7 @@ import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 import { missingServerConfiguration } from "./lib/hosting-config";
 import { serveProductImage } from "./lib/inline-images";
+import { serveSitemap } from "./lib/sitemap";
 import { publicClient } from "./lib/public-client";
 
 type ServerEntry = {
@@ -71,6 +72,12 @@ export default {
         return data;
       });
       if (image) return image;
+      const sitemap = await serveSitemap(request, async () => {
+        const { data, error } = await publicClient()!.from("products").select("id, vendor_id").eq("active", true).order("created_at", { ascending: false }).limit(5000);
+        if (error) throw error;
+        return data;
+      });
+      if (sitemap) return sitemap;
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       return await normalizeCatastrophicSsrResponse(response);
