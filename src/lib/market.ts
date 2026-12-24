@@ -30,13 +30,17 @@ export function mapDbProduct(r: DbProductRow): Product {
 
 export const PRODUCT_SELECT = "id, vendor_id, name_fr, name_ar, brand, oem, category, condition, price, old_price, stock, fits, specs, image_url, vehicle_type, vendors(id, name, city, verified, verified_at, phone, whatsapp, cover_url, description)";
 
+// Last successful list: if a later refresh is blocked (network filter, offline), keep showing it.
+let lastGood: Product[] | null = null;
+
 export const marketOptions = queryOptions({
   queryKey: ["market-products"], queryFn: async () => {
     try {
       const rows = await Promise.race([fetchMarket(), new Promise<never>((_, rej) => setTimeout(() => rej(new Error('timeout')), 8000))]);
-      return ((rows ?? []) as unknown as DbProductRow[]).map(mapDbProduct);
-    } catch (e) { console.error('Market unavailable, using built-in catalog', e); return []; }
-  }, staleTime: 60_000, retry: false,
+      lastGood = ((rows ?? []) as unknown as DbProductRow[]).map(mapDbProduct);
+      return lastGood;
+    } catch (e) { console.error('Market unavailable', e instanceof Error ? e.message.slice(0, 200) : e); return lastGood ?? []; }
+  }, staleTime: 5 * 60_000, retry: false, refetchOnWindowFocus: false,
 });
 export function useMarketProducts() {
   const q = useSuspenseQuery(marketOptions);

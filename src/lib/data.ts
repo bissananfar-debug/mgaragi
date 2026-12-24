@@ -90,8 +90,6 @@ export function fitsVehicle(p: Product, v: Vehicle | null): boolean | null {
       && fit.engines.some((engine) => normalize(engine) === normalize(v.engine)));
   }
   // Model-only and wildcard entries cannot certify engine, generation or tyre size.
-  // Free text ("Dacia Logan 2012-2020") cannot rule a vehicle out either.
-  if (!p.fits.length || p.fits.some((fit) => fit === "*" || !fit.includes("|"))) return null;
-  return p.fits.some((fit) => normalize(fit) === normalize(`${v.make}|${v.model}`)) ? null : false;
+  return p.fits.includes("*") || p.fits.some((fit) => normalize(fit) === normalize(`${v.make}|${v.model}`)) ? null : false;
 }
 export const mad = (n: number) => `${n.toLocaleString("fr-MA")} MAD`;
