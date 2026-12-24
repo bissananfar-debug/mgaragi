@@ -165,17 +165,43 @@ label, th, dt { font-weight: 600; }
 .garagi-ticker:hover .garagi-ticker-track, .garagi-ticker:focus-within .garagi-ticker-track { animation-play-state: paused; }
 @keyframes garagi-ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 
-/* Car rental road and key rack */
-.garagi-road { position: relative; height: 44px; overflow: hidden; }
-.garagi-road::after { content: ""; position: absolute; inset-inline: 0; bottom: 3px; height: 3px; background: repeating-linear-gradient(90deg, currentColor 0 24px, transparent 24px 44px); opacity: .45; }
-.garagi-car { position: absolute; bottom: 7px; left: -90px; animation: garagi-drive 12s linear infinite; }
-@keyframes garagi-drive { to { left: 100%; } }
-.garagi-key { transform-origin: top center; animation: garagi-swing 3.6s ease-in-out infinite alternate; }
+/* Car rental scene and key rack */
+.garagi-scenery { position: relative; height: 130px; overflow: hidden; }
+.garagi-sun { position: absolute; bottom: 34px; left: 12%; width: 70px; height: 70px; border-radius: 9999px; background: radial-gradient(circle, #fef08a 0, #fb923c 65%, transparent 72%); animation: garagi-sun 6s ease-in-out infinite alternate; }
+/* A repeating row of buildings, drawn with gradients. */
+.garagi-skyline { position: absolute; inset-inline: 0; bottom: 44px; height: 70px; opacity: .65;
+  background-image:
+    linear-gradient(90deg, #1e1b4b 0 26px, transparent 26px), linear-gradient(90deg, #312e81 0 18px, transparent 18px),
+    linear-gradient(90deg, #1e1b4b 0 30px, transparent 30px), linear-gradient(90deg, #312e81 0 14px, transparent 14px);
+  /* Every width divides 240px, so the loop has no jump. */
+  background-size: 40px 34px, 60px 66px, 80px 46px, 120px 56px; background-position: 0 100%, 22px 100%, 46px 100%, 96px 100%;
+  background-repeat: repeat-x; animation: garagi-city 14s linear infinite; }
+.garagi-road { position: absolute; inset-inline: 0; bottom: 0; height: 44px; background: #1f2937; }
+.garagi-lane { position: absolute; inset-inline: 0; top: 21px; height: 3px; background: repeating-linear-gradient(90deg, #fde047 0 24px, transparent 24px 44px); animation: garagi-lane .7s linear infinite; }
+.garagi-drive { position: absolute; left: -100px; }
+.garagi-drive-a { bottom: 4px; animation: garagi-drive 7s linear infinite; }
+.garagi-drive-b { bottom: 4px; animation: garagi-drive 7s linear -3.5s infinite; }
+.garagi-drive-c { bottom: 17px; animation: garagi-drive 11s linear -2s infinite reverse; }
+.garagi-wheel { transform-box: fill-box; transform-origin: center; animation: garagi-spin .8s linear infinite; }
+.garagi-key { transform-origin: top center; animation: garagi-swing 2.6s ease-in-out infinite alternate; }
 .garagi-key:hover, .garagi-key:focus-within { animation-play-state: paused; }
-@keyframes garagi-swing { from { transform: rotate(-1.8deg); } to { transform: rotate(1.8deg); } }
+.garagi-wiggle { animation: garagi-wiggle 1.8s ease-in-out infinite; }
+.garagi-glow { animation: garagi-glow 2.4s ease-in-out infinite alternate; }
+.garagi-ping { animation: garagi-ping 1.3s ease-out infinite; }
+.garagi-pop { animation: garagi-pop .35s ease-out; }
+@keyframes garagi-drive { to { left: 100%; } }
+@keyframes garagi-lane { to { transform: translateX(44px); } }
+@keyframes garagi-city { to { background-position: 240px 100%, 262px 100%, 286px 100%, 336px 100%; } }
+@keyframes garagi-sun { to { transform: translateY(-14px) scale(1.08); } }
+@keyframes garagi-spin { to { transform: rotate(360deg); } }
+@keyframes garagi-swing { from { transform: rotate(-3.5deg); } to { transform: rotate(3.5deg); } }
+@keyframes garagi-wiggle { 0%, 60%, 100% { transform: rotate(0); } 70% { transform: rotate(-14deg); } 80% { transform: rotate(12deg); } 90% { transform: rotate(-6deg); } }
+@keyframes garagi-glow { from { box-shadow: 0 0 6px rgb(249 115 22 / .35); } to { box-shadow: 0 0 28px rgb(244 63 94 / .7); } }
+@keyframes garagi-ping { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(2.4); } }
+@keyframes garagi-pop { from { transform: scale(1.5); } to { transform: scale(1); } }
 
-@media (prefers-reduced-motion: reduce) {
-  .garagi-ticker { overflow-x: auto; }
-  .garagi-ticker-track, .garagi-key, .garagi-car { animation: none; }
-  .garagi-car { left: 40%; }
-}
+/*
+ * Many laptops have system animations switched off, which froze these two sections.
+ * They keep moving and each has its own pause button.
+ */
+.garagi-paused, .garagi-paused * { animation-play-state: paused !important; }

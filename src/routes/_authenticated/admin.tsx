@@ -10,9 +10,10 @@ import { AdminVendors } from '@/components/AdminVendors';
 import { AdminFbImporter } from '@/components/AdminFbImporter';
 import { AdminProductCreator } from '@/components/AdminProductCreator';
 import { AdminSupport } from '@/components/AdminSupport';
+import { RequestsInbox } from '@/components/RequestsInbox';
 import { AdminOverview } from '@/components/AdminOverview';
 import { AdminSocial } from '@/components/AdminSocial';
-import { ShieldCheck, Eye, EyeOff, Trash2, Plus, Package, Store, ShoppingBag, RotateCcw, MessageCircle, Share2, Download, Settings } from 'lucide-react';
+import { ShieldCheck, Eye, EyeOff, Trash2, Plus, Package, Store, ShoppingBag, RotateCcw, MessageCircle, Share2, Download, Settings, Megaphone } from 'lucide-react';
 
 const adminOptions = queryOptions({ queryKey: ['admin-content'], queryFn: async () => {
  const { data: session } = await supabase.auth.getUser(); if (!session.user) throw new Error('Connexion requise');
@@ -40,6 +41,7 @@ function Admin() {
     ['vendors',ar?'البائعون':'Vendeurs',Store,'bg-violet-600','text-violet-600'],
     ['orders',ar?'الطلبات':'Commandes',ShoppingBag,'bg-amber-500','text-amber-600'],
     ['returns',ar?'المرتجعات':'Retours',RotateCcw,'bg-rose-600','text-rose-600'],
+    ['requests',ar?'طلبات القطع':'Demandes',Megaphone,'bg-orange-600','text-orange-600'],
     ['support',ar?'الدعم':'Support',MessageCircle,'bg-cyan-600','text-cyan-600'],
     ['social',ar?'فيسبوك وإنستغرام':'Réseaux sociaux',Share2,'bg-pink-600','text-pink-600'],
     ['fb',ar?'مستورد فيسبوك':'Import FB',Download,'bg-indigo-600','text-indigo-600'],
@@ -54,6 +56,7 @@ function Admin() {
  {tab==='orders' && data.orders.map(o=><div key={o.id} className="flex flex-wrap justify-between gap-3 py-4"><strong>{o.code}</strong><span>{o.city}</span><span>{mad(o.total)}</span><span>{o.status}</span></div>)}
  {tab==='settings' && <SettingsPanel ar={ar}/>}
  {tab==='support' && <AdminSupport ar={ar}/>}
+ {tab==='requests' && <RequestsInbox ar={ar} admin/>}
   {tab==='social' && <AdminSocial ar={ar} products={data.products}/>}
   {tab==='fb' && <AdminFbImporter ar={ar}/>}
  {tab==='returns' && data.returns.map(r=><div key={r.id} className="flex flex-wrap items-center gap-4 py-4"><div className="flex-1"><strong>{r.reason}</strong><p className="text-sm">{r.details}</p></div><select aria-label={ar?'حالة المرجع':'Statut du retour'} className="rounded-md border bg-background p-2" value={r.status} disabled={busy} onChange={e=>update(supabase.from('return_requests').update({status:e.target.value}).eq('id',r.id))}>{['pending','approved','rejected','completed'].map(s=><option key={s}>{s}</option>)}</select></div>)}
