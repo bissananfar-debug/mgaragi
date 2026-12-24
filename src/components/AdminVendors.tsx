@@ -3,6 +3,8 @@ import { queryOptions, useSuspenseQuery, useQueryClient } from "@tanstack/react-
 import { BadgeCheck, FileText, ShieldOff, Check, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { matchesStore } from "@/lib/store-label";
+import { StoreEditor } from "@/components/StoreEditor";
 
 const adminVendorsOptions = queryOptions({
   queryKey: ["admin-vendors"],
@@ -21,6 +23,8 @@ export function AdminVendors({ ar }: { ar: boolean }) {
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
+  const [find, setFind] = useState("");
+  const [editing, setEditing] = useState("");
   const [notes, setNotes] = useState<Record<string, string>>({});
   const date = (s: string) => new Date(s).toLocaleDateString(ar ? "ar-MA" : "fr-MA");
 
@@ -72,8 +76,9 @@ export function AdminVendors({ ar }: { ar: boolean }) {
       </div>
 
       <h2 className="mt-8 text-lg font-bold">{ar ? "التجار" : "Vendeurs"}</h2>
+      <input type="search" className="mt-3 w-full rounded-md border bg-background px-3 py-2.5 text-sm" value={find} onChange={(e) => setFind(e.target.value)} aria-label={ar ? "بحث عن متجر" : "Rechercher une boutique"} placeholder={ar ? "ابحث بالاسم أو الهاتف أو المدينة" : "Nom, téléphone ou ville"} />
       <div className="divide-y">
-        {data.vendors.map((v) => (
+        {data.vendors.filter((v) => matchesStore(v, find)).map((v) => (
           <div key={v.id} className="flex flex-wrap items-center gap-3 py-4">
             <div className="min-w-0 flex-1">
               <strong>{v.name}</strong>
@@ -81,6 +86,13 @@ export function AdminVendors({ ar }: { ar: boolean }) {
               <p className="text-sm text-muted-foreground">{v.city}{(v.phone || v.whatsapp) && <> · <span dir="ltr">{v.phone || v.whatsapp}</span></>}{v.managed_by_admin ? (ar ? " · متجر تديره الإدارة" : " · Géré par l’admin") : ""}{v.verified && v.verified_at ? ` · ${date(v.verified_at)}` : ""}</p>
             </div>
             {v.verified && <Button disabled={busy} variant="outline" onClick={() => { if (confirm(ar ? "سحب التوثيق؟" : "Retirer le badge vérifié ?")) void run(() => supabase.rpc("revoke_vendor_verification", { _vendor_id: v.id }), ar ? "تم سحب التوثيق" : "Badge retiré"); }}><ShieldOff />{ar ? "سحب التوثيق" : "Retirer"}</Button>}
+            <Button variant="outline" onClick={() => setEditing(editing === v.id ? "" : v.id)}>{ar ? "تعديل البيانات" : "Modifier"}</Button>
+            {editing === v.id && <StoreEditor ar={ar} store={v} onDone={async (saved) => {
+              setEditing("");
+              if (!saved) return;
+              setMsg(ar ? "تم حفظ بيانات المتجر" : "Boutique mise à jour");
+              await Promise.all(["admin-vendors", "admin-content", "admin-order-stores", "market-products"].map((key) => qc.invalidateQueries({ queryKey: [key] })));
+            }} />}
           </div>
         ))}
       </div>

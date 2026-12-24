@@ -4,17 +4,23 @@ import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { mad } from '@/lib/data';
 import { NEXT, STATUS_LABEL, type VendorStatus } from '@/lib/vendor-orders';
+import { orderNotices } from '@/lib/order-notice';
 
-type Order = { id: string; code: string; total: number; city: string; buyer_name: string; phone: string; created_at: string; order_items: { id: string; name: string; qty: number; vendor_status: VendorStatus }[] };
+type Order = { id: string; code: string; total: number; city: string; buyer_name: string; phone: string; created_at: string; order_items: { id: string; vendor_id: string; name: string; qty: number; vendor_status: VendorStatus }[] };
 
 export function AdminOrders({ ar }: { ar: boolean }) {
   const qc = useQueryClient();
   const [busy, setBusy] = useState('');
   const [message, setMessage] = useState('');
   const { data, isLoading, error } = useQuery({ queryKey: ['admin-orders'], queryFn: async () => {
-    const { data, error } = await supabase.from('orders').select('id,code,total,city,buyer_name,phone,created_at,order_items(id,name,qty,vendor_status)').order('created_at', { ascending: false }).limit(200);
+    const { data, error } = await supabase.from('orders').select('id,code,total,city,buyer_name,phone,created_at,order_items(id,vendor_id,name,qty,vendor_status)').order('created_at', { ascending: false }).limit(200);
     if (error) throw error;
     return data as unknown as Order[];
+  } });
+  const stores = useQuery({ queryKey: ['admin-order-stores'], queryFn: async () => {
+    const { data, error } = await supabase.from('vendors').select('id,name,phone,whatsapp');
+    if (error) throw error;
+    return data ?? [];
   } });
   if (isLoading) return <p className="py-4">…</p>;
   if (error || !data) return <p role="alert" className="py-4">{ar ? 'تعذر تحميل الطلبات.' : 'Commandes indisponibles.'}</p>;
@@ -33,5 +39,8 @@ export function AdminOrders({ ar }: { ar: boolean }) {
         else await qc.invalidateQueries({ queryKey: ['admin-orders'] });
       }}>{ar ? a.ar : a.fr}</Button>)}
     </div>)}
+    <div className="mt-3 flex flex-wrap gap-2">{orderNotices(o.code, o.order_items, stores.data ?? []).map(n => n.href
+      ? <Button key={n.id} asChild size="sm" variant="outline"><a href={n.href} target="_blank" rel="noopener noreferrer">{ar ? `إشعار ${n.name} عبر واتساب` : `Prévenir ${n.name} (WhatsApp)`}</a></Button>
+      : <span key={n.id} className="text-xs text-muted-foreground">{n.name}: {ar ? 'لا يوجد رقم واتساب صالح' : 'pas de numéro WhatsApp valide'}</span>)}</div>
   </article>)}{message && <p role="status" className="py-2 text-sm font-semibold text-destructive">{message}</p>}</>;
 }

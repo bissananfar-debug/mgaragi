@@ -6,7 +6,7 @@ import { migrateImages } from "@/lib/image-storage";
 import { syncSearchIndex } from "@/lib/search-sync.functions";
 import { CITIES } from "@/lib/data";
 import type { ProductDraft } from "@/lib/product-draft";
-import { storeLabel } from "@/lib/store-label";
+import { matchesStore, storeLabel } from "@/lib/store-label";
 
 type V = { id: string; name: string; city: string; phone?: string | null; whatsapp?: string | null };
 const inp = "w-full rounded-md border bg-background px-3 py-2.5 text-sm";
@@ -14,6 +14,7 @@ const inp = "w-full rounded-md border bg-background px-3 py-2.5 text-sm";
 export function AdminProductCreator({ ar, vendors }: { ar: boolean; vendors: V[] }) {
   const qc = useQueryClient();
   const [vendorId, setVendorId] = useState("");
+  const [find, setFind] = useState("");
   const [store, setStore] = useState({ name: "", city: "", phone: "" });
   const [msg, setMsg] = useState("");
   const [key, setKey] = useState(0);
@@ -52,10 +53,12 @@ export function AdminProductCreator({ ar, vendors }: { ar: boolean; vendors: V[]
     <section className="py-4">
       <h2 className="font-display text-xl font-bold">{ar ? "إضافة قطعة باسم متجر" : "Ajouter une pièce pour une boutique"}</h2>
       <div className="mt-4 grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-2">
+        <input type="search" className={`${inp} sm:col-span-2`} value={find} onChange={(e) => setFind(e.target.value)} aria-label={ar ? "بحث عن متجر" : "Rechercher une boutique"} placeholder={ar ? "ابحث بالاسم أو الهاتف أو المدينة" : "Nom, téléphone ou ville"} />
+        {find.trim() && <p role="status" className="text-xs text-muted-foreground sm:col-span-2">{ar ? "النتائج في القائمة" : "Résultats dans la liste"}: {vendors.filter((v) => matchesStore(v, find)).length}</p>}
         <label className="grid gap-1.5 text-sm font-medium sm:col-span-2">{ar ? "المتجر" : "Boutique"}
           <select aria-label="Boutique" className={inp} value={vendorId} onChange={(e) => setVendorId(e.target.value)}>
             <option value="">{ar ? "➕ متجر جديد" : "➕ Nouvelle boutique"}</option>
-            {vendors.map((v) => <option key={v.id} value={v.id}>{storeLabel(v, ar)}</option>)}
+            {vendors.filter((v) => v.id === vendorId || matchesStore(v, find)).map((v) => <option key={v.id} value={v.id}>{storeLabel(v, ar)}</option>)}
           </select>
         </label>
         {vendors.filter((v) => v.id === vendorId).map((v) => <p key={v.id} className="text-sm font-semibold sm:col-span-2">{storeLabel(v, ar)}</p>)}
