@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { buildCaption, isPublicJpeg, postToFacebook, postToInstagram } from '@/lib/social-post';
+import { buildCaption, isPublicJpeg, postToFacebook, postToInstagram, redact, resolveAccount } from '@/lib/social-post';
 
 const cfg = { pageId: 'PAGE', pageToken: 'TOKEN', igUserId: 'IG', version: 'v26.0' };
 const reply = (body: unknown, ok = true) => ({ ok, status: ok ? 200 : 400, json: async () => body }) as Response;
@@ -33,5 +33,21 @@ describe('social posting', () => {
     const fetcher = vi.fn(async () => reply({ error: { code: 190, message: 'Invalid OAuth access token' } }, false));
     await expect(postToFacebook(fetcher as never, cfg, 'https://x/a.jpg', 'c')).rejects.toThrow('190: Invalid OAuth access token');
     await expect(postToInstagram(fetcher as never, cfg, 'https://x/a.png', 'c')).rejects.toThrow('public JPEG');
+  });
+});
+
+describe('finding the page from the token', () => {
+  const wrong = { pageId: 'EAAGabcdefghijklmnop', igUserId: 'EAAGqrstuvwxyz123456', pageToken: ' TOKEN ', version: 'v26.0' };
+  it('works with a Page token and ignores ids that are not numbers', async () => {
+    const answers = [reply({ error: { code: 100, message: 'nonexisting field (accounts)' } }, false), reply({ id: '10', name: 'Garagi', instagram_business_account: { id: '20', username: 'garagi' } })];
+    const fetcher = vi.fn(async () => answers.shift()!);
+    expect(await resolveAccount(fetcher as never, wrong)).toEqual({ pageId: '10', pageName: 'Garagi', pageToken: 'TOKEN', igUserId: '20', igName: 'garagi' });
+  });
+  it('takes the Page token from a User token', async () => {
+    const fetcher = vi.fn(async () => reply({ data: [{ id: '10', name: 'Garagi', access_token: 'PAGETOKEN' }] }));
+    expect(await resolveAccount(fetcher as never, wrong)).toMatchObject({ pageId: '10', pageToken: 'PAGETOKEN', igUserId: undefined });
+  });
+  it('never repeats a token in an error', () => {
+    expect(redact("Object with ID 'EAAYGVcO0y54BTfLtxNWbr5' does not exist")).toBe("Object with ID '•••' does not exist");
   });
 });

@@ -46,7 +46,7 @@ export function AdminSocial({ ar, products }: { ar: boolean; products: Product[]
   }
 
   const line = (name: string, icon: React.ReactNode, info: { name?: string; error?: string } | null | undefined) => <li className="flex items-center gap-2 text-sm">{icon}<b>{name}</b>
-    {info === null ? <span className="text-muted-foreground">{ar ? 'غير مربوط' : 'Non configuré'}</span> : info?.error ? <span className="text-destructive">{ar ? 'خطأ: ' : 'Erreur : '}{info.error}</span> : info ? <span className="text-green-700">{ar ? 'متصل: ' : 'Connecté : '}{info.name}</span> : <span>…</span>}</li>;
+    {info === null ? <span className="text-muted-foreground">{ar ? 'غير مربوط' : 'Non configuré'}</span> : info?.error ? <span className="text-destructive">{ar ? 'خطأ: ' : 'Erreur : '}<bdi dir="ltr" className="break-all">{info.error}</bdi></span> : info ? <span className="text-green-700">{ar ? 'متصل: ' : 'Connecté : '}{info.name}</span> : <span>…</span>}</li>;
 
   return <div className="space-y-5">
     <section className="rounded-2xl border bg-card p-4">
@@ -57,7 +57,7 @@ export function AdminSocial({ ar, products }: { ar: boolean; products: Product[]
         <ul className="mt-3 space-y-2">{line('Facebook', <Facebook className="size-5 text-blue-600" />, s.facebook)}{line('Instagram', <Instagram className="size-5 text-pink-600" />, s.instagram)}</ul>
         <label className="mt-4 flex items-center gap-3 text-sm font-semibold"><input type="checkbox" className="size-5" checked={s.auto} disabled={busy === 'auto' || (!s.facebook && !s.instagram)} onChange={toggleAuto} />{ar ? 'نشر القطع الجديدة تلقائيا بعد إضافتها' : 'Publier automatiquement les nouvelles pièces'}</label>
         {!s.facebook && !s.instagram && <details className="mt-3 rounded-lg bg-secondary p-3 text-sm"><summary className="cursor-pointer font-semibold">{ar ? 'كيف أفعّل الربط؟' : 'Comment activer ?'}</summary>
-          <ol className="mt-2 list-decimal space-y-1 ps-5"><li>{ar ? 'أنشئ تطبيقا في developers.facebook.com وأضف إليه صفحتك.' : "Créez une app sur developers.facebook.com et ajoutez votre Page."}</li><li>{ar ? 'احصل على رمز الصفحة (Page Access Token) طويل الأمد بصلاحيات pages_manage_posts وinstagram_content_publish.' : "Obtenez un Page Access Token longue durée avec pages_manage_posts et instagram_content_publish."}</li><li>{ar ? 'في Cloudflare أضف: META_PAGE_ID وMETA_IG_USER_ID (متغيرات) وMETA_PAGE_TOKEN (Secret).' : 'Dans Cloudflare ajoutez META_PAGE_ID, META_IG_USER_ID (variables) et META_PAGE_TOKEN (Secret).'}</li></ol></details>}
+          <ol className="mt-2 list-decimal space-y-1 ps-5"><li>{ar ? 'أنشئ تطبيقا في developers.facebook.com وأضف إليه صفحتك.' : "Créez une app sur developers.facebook.com et ajoutez votre Page."}</li><li>{ar ? 'احصل على رمز (Access Token) طويل الأمد بصلاحيات pages_show_list وpages_read_engagement وpages_manage_posts.' : 'Obtenez un Access Token longue durée avec pages_show_list, pages_read_engagement et pages_manage_posts.'}</li><li>{ar ? 'في Cloudflare أضف سرا (Secret) واحدا اسمه META_PAGE_TOKEN. لا تحتاج أي رقم آخر.' : 'Dans Cloudflare, ajoutez un seul Secret : META_PAGE_TOKEN. Aucun identifiant n’est nécessaire.'}</li></ol></details>}
       </>}
     </section>
     {message && <p role="status" className="rounded-lg bg-secondary p-3 text-sm font-semibold">{message}</p>}

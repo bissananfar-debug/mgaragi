@@ -2,7 +2,7 @@ import { createServerFn } from '@tanstack/react-start';
 import { getRequest } from '@tanstack/react-start/server';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-import { buildCaption, isPublicJpeg, postToFacebook, postToInstagram, type SocialConfig } from './social-post';
+import { buildCaption, isPublicJpeg, postToFacebook, postToInstagram, redact, resolveAccount, type SocialConfig } from './social-post';
 
 const config = (): SocialConfig => ({
   pageId: process.env['META_PAGE_ID'], pageToken: process.env['META_PAGE_TOKEN'], igUserId: process.env['META_IG_USER_ID'], version: process.env['META_GRAPH_VERSION'] || 'v26.0',
@@ -23,9 +23,14 @@ async function shareOne(admin: Admin, productId: string, retryFailed: boolean) {
   if (!product) return { shared: [] as string[], failed: ['product'] };
   const vendor = product.vendors as { name?: string; city?: string } | null;
   const caption = buildCaption({ ...product, price: Number(product.price), old_price: product.old_price === null ? null : Number(product.old_price), vendor: vendor?.name ?? null, city: vendor?.city ?? null }, `${origin()}/product/${product.id}`);
+  if (!cfg.pageToken) return { shared: [] as string[], failed: [] as string[] };
+  // If the token cannot be read, the reason is recorded on the Facebook row.
+  let account: Awaited<ReturnType<typeof resolveAccount>> | null = null; let problem = '';
+  try { account = await resolveAccount(fetch, cfg); } catch (e) { problem = e instanceof Error ? e.message : 'unknown'; }
+  const live: SocialConfig = { ...cfg, pageId: account?.pageId, pageToken: account?.pageToken, igUserId: account?.igUserId };
   const targets = [
-    { platform: 'facebook' as const, enabled: Boolean(cfg.pageId && cfg.pageToken), run: () => postToFacebook(fetch, cfg, product.image_url ?? '', caption) },
-    { platform: 'instagram' as const, enabled: Boolean(cfg.igUserId && cfg.pageToken), run: () => postToInstagram(fetch, cfg, product.image_url ?? '', caption) },
+    { platform: 'facebook' as const, enabled: true, run: () => postToFacebook(fetch, live, product.image_url ?? '', caption) },
+    { platform: 'instagram' as const, enabled: Boolean(account?.igUserId), run: () => postToInstagram(fetch, live, product.image_url ?? '', caption) },
   ];
   const shared: string[] = []; const failed: string[] = [];
   for (const target of targets) {
@@ -35,13 +40,14 @@ async function shareOne(admin: Admin, productId: string, retryFailed: boolean) {
     if (existing) await admin.from('social_posts').update({ status: 'pending', error: null, created_at: new Date().toISOString() }).eq('product_id', productId).eq('platform', target.platform);
     else if ((await admin.from('social_posts').insert({ product_id: productId, platform: target.platform, status: 'pending' })).error) continue;
     try {
+      if (problem) throw new Error(problem);
       if (!product.image_url || !/^https:\/\//.test(product.image_url)) throw new Error('No public photo yet');
       if (target.platform === 'instagram' && !isPublicJpeg(product.image_url)) throw new Error('Instagram needs a public JPEG photo');
       const postId = await target.run();
       await admin.from('social_posts').update({ status: 'posted', post_id: postId }).eq('product_id', productId).eq('platform', target.platform);
       shared.push(target.platform);
     } catch (e) {
-      const error = e instanceof Error ? e.message.slice(0, 200) : 'unknown';
+      const error = e instanceof Error ? redact(e.message).slice(0, 200) : 'unknown';
       console.error('Social post failed', target.platform, error);
       await admin.from('social_posts').update({ status: 'failed', error }).eq('product_id', productId).eq('platform', target.platform);
       failed.push(target.platform);
@@ -56,18 +62,14 @@ export const socialStatus = createServerFn({ method: 'POST' }).middleware([requi
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
   const { data: settings } = await supabaseAdmin.from('platform_settings').select('settings').eq('id', 'main').maybeSingle();
   const auto = Boolean((settings?.settings as { socialAuto?: boolean } | null)?.socialAuto);
-  const check = async (path: string, fields: string) => {
-    try {
-      const response = await fetch(`https://graph.facebook.com/${cfg.version}/${path}?${new URLSearchParams({ fields, access_token: cfg.pageToken ?? '' })}`);
-      const body = (await response.json()) as { name?: string; username?: string; error?: { message?: string } };
-      return response.ok && !body.error ? { name: body.name ?? body.username ?? '✓' } : { error: String(body.error?.message ?? response.status).slice(0, 140) };
-    } catch { return { error: 'network' }; }
-  };
-  return {
-    ok: true as const, auto,
-    facebook: cfg.pageId && cfg.pageToken ? await check(cfg.pageId, 'name') : null,
-    instagram: cfg.igUserId && cfg.pageToken ? await check(cfg.igUserId, 'username') : null,
-  };
+  const off = { ok: true as const, auto, facebook: null, instagram: null };
+  if (!cfg.pageToken) return off;
+  try {
+    const account = await resolveAccount(fetch, cfg);
+    return { ...off, facebook: { name: account.pageName }, instagram: account.igUserId ? { name: account.igName ?? '✓' } : null };
+  } catch (e) {
+    return { ...off, facebook: { error: redact(e instanceof Error ? e.message : 'network').slice(0, 160) } };
+  }
 });
 
 export const setSocialAuto = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
@@ -92,7 +94,7 @@ export const shareProduct = createServerFn({ method: 'POST' }).middleware([requi
 // Called after a part is published: when automatic sharing is on, posts the newest parts that were not shared yet.
 export const shareRecentProducts = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async () => {
   const cfg = config();
-  if (!(cfg.pageToken && (cfg.pageId || cfg.igUserId))) return { ok: false as const, reason: 'not-configured' as const };
+  if (!cfg.pageToken) return { ok: false as const, reason: 'not-configured' as const };
   const { supabaseAdmin: admin } = await import('@/integrations/supabase/client.server');
   const { data: settings } = await admin.from('platform_settings').select('settings').eq('id', 'main').maybeSingle();
   if (!(settings?.settings as { socialAuto?: boolean } | null)?.socialAuto) return { ok: false as const, reason: 'off' as const };

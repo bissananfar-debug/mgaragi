@@ -4,6 +4,42 @@ export type SocialConfig = { pageId?: string | undefined; pageToken?: string | u
 export type SocialProduct = { id: string; name_fr: string; name_ar?: string | null; brand: string; oem: string; price: number; old_price?: number | null; vendor?: string | null; city?: string | null };
 type Fetcher = typeof fetch;
 
+// Error texts can echo what was sent, so anything that looks like a Meta token is removed.
+export const redact = (text: string) => text.replace(/EAA[A-Za-z0-9_-]{10,}/g, '•••');
+const numericId = (value: string | undefined) => (value && /^\d+$/.test(value.trim()) ? value.trim() : undefined);
+
+type PageInfo = { id?: string; name?: string; access_token?: string; instagram_business_account?: { id?: string; username?: string } };
+export type SocialAccount = { pageId: string; pageName: string; pageToken: string; igUserId?: string | undefined; igName?: string | undefined };
+
+// Works out the Page and Instagram ids from the token alone. Accepts a Page token or a User token.
+export async function resolveAccount(fetcher: Fetcher, cfg: SocialConfig): Promise<SocialAccount> {
+  const token = (cfg.pageToken ?? '').trim().replace(/^["']|["']$/g, '');
+  if (!token) throw new Error('META_PAGE_TOKEN missing');
+  const get = async (path: string, fields: string) => {
+    const response = await fetcher(`https://graph.facebook.com/${cfg.version}/${path}?${new URLSearchParams({ fields, access_token: token })}`);
+    const body = (await response.json().catch(() => ({}))) as PageInfo & { data?: PageInfo[]; error?: { message?: string; code?: number } };
+    if (!response.ok || body.error) throw new Error(redact(`${body.error?.code ?? response.status}: ${body.error?.message ?? 'Graph API error'}`).slice(0, 160));
+    return body;
+  };
+  const wanted = numericId(cfg.pageId);
+  const account = (page: PageInfo, pageToken: string): SocialAccount => ({
+    pageId: page.id!, pageName: page.name ?? page.id!, pageToken,
+    igUserId: page.instagram_business_account?.id ?? numericId(cfg.igUserId), igName: page.instagram_business_account?.username,
+  });
+  const fields = 'id,name,instagram_business_account{id,username}';
+  // A User token lists its pages, each with its own Page token. A Page token has no such list.
+  const list = await get('me/accounts', `access_token,${fields}`).then((b) => b.data ?? [], () => null);
+  if (list?.length) {
+    const page = list.find((p) => p.id === wanted) ?? (list.length === 1 ? list[0] : undefined);
+    if (!page?.id || !page.access_token) throw new Error('Several pages: set META_PAGE_ID to the number of your page');
+    return account(page, page.access_token);
+  }
+  if (list) throw new Error('This token manages no page: allow your page when generating it');
+  const me = await get('me', fields);
+  if (!me.id) throw new Error('Unreadable token');
+  return account(me, token);
+}
+
 const clean = (text: string) => text.replace(/\s+/g, ' ').trim();
 const money = (n: number) => `${new Intl.NumberFormat('fr-MA', { maximumFractionDigits: 0 }).format(n)} MAD`;
 
@@ -29,7 +65,7 @@ async function graph(fetcher: Fetcher, cfg: SocialConfig, path: string, params: 
   const url = `https://graph.facebook.com/${cfg.version}/${path}`;
   const response = method === 'GET' ? await fetcher(`${url}?${new URLSearchParams(params)}`) : await fetcher(url, { method, body: new URLSearchParams(params) });
   const body = (await response.json().catch(() => ({}))) as { id?: string; post_id?: string; status_code?: string; error?: { message?: string; code?: number } };
-  if (!response.ok || body.error) throw new Error(`${body.error?.code ?? response.status}: ${String(body.error?.message ?? 'Graph API error').slice(0, 140)}`);
+  if (!response.ok || body.error) throw new Error(redact(`${body.error?.code ?? response.status}: ${String(body.error?.message ?? 'Graph API error')}`).slice(0, 160));
   return body;
 }
 
