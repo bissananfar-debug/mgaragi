@@ -46,6 +46,13 @@ export function AdminProductCreator({ ar, vendors }: { ar: boolean; vendors: V[]
       _fits: d.fits.split(",").map((s) => s.trim()).filter(Boolean), _description: d.description, _images: images, _publish: true,
     });
     if (error) { setMsg(ar ? "تعذر إضافة القطعة" : "Ajout impossible"); throw error; }
+    // admin_add_product has no warranty argument, so it is added to the saved part.
+    if (d.warranty) {
+      const { data: row } = await supabase.from("products").select("specs").eq("id", id as string).single();
+      const specs = row?.specs && typeof row.specs === "object" && !Array.isArray(row.specs) ? row.specs : {};
+      const { error: failed } = await supabase.from("products").update({ specs: { ...specs, warranty: d.warranty } }).eq("id", id as string);
+      if (failed) setMsg(ar ? "نشرت القطعة دون الضمان" : "Pièce publiée sans la garantie");
+    }
     return id as string;
   }
 

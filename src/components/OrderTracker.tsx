@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Check, ClipboardCheck, PackageCheck, Truck, ShoppingBag, XCircle } from 'lucide-react';
 import { STATUS_LABEL, type VendorStatus } from '@/lib/vendor-orders';
 
@@ -11,7 +12,7 @@ const STEPS = [
 ];
 export const stepOf = (status: string) => ({ pending: 0, accepted: 1, shipped: 2, delivered: 3 } as Record<string, number>)[status] ?? -1;
 
-export function OrderTracker({ items, ar }: { items: TrackedItem[]; ar: boolean }) {
+export function OrderTracker({ items, ar, onRate }: { items: TrackedItem[]; ar: boolean; onRate?: (itemId: string, rating: number) => Promise<boolean> }) {
   return <div className="mt-3 space-y-4">{items.map(item => {
     const status = (item.vendor_status ?? 'pending') as VendorStatus;
     const step = stepOf(status);
@@ -23,6 +24,21 @@ export function OrderTracker({ items, ar }: { items: TrackedItem[]; ar: boolean 
           <span className={`grid size-9 place-items-center rounded-full ${i <= step ? 'bg-green-600 text-white' : 'bg-muted text-muted-foreground'}`}>{i < step ? <Check className="size-5" /> : <I className="size-5" />}</span>
           <span className={`text-[11px] leading-tight ${i <= step ? 'font-bold' : 'text-muted-foreground'}`}>{ar ? label.ar : label.fr}</span>
         </li>)}</ol>}
+      {onRate && status === 'delivered' && <RateStore ar={ar} rate={rating => onRate(item.id, rating)} />}
     </div>;
   })}</div>;
+}
+
+function RateStore({ ar, rate }: { ar: boolean; rate: (rating: number) => Promise<boolean> }) {
+  const [value, setValue] = useState(0);
+  const [message, setMessage] = useState('');
+  return <div className="mt-3 flex flex-wrap items-center gap-1 text-sm">
+    <span className="me-2 font-semibold">{ar ? 'قيّم المتجر:' : 'Notez la boutique :'}</span>
+    {[1, 2, 3, 4, 5].map(n => <button key={n} type="button" aria-label={`${n}/5`} className={`text-2xl ${n <= value ? 'text-amber-500' : 'text-muted-foreground'}`} onClick={async () => {
+      setMessage('');
+      if (await rate(n)) { setValue(n); setMessage(ar ? 'شكراً على تقييمك' : 'Merci pour votre note'); }
+      else setMessage(ar ? 'تعذر حفظ التقييم' : 'Note non enregistrée');
+    }}>★</button>)}
+    {message && <span role="status" className="ms-2 text-xs text-muted-foreground">{message}</span>}
+  </div>;
 }

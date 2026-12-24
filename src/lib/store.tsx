@@ -9,6 +9,7 @@ type Ctx = {
   vehicleType: VehicleType; setVehicleType: (v: VehicleType) => void;
   vehicle: Vehicle | null; setVehicle: (v: Vehicle | null) => void;
   garage: Vehicle[]; addToGarage: (v: Vehicle) => void; removeFromGarage: (i: number) => void;
+  favorites: string[]; toggleFavorite: (id: string) => void;
   cart: CartItem[]; addToCart: (id: string) => void; setQty: (id: string, q: number) => void; clearCart: () => void;
 };
 const C = createContext<Ctx | null>(null);
@@ -29,6 +30,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [vehicle, setVehicle] = usePersist<Vehicle | null>("vehicle", null);
   const [garage, setGarage] = usePersist<Vehicle[]>("garage", []);
   const [cart, setCart] = usePersist<CartItem[]>("cart", []);
+  const [favorites, setFavorites] = usePersist<string[]>("favorites", []);
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
@@ -38,6 +40,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     vehicleType, setVehicleType: (v) => { setVehicleType(v); setVehicle(null); },
     vehicle, setVehicle: (v) => { setVehicle(v); if (v && !garage.some((g) => JSON.stringify(g) === JSON.stringify(v))) setGarage([...garage, v]); },
     garage, addToGarage: (v) => setGarage([...garage, v]), removeFromGarage: (i) => setGarage(garage.filter((_, j) => j !== i)),
+    favorites, toggleFavorite: (id) => setFavorites(favorites.includes(id) ? favorites.filter((x) => x !== id) : [...favorites, id]),
     cart,
     addToCart: (id) => { const e = cart.find((c) => c.id === id); setCart(e ? cart.map((c) => c.id === id ? { ...c, qty: c.qty + 1 } : c) : [...cart, { id, qty: 1 }]); },
     setQty: (id, q) => setCart(q <= 0 ? cart.filter((c) => c.id !== id) : cart.map((c) => c.id === id ? { ...c, qty: q } : c)),

@@ -2,6 +2,8 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useStore } from "@/lib/store";
 import { CATEGORIES } from "@/lib/data";
 import { useQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
+import { logOnce } from "@/lib/shop-extras";
 import { searchCatalog } from "@/lib/catalog-search";
 import { algoliaEnabled, searchIds } from "@/lib/algolia";
 import { mergeResults, rankByIds } from "@/lib/search-index";
@@ -38,6 +40,13 @@ function Catalog() {
   const local = searchCatalog(available, s, vehicle);
   const remote = useQuery({ queryKey: ["algolia", s.q], queryFn: () => searchIds(s.q ?? ""), enabled: algoliaEnabled && Boolean(s.q?.trim()), staleTime: 60_000, retry: false });
   const list = remote.data?.length ? mergeResults(rankByIds(searchCatalog(available, { ...s, q: undefined }, vehicle), remote.data), local) : local;
+  // Only a plain search counts: an empty result caused by filters says nothing about demand.
+  const missed = s.q?.trim() && !s.cat && !s.cond && !s.fit && products.length > 0 && list.length === 0 && !remote.isFetching ? s.q.trim() : "";
+  useEffect(() => {
+    if (!missed) return;
+    const timer = setTimeout(() => logOnce("log_search_miss", missed), 1500);
+    return () => clearTimeout(timer);
+  }, [missed]);
   const chip = (on: boolean) => `rounded-full border px-3 py-1 text-sm ${on ? "border-primary bg-primary text-primary-foreground" : "bg-card"}`;
   return (
     <div className="mx-auto max-w-7xl px-4 py-6">

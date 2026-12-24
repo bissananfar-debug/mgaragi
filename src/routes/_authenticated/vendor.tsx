@@ -82,14 +82,14 @@ function Vendor() {
 
   async function saveFullProduct(d: ProductDraft, images: string[]) {
     if (!editingProduct || !data.vendor) throw new Error('store');
-    const { description, ...fields } = d;
+    const { description, warranty, ...fields } = d;
     const existingSpecs = editingProduct.specs && typeof editingProduct.specs === 'object' && !Array.isArray(editingProduct.specs) ? editingProduct.specs as Record<string, Json> : {};
     const { error } = await supabase.from('products').update({
       ...fields,
       old_price: d.old_price > d.price ? d.old_price : null,
       fits: d.fits.split(',').map(value => value.trim()).filter(Boolean),
       image_url: images[0] ?? null,
-      specs: { ...existingSpecs, gallery: images, description },
+      specs: { ...existingSpecs, gallery: images, description, warranty },
     }).eq('id', editingProduct.id).eq('vendor_id', data.vendor.id);
     if (error) throw error;
     return editingProduct.id;

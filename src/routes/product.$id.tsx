@@ -1,5 +1,8 @@
 import { createFileRoute, notFound, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { logOnce, ratingOptions } from "@/lib/shop-extras";
+import { warrantyLabel } from "@/lib/warranty";
+import { FavoriteButton } from "@/components/FavoriteButton";
 import { galleryFromSpecs } from "@/lib/product-draft";
 import { supabase } from "@/integrations/supabase/client";
 import { useSuspenseQuery, useQuery } from "@tanstack/react-query";
@@ -63,15 +66,19 @@ function ProductPage() {
     return galleryFromSpecs(row?.specs);
   } });
   const fitments = useQuery({ queryKey: ["product-fitments", id], enabled: Boolean(p?.vendor), queryFn: () => loadFitments(id), retry: false });
+  const score = useQuery({ ...ratingOptions(p?.vendorId ?? ""), enabled: Boolean(p?.vendor) });
+  const viewed = p?.vendor ? id : "";
+  useEffect(() => { if (viewed) logOnce("log_product_view", viewed); }, [viewed]);
   if (!p) return <p>Pièce introuvable.</p>;
   const confirmedFits = fitments.data ?? [];
   const checked = confirmedFits.length ? { ...p, verifiedFitments: confirmedFits } : p;
   const v = vendorOf(p);
   const gallery = extra.data?.length ? extra.data : p.images?.length ? p.images : [p.image];
-  const specs = Object.fromEntries(Object.entries(p.specs ?? {}).filter(([k]) => !["gallery","description","phone","whatsapp","source_url","source","review"].includes(k)));
+  const specs = Object.fromEntries(Object.entries(p.specs ?? {}).filter(([k]) => !["gallery","description","phone","whatsapp","source_url","source","review","warranty"].includes(k)));
   const rawSpecs = (p.specs ?? {}) as Record<string, unknown>;
   const sellerPhone = v.phone || (typeof rawSpecs["phone"] === "string" ? rawSpecs["phone"] : "");
   const sellerWhatsapp = typeof rawSpecs["whatsapp"] === "string" ? rawSpecs["whatsapp"] : "";
+  const warranty = warrantyLabel(rawSpecs["warranty"], lang === "ar");
   const description = typeof rawSpecs["description"] === "string" ? rawSpecs["description"] : "";
   const sellerWhatsappHref = whatsappHref(v.whatsapp || sellerWhatsapp || sellerPhone, `${lang === "ar" ? "السلام، بغيت نسول على" : "Bonjour, je souhaite des informations sur"} : ${p.name[lang]} ${isValidOem(p.oem) ? `(OEM ${p.oem}) ` : ""}${typeof window !== "undefined" ? window.location.href : ""}`);
   return (
@@ -89,6 +96,8 @@ function ProductPage() {
         <div>
           <div className="flex items-center gap-2"><ConditionTag c={p.condition} verified={v.verified} /><span className="text-sm font-semibold text-muted-foreground">{p.brand}</span></div>
           <h1 className="font-display mt-2 text-2xl font-extrabold">{p.name[lang]}</h1>
+          <FavoriteButton id={p.id} withLabel />
+          {warranty && <p className="mt-2 text-sm font-semibold text-primary">{warranty}</p>}
           {isValidOem(p.oem) && <p className="mt-1 font-mono text-sm text-muted-foreground">OEM: {p.oem}</p>}
           <div className="mt-3">{vehicle ? <FitBadge p={checked} /> : <a href="#top" onClick={() => window.scrollTo(0, 0)} className="text-sm font-semibold text-primary underline">{t("checkFit")} — {t("selectVehicle")}</a>}</div>
           <div className="mt-4 flex items-baseline gap-3"><span className="text-3xl font-extrabold">{mad(p.price)}</span>{p.oldPrice && <span className="text-muted-foreground line-through">{mad(p.oldPrice)}</span>}</div>
@@ -106,7 +115,7 @@ function ProductPage() {
             <div className="text-xs text-muted-foreground">{t("soldBy")}</div>
             <div className="flex items-center gap-2 font-semibold"><Link to="/store/$id" params={{ id: v.id }} className="underline-offset-2 hover:underline">{v.name}</Link>{v.verified && <VerifiedBadge ar={lang === "ar"} />}</div>
             {v.verified && v.verifiedAt && <div className="mt-2 rounded-lg bg-primary/5 p-2 text-xs"><p className="font-semibold text-primary">{lang === "ar" ? "وثائق التاجر تراجعات من طرف كراجي" : "Documents contrôlés par Garagi"}</p><p className="mt-0.5 text-muted-foreground">{lang === "ar" ? "موثق منذ" : "vérifié le"} {new Date(v.verifiedAt).toLocaleDateString(lang === "ar" ? "ar-MA" : "fr-MA")}</p></div>}
-            <div className="mt-1 flex items-center gap-1 text-sm">{v.reviews > 0 && <><Star className="size-4 fill-accent text-accent" />{v.rating} · {v.reviews} avis · </>}{v.city}</div>
+            <div className="mt-1 flex items-center gap-1 text-sm">{Boolean(score.data?.reviews) && <><Star className="size-4 fill-accent text-accent" />{score.data!.rating} · {score.data!.reviews} avis · </>}{v.city}</div>
           </div>
           <h2 className="mt-5 font-semibold">{t("specs")}</h2>
           <table className="mt-2 w-full text-sm"><tbody>

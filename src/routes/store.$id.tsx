@@ -6,6 +6,8 @@ import { marketOptions, useMarketProducts } from "@/lib/market";
 import { fetchStore } from "@/lib/market.functions";
 import { vendorOf, type Vendor } from "@/lib/data";
 import { useStore } from "@/lib/store";
+import { useQuery } from "@tanstack/react-query";
+import { ratingOptions } from "@/lib/shop-extras";
 import { ProductCard, VerifiedBadge } from "@/components/Shell";
 import cover from "@/assets/store-cover.jpg";
 
@@ -44,6 +46,7 @@ function StorePage() {
   const { products } = useMarketProducts();
   const { lang } = useStore();
   const ar = lang === "ar";
+  const { data: score } = useQuery(ratingOptions(id));
   const items = products.filter(product => product.vendorId === id);
   const first = items[0];
   const productVendor = first ? vendorOf(first) : undefined;
@@ -68,7 +71,7 @@ function StorePage() {
       </div>
       {v.description && <p className="mt-4 rounded-xl border bg-card p-4 text-sm leading-relaxed">{v.description}</p>}
       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Stat icon={<Star className="size-5 fill-accent text-accent" />} label={ar ? "التقييم" : "Note"} value={v.reviews ? `${v.rating} (${v.reviews})` : ar ? "متجر جديد" : "Nouveau"} />
+        <Stat icon={<Star className="size-5 fill-accent text-accent" />} label={ar ? "التقييم" : "Note"} value={score?.reviews ? `${score.rating} / 5 (${score.reviews})` : ar ? "متجر جديد" : "Nouveau"} />
         <Stat icon={<Package className="size-5 text-primary" />} label={ar ? "القطع" : "Pièces"} value={`${items.length} · ${cats} ${ar ? "أصناف" : "rayons"}`} />
         <Stat icon={<Truck className="size-5 text-primary" />} label={ar ? "التوصيل" : "Livraison"} value={ar ? "كل المغرب" : "Tout le Maroc"} />
         <Stat icon={v.verified ? <BadgeCheck className="size-5 fill-amber-400 text-amber-900" /> : <ShieldCheck className="size-5 text-muted-foreground" />} label={ar ? "التوثيق" : "Vérification"} value={v.verified ? (ar ? "موثق" : "Vérifié") : (ar ? "غير موثق بعد" : "Non vérifié")} />

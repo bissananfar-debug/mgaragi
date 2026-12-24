@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { isValidOem } from './oem';
+import { WARRANTY_MONTHS } from './warranty';
 
 export const productDraftSchema = z.object({
   name_fr: z.string().trim().min(2).max(160),
@@ -14,9 +15,10 @@ export const productDraftSchema = z.object({
   vehicle_type: z.enum(['car', 'moto']),
   fits: z.string().max(2000),
   description: z.string().trim().max(3000).default(''),
+  warranty: z.enum(['', ...WARRANTY_MONTHS]).default(''),
 });
 export type ProductDraft = z.infer<typeof productDraftSchema>;
-export const emptyDraft: ProductDraft = { name_fr: '', name_ar: '', brand: '', oem: '', condition: 'adaptable', category: 'engine', price: 0, old_price: 0, stock: 1, vehicle_type: 'car', fits: '', description: '' };
+export const emptyDraft: ProductDraft = { name_fr: '', name_ar: '', brand: '', oem: '', condition: 'adaptable', category: 'engine', price: 0, old_price: 0, stock: 1, vehicle_type: 'car', fits: '', description: '', warranty: '' };
 
 export const photoAnalysisSchema = z.object({
   name_fr: z.string().nullable(), name_ar: z.string().nullable(), brand: z.string().nullable(),
@@ -76,5 +78,6 @@ export function productToDraft(product: StoredProduct): ProductDraft {
     vehicle_type: product.vehicle_type,
     fits: product.fits.join(', '),
     description: typeof specs['description'] === 'string' ? specs['description'] : '',
+    warranty: (WARRANTY_MONTHS as readonly unknown[]).includes(specs['warranty']) ? specs['warranty'] : '',
   });
 }

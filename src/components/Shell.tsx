@@ -19,6 +19,7 @@ import logoUrl from "@/assets/garagi-official-logo.jpg";
 import markUrl from "@/assets/garagi-mark.png";
 import { AppInstall } from "@/components/AppInstall";
 import { visitOptions } from "@/lib/visits";
+import { FavoriteButton } from "@/components/FavoriteButton";
 const logo = logoUrl;
 const mark = markUrl;
 
@@ -141,12 +142,15 @@ export function ProductCard({ p }: { p: Product }) {
   const off = p.oldPrice ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
   return (
     <div className="group flex flex-col overflow-hidden rounded-xl border bg-card transition hover:shadow-lg">
+      <div className="relative">
       <Link to="/product/$id" params={{ id: p.id }} className="relative block aspect-square overflow-hidden bg-muted">
         <img src={thumbUrl(p.image)} alt={p.name[lang]} loading="lazy" decoding="async" width={360} height={360} onError={(e) => { if (e.currentTarget.getAttribute("src") !== p.image) e.currentTarget.src = p.image; }} className={`size-full object-cover transition group-hover:scale-105 ${p.stock < 1 ? "opacity-60 grayscale" : ""}`} />
         {p.stock < 1 && <span className="absolute inset-x-0 bottom-0 bg-destructive py-1 text-center text-xs font-bold text-destructive-foreground">{lang === "ar" ? "غير متوفر" : "Indisponible"}</span>}
         <div className="absolute start-2 top-2"><ConditionTag c={p.condition} verified={v.verified} /></div>
         {off > 0 && <span className="absolute end-2 top-2 rounded bg-destructive px-1.5 py-0.5 text-xs font-bold text-destructive-foreground">-{off}%</span>}
       </Link>
+      <FavoriteButton id={p.id} className="absolute bottom-2 end-2 rounded-full bg-card/90 p-1.5 shadow" />
+      </div>
       <div className="flex flex-1 flex-col gap-1.5 p-3">
         <div className="text-[11px] font-semibold uppercase text-muted-foreground">{p.brand}{isValidOem(p.oem) && ` · OEM ${p.oem}`}</div>
         <Link to="/product/$id" params={{ id: p.id }} className="line-clamp-2 text-sm font-medium">{p.name[lang]}</Link>
@@ -175,6 +179,7 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-4 py-8 text-sm text-muted-foreground">
         <div className="flex items-center gap-2 font-display text-lg font-bold text-foreground"><img src={logo} alt="Garagi · كراجي" loading="lazy" className="h-24 w-auto rounded-lg bg-card object-contain" /></div>
         <p>Marketplace de pièces auto & moto · Casablanca · Rabat · Marrakech · Fès · Tanger · Agadir</p>
+        <Link to="/favorites" className="mt-3 me-4 inline-block font-semibold text-primary underline">{lang === "ar" ? "المفضلة" : "Mes favoris"}</Link>
         <Link to="/requests" search={{}} className="mt-3 inline-block font-semibold text-primary underline">{lang === "ar" ? "اطلب قطعة" : "Demander une pièce"}</Link>
         <nav className="mt-4 flex flex-wrap gap-x-5 gap-y-2 font-semibold text-foreground">
           <Link to="/track" search={{}} className="underline">{lang === "ar" ? "تتبع طلبك" : "Suivre ma commande"}</Link>

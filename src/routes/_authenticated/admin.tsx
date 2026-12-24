@@ -10,6 +10,7 @@ import { SettingsPanel } from '@/components/SettingsPanel';
 import { AdminVendors } from '@/components/AdminVendors';
 import { AdminFbImporter } from '@/components/AdminFbImporter';
 import { AdminProductCreator } from '@/components/AdminProductCreator';
+import { AdminStats } from '@/components/AdminStats';
 import { AdminSupport } from '@/components/AdminSupport';
 import { RequestsInbox } from '@/components/RequestsInbox';
 import { AdminOverview } from '@/components/AdminOverview';
@@ -46,6 +47,7 @@ function Admin() {
     ['support',ar?'الدعم':'Support',MessageCircle,'bg-cyan-600','text-cyan-600'],
     ['social',ar?'فيسبوك وإنستغرام':'Réseaux sociaux',Share2,'bg-pink-600','text-pink-600'],
     ['fb',ar?'مستورد فيسبوك':'Import FB',Download,'bg-indigo-600','text-indigo-600'],
+    ['stats',ar?'الإحصائيات':'Statistiques',Eye,'bg-teal-600','text-teal-600'],
     ['settings',ar?'الإعدادات':'Réglages',Settings,'bg-slate-700','text-slate-600'],
   ] as const).map(([value,label,Icon,on,tone])=><button key={value} role="tab" aria-selected={tab===value} onClick={()=>setTab(value)} className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold transition hover:-translate-y-0.5 ${tab===value?`${on} text-white shadow-md`:'border bg-card shadow-sm hover:bg-secondary'}`}><Icon aria-hidden className={`size-4 ${tab===value?'':tone}`}/>{label}</button>)}</div>
  {message && <p role="status" className="my-3">{message}</p>}
@@ -55,6 +57,7 @@ function Admin() {
  {tab==='products' && data.products.filter(p=>`${p.name_fr} ${p.oem}`.toLowerCase().includes(q.toLowerCase())).map(p=><div key={p.id} className="flex flex-wrap items-center gap-4 py-4"><div className="min-w-0 flex-1"><strong>{p.name_fr}</strong><p className="text-sm text-muted-foreground">OEM {p.oem} · {mad(p.price)} · {p.stock}</p></div><Button disabled={busy} variant="outline" onClick={()=>update(supabase.from('products').update({active:!p.active}).eq('id',p.id))}>{p.active?<EyeOff/>:<Eye/>}{p.active?(ar?'إخفاء':'Masquer'):(ar?'إظهار':'Afficher')}</Button><Button disabled={busy} variant="destructive" size="icon" aria-label={`Supprimer ${p.name_fr}`} onClick={()=>{ if (confirm(ar?'حذف القطعة؟':'Supprimer cette pièce ?')) void update(supabase.from('products').delete().eq('id',p.id)); }}><Trash2/></Button></div>)}
  {tab==='vendors' && <Suspense fallback={<p className="py-4">…</p>}><AdminVendors ar={ar}/></Suspense>}
  {tab==='orders' && <AdminOrders ar={ar}/>}
+ {tab==='stats' && <AdminStats ar={ar}/>}
  {tab==='settings' && <SettingsPanel ar={ar}/>}
  {tab==='support' && <AdminSupport ar={ar}/>}
  {tab==='requests' && <RequestsInbox ar={ar} admin/>}
