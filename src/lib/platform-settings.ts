@@ -8,6 +8,8 @@ export const CARRIERS = [
   { id: 'ctm', name: 'CTM Messagerie', kind: 'agency', eta: '24–48h', rate: { base: 35, perItem: 10 } },
   { id: 'amana', name: 'Amana (Barid Al-Maghrib)', kind: 'home', eta: '48–72h', rate: { base: 40, perItem: 15 } },
   { id: 'cathedis', name: 'Cathedis', kind: 'home', eta: '24–48h', rate: { base: 39, perItem: 12 } },
+  // No public price list: the rate is a placeholder, so it stays off until the admin sets the contract price.
+  { id: 'ozon', name: 'Ozon Express', kind: 'home', eta: 'selon la ville', rate: { base: 40, perItem: 12 } },
 ] as const;
 export type CarrierId = (typeof CARRIERS)[number]['id'];
 
@@ -56,7 +58,7 @@ export type PlatformSettings = {
 
 export const DEFAULT_SETTINGS: PlatformSettings = {
   payments: { cod: true, card: false, wallet: false },
-  carriers: { ghazala: true, ctm: true, amana: true, cathedis: true },
+  carriers: { ghazala: true, ctm: true, amana: true, cathedis: true, ozon: false },
   carrierRates: Object.fromEntries(CARRIERS.map(c => [c.id, { ...c.rate }])),
   install: true,
   whatsapp: { enabled: false, number: '' },

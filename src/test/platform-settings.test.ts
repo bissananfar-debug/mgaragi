@@ -31,3 +31,12 @@ describe('platform settings', () => {
     expect(s.social.instagram).toBe('');
   });
 });
+
+describe('Ozon Express', () => {
+  it('stays off until the admin enables it', () => {
+    expect(enabledCarriers(normalizeSettings({})).map(c => c.id)).not.toContain('ozon');
+    const on = normalizeSettings({ carriers: { ozon: true }, carrierRates: { ozon: { base: 35, perItem: 5 } } });
+    expect(enabledCarriers(on).map(c => c.id)).toContain('ozon');
+    expect(carrierFee(on, 'ozon', 2, 100)).toBe(40);
+  });
+});
