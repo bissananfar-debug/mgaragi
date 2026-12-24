@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
-import { CARRIERS, DEFAULT_SETTINGS, normalizeSettings, settingsOptions, SOCIAL_NETWORKS, type PlatformSettings } from '@/lib/platform-settings';
+import { CARRIERS, DEFAULT_SETTINGS, normalizeSettings, settingsOptions, SOCIAL_NETWORKS, MAX_RENTALS, type PlatformSettings, type Rental } from '@/lib/platform-settings';
 
 export function SettingsPanel({ ar }: { ar: boolean }) {
   const qc = useQueryClient();
@@ -31,6 +31,8 @@ export function SettingsPanel({ ar }: { ar: boolean }) {
     if (!error) await qc.invalidateQueries({ queryKey: ['platform-settings'] });
   }
 
+  const rental = (id: string, next: Partial<Rental>) => setS({ ...s, rentals: s.rentals.map(r => r.id === id ? { ...r, ...next } : r) });
+
   const soon = ar ? 'غير مربوط بعد' : 'Pas encore connecté';
   return (
     <div className="max-w-xl space-y-6 py-4">
@@ -55,6 +57,16 @@ export function SettingsPanel({ ar }: { ar: boolean }) {
         <h2 className="pb-2 text-lg font-bold">{ar ? 'صفحات التواصل الاجتماعي' : 'Réseaux sociaux'}</h2>
         <p className="mb-3 text-sm text-muted-foreground">{ar ? 'أضف الروابط الكاملة وستظهر أيقوناتها أسفل الموقع.' : 'Ajoutez les liens complets ; leurs icônes apparaîtront dans le pied de page.'}</p>
         <div className="grid gap-3">{SOCIAL_NETWORKS.map(network => <label key={network.id} className="grid gap-1.5 text-sm font-medium">{network.label}<input type="url" dir="ltr" aria-label={`${network.label} URL`} placeholder={`https://${network.id}.com/…`} value={s.social[network.id]} onChange={e => setS({ ...s, social: { ...s.social, [network.id]: e.target.value } })} className="w-full rounded-md border bg-background px-3 py-2 text-sm" /></label>)}</div>
+      </section>
+      <section>
+        <h2 className="pb-2 text-lg font-bold">{ar ? 'إشهار شركات كراء السيارات' : 'Agences de location (publicité)'}</h2>
+        <p className="mb-3 text-sm text-muted-foreground">{ar ? 'تظهر أسفل الصفحة الرئيسية. اضغط «حفظ الإعدادات» بعد التعديل.' : 'Affichées en bas de l’accueil. Enregistrez après modification.'}</p>
+        {s.rentals.map(r => <fieldset key={r.id} className="mb-3 grid grid-cols-2 gap-2 rounded-xl border p-3">
+          {([['name', ar ? 'اسم الشركة' : 'Agence', 'text'], ['city', ar ? 'المدينة' : 'Ville', 'text'], ['whatsapp', ar ? 'رقم واتساب' : 'WhatsApp', 'tel'], ['pricePerDay', ar ? 'ثمن اليوم (درهم)' : 'Prix/jour (DH)', 'number'], ['offer', ar ? 'العرض' : 'Offre', 'text'], ['url', ar ? 'الموقع (https://)' : 'Site (https://)', 'url']] as const).map(([key, label, type]) => <label key={key} className="grid gap-1 text-xs">{label}<input type={type} dir={type === 'text' ? 'auto' : 'ltr'} value={r[key] || ''} onChange={e => rental(r.id, { [key]: key === 'pricePerDay' ? Number(e.target.value) : e.target.value })} className="w-full rounded-md border bg-background px-2 py-1.5 text-sm" /></label>)}
+          <label className="flex items-center gap-2 text-sm"><Switch checked={r.active} onCheckedChange={active => rental(r.id, { active })} />{ar ? 'ظاهر' : 'Visible'}</label>
+          <Button type="button" variant="outline" size="sm" onClick={() => setS({ ...s, rentals: s.rentals.filter(x => x.id !== r.id) })}>{ar ? 'حذف' : 'Supprimer'}</Button>
+        </fieldset>)}
+        <Button type="button" variant="outline" disabled={s.rentals.length >= MAX_RENTALS} onClick={() => setS({ ...s, rentals: [...s.rentals, { id: crypto.randomUUID(), name: '', city: '', whatsapp: '', pricePerDay: 0, offer: '', url: '', active: true }] })}>{ar ? '➕ إضافة شركة' : '➕ Ajouter une agence'}</Button>
       </section>
       <Button disabled={busy} onClick={save}>{busy ? (ar ? 'جاري الحفظ…' : 'Enregistrement…') : (ar ? 'حفظ الإعدادات' : 'Enregistrer')}</Button>
       {msg && <p role="status">{msg}</p>}

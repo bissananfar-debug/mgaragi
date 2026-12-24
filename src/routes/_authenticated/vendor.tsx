@@ -1,3 +1,4 @@
+import { RequestsInbox } from '@/components/RequestsInbox';
 import { createFileRoute } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
 import { queryOptions, useSuspenseQuery, useQueryClient } from '@tanstack/react-query';
@@ -53,7 +54,7 @@ function Vendor() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
-  const [tab, setTab] = useState<'stock' | 'orders' | 'finance'>('stock');
+  const [tab, setTab] = useState<'stock' | 'orders' | 'finance' | 'requests'>('stock');
   const inp = 'w-full rounded-md border bg-background px-3 py-2 text-sm';
   const editingProduct = data.items.find(item => item.id === editingId);
 
@@ -120,8 +121,9 @@ function Vendor() {
       <VendorVerification vendor={data.vendor} ar={ar} />
       <VendorContact vendor={data.vendor} ar={ar} onSaved={refresh} />
       <div className="mt-5 flex flex-wrap gap-8 border-y py-4"><span><Package className="inline size-4" /> {data.items.length} {ar ? 'قطعة' : 'produits'}</span><span>{new Set(data.sales.map(sale => sale.order_id)).size} {t('orders')}</span><span>{mad(data.sales.reduce((total, sale) => total + sale.qty * Number(sale.unit_price), 0))}</span></div>
-      <div className="mt-6 flex flex-wrap gap-2" role="tablist">{([['stock', ar ? 'المخزون' : 'Inventaire'], ['orders', ar ? 'الطلبات' : 'Commandes'], ['finance', ar ? 'المالية' : 'Finances']] as const).map(([key, label]) => <Button key={key} role="tab" aria-selected={tab === key} variant={tab === key ? 'default' : 'outline'} onClick={() => setTab(key)}>{label}</Button>)}</div>
+      <div className="mt-6 flex flex-wrap gap-2" role="tablist">{([['stock', ar ? 'المخزون' : 'Inventaire'], ['orders', ar ? 'الطلبات' : 'Commandes'], ['finance', ar ? 'المالية' : 'Finances'], ['requests', ar ? 'طلبات الزبائن' : 'Demandes']] as const).map(([key, label]) => <Button key={key} role="tab" aria-selected={tab === key} variant={tab === key ? 'default' : 'outline'} onClick={() => setTab(key)}>{label}</Button>)}</div>
       {tab === 'orders' && <VendorOrders vendorId={data.vendor.id} ar={ar} />}
+      {tab === 'requests' && <RequestsInbox ar={ar} verified={Boolean(data.vendor.verified)} />}
       {tab === 'finance' && <VendorFinance vendorId={data.vendor.id} costs={costs} ar={ar} />}
       {tab === 'stock' && <>
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-bold">{ar ? 'المخزون' : 'Inventaire'}</h2><Button onClick={() => { setOpen(!open); setEditingId(null); }}><Plus />{ar ? 'إضافة قطعة' : 'Ajouter une pièce'}</Button></div>

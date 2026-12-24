@@ -14,6 +14,7 @@ import { CATALOG, YEARS, fitsVehicle, isValidVehicle, mad, vendorOf, type Produc
 import { VEHICLE_CATALOG } from "@/lib/vehicles";
 import logoUrl from "@/assets/garagi-official-logo.jpg";
 import markUrl from "@/assets/garagi-mark.png";
+import { AppInstall } from "@/components/AppInstall";
 const logo = logoUrl;
 const mark = markUrl;
 
@@ -166,6 +167,8 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-4 py-8 text-sm text-muted-foreground">
         <div className="flex items-center gap-2 font-display text-lg font-bold text-foreground"><img src={logo} alt="Garagi · كراجي" loading="lazy" className="h-24 w-auto rounded-lg bg-card object-contain" /></div>
         <p>Marketplace de pièces auto & moto · Casablanca · Rabat · Marrakech · Fès · Tanger · Agadir</p>
+        <Link to="/requests" search={{}} className="mt-3 inline-block font-semibold text-primary underline">{lang === "ar" ? "اطلب قطعة" : "Demander une pièce"}</Link>
+        <AppInstall />
         {social.length > 0 && <div className="mt-5"><p className="mb-2 font-semibold text-foreground">{lang === "ar" ? "تابعنا على" : "Suivez-nous"}</p><div className="flex flex-wrap gap-2">{social.map((network) => { const Icon = icons[network.id]; return <Button key={network.id} asChild variant="outline" size="icon"><a href={data?.social[network.id]} target="_blank" rel="noreferrer" aria-label={network.label} title={network.label}><Icon className="size-5" /></a></Button>; })}</div></div>}
         <p className="mt-2">Paiement à la livraison · الدفع عند الاستلام — © 2026</p>
       </div>

@@ -1,12 +1,14 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronDown, ChevronLeft } from "lucide-react";
 import { ProductCard } from "@/components/Shell";
-import { CATEGORIES, PRODUCTS, isValidVehicle, type Product, type Vehicle } from "@/lib/data";
+import { Button } from "@/components/ui/button";
+import { PRODUCTS, isValidVehicle, type Product, type Vehicle } from "@/lib/data";
 import { fetchVehicleParts } from "@/lib/fitment.functions";
 import { marketOptions, mapDbProduct, useMarketProducts, type DbProductRow } from "@/lib/market";
-import { OTHER, PART_TYPES, POSITIONS, treeItems, type TreeItem } from "@/lib/part-tree";
+import { OTHER, POSITIONS, SECTIONS, sectionParts, treeItems, type TreeItem } from "@/lib/part-tree";
+import { normalizeText } from "@/lib/catalog-search";
 import { useStore } from "@/lib/store";
 import { vehicleTypeOf } from "@/lib/vehicles";
 
@@ -73,6 +75,7 @@ function Parts() {
   }, [key]);
 
   const { products } = useMarketProducts();
+  const [filter, setFilter] = useState("");
   const query = useQuery({
     queryKey: ["vehicle-parts", vehicle],
     queryFn: () => fetchVehicleParts({ data: vehicle! }),
@@ -82,11 +85,24 @@ function Parts() {
 
   if (!vehicle)
     return (
-      <p className="mx-auto max-w-3xl px-4 py-12 text-center">
-        {ar
-          ? "اختر السنة والماركة والموديل والمحرك من الأعلى، ثم اضغط «لقا القطع»."
-          : "Choisissez l'année, la marque, le modèle et le moteur ci-dessus."}
-      </p>
+      <div className="mx-auto max-w-7xl px-4 py-8">
+        <h1 className="font-display text-xl font-bold">{ar ? "شجرة قطع الغيار" : "Arbre des pièces"}</h1>
+        <p className="mt-2 text-muted-foreground">
+          {ar
+            ? "اختر السنة والماركة والموديل والمحرك من الأعلى، ثم اضغط «لقا القطع»."
+            : "Choisissez l'année, la marque, le modèle et le moteur ci-dessus."}
+        </p>
+        <div className="mt-4 grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {SECTIONS.filter((c) => c.parts.length).map((c) => (
+            <details key={c.id} className="rounded-xl border bg-card">
+              <summary className="cursor-pointer px-4 py-3 font-bold">{c[lang]}</summary>
+              <ul className="border-t px-4 py-2 text-sm">
+                {c.parts.map((x) => <li key={x.id} className="py-1">{x[lang]}</li>)}
+              </ul>
+            </details>
+          ))}
+        </div>
+      </div>
     );
   if (query.isPending)
     return (
@@ -149,9 +165,21 @@ function Parts() {
     </Link>
   );
 
-  const categories = [...CATEGORIES, OTHER]
-    .map((c) => ({ ...c, list: items.filter((i) => i.cat === c.id) }))
-    .filter((c) => c.list.length);
+  const vehicleType = vehicleTypeOf(vehicle.make, vehicle.model);
+  const needle = normalizeText(filter.trim());
+  const matches = (x: { fr: string; ar: string }) =>
+    !needle || normalizeText(`${x.fr} ${x.ar}`).includes(needle);
+  // The whole standard tree is shown, including part types nobody sells yet.
+  const tree = [...SECTIONS, { ...OTHER, parts: [] }]
+    .map((c) => {
+      const list = items.filter((i) => i.cat === c.id);
+      const all = [...sectionParts(c, vehicleType), OTHER]
+        .map((x) => ({ ...x, list: list.filter((i) => i.type === x.id) }))
+        .filter((x) => x.id !== OTHER.id || x.list.length);
+      const types = matches(c) ? all : all.filter(matches);
+      return { ...c, list, types };
+    })
+    .filter((c) => c.types.length);
   const selected = items.filter(
     (i) => i.cat === s.cat && (!s.type || i.type === s.type) && (!s.pos || i.position === s.pos),
   );
@@ -162,6 +190,8 @@ function Parts() {
       ))}
     </div>
   );
+  const current = SECTIONS.find((c) => c.id === s.cat);
+  const wanted = (current?.parts.find((x) => x.id === s.type) ?? current)?.[lang] ?? "";
   const sure = selected.filter((i) => i.confirmed);
   const unsure = selected.filter((i) => !i.confirmed);
 
@@ -175,69 +205,81 @@ function Parts() {
           {ar ? "تعذر التحقق من التوافق حالياً." : "Vérification de compatibilité indisponible."}
         </p>
       )}
-      {!categories.length && (
-        <p className="py-10 text-center">
-          {ar
-            ? "لا توجد قطع لهذه السيارة حالياً."
-            : "Aucune pièce pour ce véhicule pour le moment."}
-        </p>
-      )}
-      <div className="mt-4 grid items-start gap-6 md:grid-cols-[320px_1fr]">
-        {categories.length > 0 && (
-          <nav
-            aria-label={ar ? "تصنيفات القطع" : "Catégories de pièces"}
-            className="overflow-hidden rounded-xl border bg-card"
-          >
-            {categories.map((c) => {
-              const openCat = s.cat === c.id;
-              const types = [...(PART_TYPES[c.id] ?? []), OTHER]
-                .map((x) => ({ ...x, list: c.list.filter((i) => i.type === x.id) }))
-                .filter((x) => x.list.length);
-              return (
-                <div key={c.id}>
-                  {node(c[lang], openCat, openCat ? base : { ...base, cat: c.id }, c.list, 0)}
-                  {openCat &&
-                    types.map((x) => {
-                      const openType = s.type === x.id;
-                      const positions = POSITIONS.map((p) => ({
-                        ...p,
-                        list: x.list.filter((i) => i.position === p.id),
-                      })).filter((p) => p.list.length);
-                      return (
-                        <div key={x.id}>
-                          {node(
-                            x[lang],
-                            openType,
-                            openType ? { ...base, cat: c.id } : { ...base, cat: c.id, type: x.id },
-                            x.list,
-                            1,
-                          )}
-                          {openType &&
-                            positions.map((p) => (
-                              <div key={p.id}>
-                                {node(
-                                  p[lang],
-                                  s.pos === p.id,
-                                  { ...base, cat: c.id, type: x.id, pos: p.id },
-                                  p.list,
-                                  2,
-                                )}
-                              </div>
-                            ))}
-                        </div>
-                      );
-                    })}
-                </div>
-              );
-            })}
-          </nav>
-        )}
-        {categories.length > 0 && (
+      <input
+        type="search"
+        value={filter}
+        onChange={(e) => setFilter(e.target.value)}
+        aria-label={ar ? "بحث في الشجرة" : "Filtrer l'arbre"}
+        placeholder={ar ? "ابحث في الشجرة: فلتر، رادياتور…" : "Filtrer : filtre, radiateur…"}
+        className="mt-4 w-full rounded-md border bg-background px-3 py-2 text-sm md:w-[320px]"
+      />
+      <div className="mt-3 grid items-start gap-6 md:grid-cols-[320px_1fr]">
+        <nav
+          aria-label={ar ? "تصنيفات القطع" : "Catégories de pièces"}
+          className="overflow-hidden rounded-xl border bg-card"
+        >
+          {!tree.length && <p className="p-3 text-sm">{ar ? "لا نتيجة." : "Aucun résultat."}</p>}
+          {tree.map((c) => {
+            const openCat = Boolean(needle) || s.cat === c.id;
+            return (
+              <div key={c.id} className={c.list.length ? "" : "text-muted-foreground"}>
+                {node(c[lang], openCat, s.cat === c.id ? base : { ...base, cat: c.id }, c.list, 0)}
+                {openCat &&
+                  c.types.map((x) => {
+                    const openType = s.cat === c.id && s.type === x.id;
+                    const positions = POSITIONS.map((p) => ({
+                      ...p,
+                      list: x.list.filter((i) => i.position === p.id),
+                    })).filter((p) => p.list.length);
+                    return (
+                      <div key={x.id} className={x.list.length ? "text-foreground" : "text-muted-foreground"}>
+                        {node(
+                          x[lang],
+                          openType,
+                          openType ? { ...base, cat: c.id } : { ...base, cat: c.id, type: x.id },
+                          x.list,
+                          1,
+                        )}
+                        {openType &&
+                          positions.map((p) => (
+                            <div key={p.id}>
+                              {node(
+                                p[lang],
+                                s.pos === p.id,
+                                { ...base, cat: c.id, type: x.id, pos: p.id },
+                                p.list,
+                                2,
+                              )}
+                            </div>
+                          ))}
+                      </div>
+                    );
+                  })}
+              </div>
+            );
+          })}
+        </nav>
           <section aria-live="polite">
             {!s.cat && (
               <p className="py-8 text-center text-muted-foreground">
                 {ar ? "اختر تصنيفاً لعرض القطع." : "Choisissez une catégorie."}
               </p>
+            )}
+            {s.cat && !selected.length && (
+              <div className="rounded-xl border border-dashed p-8 text-center">
+                <p>{ar ? "لا توجد قطعة من هذا النوع لسيارتك حالياً." : "Aucune pièce de ce type pour votre véhicule."}</p>
+                <Button asChild className="mt-4 bg-accent text-accent-foreground">
+                  <Link
+                    to="/requests"
+                    search={{
+                      part: wanted,
+                      vehicle: `${vehicle.make} ${vehicle.model} ${vehicle.year} ${vehicle.engine}`,
+                    }}
+                  >
+                    {ar ? "اطلبها من الباعة" : "Demander cette pièce"}
+                  </Link>
+                </Button>
+              </div>
             )}
             {sure.length > 0 && (
               <>
@@ -261,7 +303,6 @@ function Parts() {
               </div>
             )}
           </section>
-        )}
       </div>
     </div>
   );

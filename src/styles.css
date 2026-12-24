@@ -158,3 +158,24 @@ label, th, dt { font-weight: 600; }
 [dir="rtl"] .garagi-shade { background: linear-gradient(270deg, color-mix(in oklab, var(--foreground) 88%, transparent), color-mix(in oklab, var(--foreground) 38%, transparent) 55%, transparent); }
 @keyframes garagi-pan { from { transform: scale(1); } to { transform: scale(1.055); } }
 @media (prefers-reduced-motion: reduce) { .garagi-scene { animation: none; } * { scroll-behavior: auto; } }
+
+/* Requests strip: two identical copies slide by half the track. */
+.garagi-ticker { overflow: hidden; }
+.garagi-ticker-track { display: flex; width: max-content; animation: garagi-ticker linear infinite; }
+.garagi-ticker:hover .garagi-ticker-track, .garagi-ticker:focus-within .garagi-ticker-track { animation-play-state: paused; }
+@keyframes garagi-ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* Car rental road and key rack */
+.garagi-road { position: relative; height: 44px; overflow: hidden; }
+.garagi-road::after { content: ""; position: absolute; inset-inline: 0; bottom: 3px; height: 3px; background: repeating-linear-gradient(90deg, currentColor 0 24px, transparent 24px 44px); opacity: .45; }
+.garagi-car { position: absolute; bottom: 7px; left: -90px; animation: garagi-drive 12s linear infinite; }
+@keyframes garagi-drive { to { left: 100%; } }
+.garagi-key { transform-origin: top center; animation: garagi-swing 3.6s ease-in-out infinite alternate; }
+.garagi-key:hover, .garagi-key:focus-within { animation-play-state: paused; }
+@keyframes garagi-swing { from { transform: rotate(-1.8deg); } to { transform: rotate(1.8deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .garagi-ticker { overflow-x: auto; }
+  .garagi-ticker-track, .garagi-key, .garagi-car { animation: none; }
+  .garagi-car { left: 40%; }
+}

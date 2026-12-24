@@ -22,6 +22,28 @@ export const SOCIAL_NETWORKS = [
 ] as const;
 export type SocialLinks = Record<(typeof SOCIAL_NETWORKS)[number]['id'], string>;
 
+export type Rental = { id: string; name: string; city: string; whatsapp: string; pricePerDay: number; offer: string; url: string; active: boolean };
+export const MAX_RENTALS = 12;
+
+function normalizeRentals(raw: unknown): Rental[] {
+  if (!Array.isArray(raw)) return [];
+  const text = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max) : '');
+  return raw.slice(0, MAX_RENTALS).map((item, index) => {
+    const r = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
+    const price = Number(r['pricePerDay']);
+    return {
+      id: text(r['id'], 40) || `rental-${index}`,
+      name: text(r['name'], 60),
+      city: text(r['city'], 60),
+      whatsapp: text(r['whatsapp'], 20).replace(/[^0-9+]/g, ''),
+      pricePerDay: Number.isFinite(price) && price > 0 && price <= 100000 ? Math.round(price) : 0,
+      offer: text(r['offer'], 140),
+      url: safeExternalUrl(r['url']),
+      active: r['active'] !== false,
+    };
+  });
+}
+
 export type PlatformSettings = {
   payments: { cod: boolean; card: boolean; wallet: boolean };
   carriers: Record<string, boolean>;
@@ -29,6 +51,7 @@ export type PlatformSettings = {
   install: boolean;
   whatsapp: { enabled: boolean; number: string };
   social: SocialLinks;
+  rentals: Rental[];
 };
 
 export const DEFAULT_SETTINGS: PlatformSettings = {
@@ -38,6 +61,7 @@ export const DEFAULT_SETTINGS: PlatformSettings = {
   install: true,
   whatsapp: { enabled: false, number: '' },
   social: { facebook: '', instagram: '', tiktok: '', youtube: '' },
+  rentals: [],
 };
 
 export function normalizeSettings(raw: unknown): PlatformSettings {
@@ -59,6 +83,7 @@ export function normalizeSettings(raw: unknown): PlatformSettings {
       tiktok: safeExternalUrl(r.social?.tiktok),
       youtube: safeExternalUrl(r.social?.youtube),
     },
+    rentals: normalizeRentals(r.rentals),
   };
 }
 
