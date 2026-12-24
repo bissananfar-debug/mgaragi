@@ -20,7 +20,7 @@ const adminOptions = queryOptions({ queryKey: ['admin-content'], queryFn: async 
  const { data: session } = await supabase.auth.getUser(); if (!session.user) throw new Error('Connexion requise');
  const { data: allowed, error } = await supabase.rpc('has_role', { _user_id: session.user.id, _role: 'admin' }); if (error) throw error;
  if (!allowed) return { allowed: false, products: [], vendors: [], orders: [], returns: [] };
- const [p,v,o,r] = await Promise.all([supabase.from('products').select('id,name_fr,oem,price,stock,active').order('created_at',{ascending:false}), supabase.from('vendors').select('id,name,city,verified'), supabase.from('orders').select('id,code,total,status,city,created_at').order('created_at',{ascending:false}),supabase.from('return_requests').select('id,order_id,reason,status,details')]);
+ const [p,v,o,r] = await Promise.all([supabase.from('products').select('id,name_fr,oem,price,stock,active').order('created_at',{ascending:false}), supabase.from('vendors').select('id,name,city,verified,phone,whatsapp'), supabase.from('orders').select('id,code,total,status,city,created_at').order('created_at',{ascending:false}),supabase.from('return_requests').select('id,order_id,reason,status,details')]);
  for (const result of [p,v,o,r]) if (result.error) throw result.error;
  return { allowed: true, products: p.data ?? [], vendors: v.data ?? [], orders: o.data ?? [], returns: r.data ?? [] };
 } });

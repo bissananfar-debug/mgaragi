@@ -6,8 +6,9 @@ import { migrateImages } from "@/lib/image-storage";
 import { syncSearchIndex } from "@/lib/search-sync.functions";
 import { CITIES } from "@/lib/data";
 import type { ProductDraft } from "@/lib/product-draft";
+import { storeLabel } from "@/lib/store-label";
 
-type V = { id: string; name: string; city: string };
+type V = { id: string; name: string; city: string; phone?: string | null; whatsapp?: string | null };
 const inp = "w-full rounded-md border bg-background px-3 py-2.5 text-sm";
 
 export function AdminProductCreator({ ar, vendors }: { ar: boolean; vendors: V[] }) {
@@ -54,9 +55,10 @@ export function AdminProductCreator({ ar, vendors }: { ar: boolean; vendors: V[]
         <label className="grid gap-1.5 text-sm font-medium sm:col-span-2">{ar ? "المتجر" : "Boutique"}
           <select aria-label="Boutique" className={inp} value={vendorId} onChange={(e) => setVendorId(e.target.value)}>
             <option value="">{ar ? "➕ متجر جديد" : "➕ Nouvelle boutique"}</option>
-            {vendors.map((v) => <option key={v.id} value={v.id}>{v.name} · {v.city}</option>)}
+            {vendors.map((v) => <option key={v.id} value={v.id}>{storeLabel(v, ar)}</option>)}
           </select>
         </label>
+        {vendors.filter((v) => v.id === vendorId).map((v) => <p key={v.id} className="text-sm font-semibold sm:col-span-2">{storeLabel(v, ar)}</p>)}
         {!vendorId && <>
           <label className="grid gap-1.5 text-sm font-medium">{ar ? "اسم المتجر الجديد" : "Nom de la boutique"}<input className={inp} maxLength={80} value={store.name} onChange={(e) => setStore({ ...store, name: e.target.value })} /></label>
           <label className="grid gap-1.5 text-sm font-medium">{ar ? "هاتف / واتساب المتجر" : "Téléphone / WhatsApp"}<input dir="ltr" type="tel" className={inp} value={store.phone} onChange={(e) => setStore({ ...store, phone: e.target.value })} /></label>
