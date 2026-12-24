@@ -16,7 +16,8 @@ export const analyzePartPhoto = createServerFn({ method: 'POST' })
       return { error: null, suggestions };
     } catch (error) {
       const { photoProviderMessage } = await import('./photo-provider.server');
-      console.error('Photo analysis failed');
+      const { photoProviderCode } = await import('./photo-provider.server');
+      console.error('Photo analysis failed', photoProviderCode(error));
       return { error: photoProviderMessage(error), suggestions: null };
     }
   });

@@ -30,7 +30,13 @@ export const syncSearchIndex = createServerFn({ method: 'POST' })
         const requests = rows.slice(i, i + 500).map(row => ({ action: 'addObject', body: toSearchRecord(row as never) }));
         steps.push(await call('/batch', 'POST', { requests }));
       }
-      if (steps.some(response => !response.ok)) { console.error('Algolia sync status', steps.map(response => response.status).join(',')); return { ok: false as const, reason: 'algolia' as const }; }
+      const failed = steps.find(response => !response.ok);
+      if (failed) {
+        const body = (await failed.json().catch(() => ({}))) as { message?: string };
+        const detail = `${failed.status}: ${String(body.message ?? '').slice(0, 120)}`;
+        console.error('Algolia sync failed', detail);
+        return { ok: false as const, reason: 'algolia' as const, detail };
+      }
       return { ok: true as const, count: rows.length };
-    } catch (e) { console.error('Algolia sync failed', e instanceof Error ? e.message : 'unknown'); return { ok: false as const, reason: 'algolia' as const }; }
+    } catch (e) { const detail = e instanceof Error ? `${e.name}: ${e.message}`.slice(0, 120) : 'unknown'; console.error('Algolia sync failed', detail); return { ok: false as const, reason: 'algolia' as const, detail }; }
   });

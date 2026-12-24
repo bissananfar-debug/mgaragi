@@ -22,7 +22,7 @@ export function AdminProductCreator({ ar, vendors }: { ar: boolean; vendors: V[]
     setIndexing("…");
     try {
       const r = await syncSearchIndex();
-      setIndexing(r.ok ? (ar ? "تمت الفهرسة ✓" : "Index mis à jour ✓") : r.reason === "not-configured" ? (ar ? "Algolia غير مفعّل في الاستضافة" : "Algolia non configuré sur l'hébergement") : (ar ? "تعذرت الفهرسة" : "Indexation impossible"));
+      setIndexing(r.ok ? (ar ? "تمت الفهرسة ✓" : "Index mis à jour ✓") : r.reason === "not-configured" ? (ar ? "Algolia غير مفعّل في الاستضافة" : "Algolia non configuré sur l'hébergement") : (`${ar ? "تعذرت الفهرسة" : "Indexation impossible"}${"detail" in r && r.detail ? ` — ${r.detail}` : ""}`));
     } catch { setIndexing(ar ? "تعذرت الفهرسة" : "Indexation impossible"); }
   }
   const [moving, setMoving] = useState("");
@@ -37,14 +37,13 @@ export function AdminProductCreator({ ar, vendors }: { ar: boolean; vendors: V[]
 
   async function submit(d: ProductDraft, images: string[]) {
     if (!vendorId && store.name.trim().length < 2) { setMsg(ar ? "اختر متجرا أو اكتب اسم متجر جديد" : "Choisissez une boutique ou saisissez un nouveau nom"); throw new Error("store"); }
-    const { data: id, error } = await supabase.rpc("admin_add_product", {
+    const { error } = await supabase.rpc("admin_add_product", {
       _vendor_id: (vendorId || null) as string, _store_name: store.name, _store_city: store.city, _store_phone: store.phone,
       _name_fr: d.name_fr, _name_ar: d.name_ar, _brand: d.brand, _oem: d.oem, _category: d.category, _condition: d.condition,
       _price: d.price, _old_price: d.old_price, _stock: d.stock, _vehicle_type: d.vehicle_type,
       _fits: d.fits.split(",").map((s) => s.trim()).filter(Boolean), _description: d.description, _images: images, _publish: true,
     });
     if (error) { setMsg(ar ? "تعذر إضافة القطعة" : "Ajout impossible"); throw error; }
-    return id as string;
   }
 
   return (
@@ -68,7 +67,7 @@ export function AdminProductCreator({ ar, vendors }: { ar: boolean; vendors: V[]
       {indexing && <p role="status" className="mt-2 text-sm">{indexing}</p>}
       {moving && <p role="status" className="mt-2 text-sm">{moving}</p>}
       {msg && <p role="status" className="mt-3 text-sm font-semibold">{msg}</p>}
-      <PartEditor key={key} vendorId={vendorId} submit={submit} onPublished={async (warning) => { setMsg(warning ?? (ar ? "تم نشر القطعة ✓" : "Pièce publiée ✓")); setKey((k) => k + 1); await qc.invalidateQueries({ queryKey: ["admin-content"] }); await qc.invalidateQueries({ queryKey: ["market-products"] }); }} />
+      <PartEditor key={key} vendorId={vendorId} submit={submit} onPublished={async () => { setMsg(ar ? "تم نشر القطعة ✓" : "Pièce publiée ✓"); setKey((k) => k + 1); await qc.invalidateQueries({ queryKey: ["admin-content"] }); await qc.invalidateQueries({ queryKey: ["market-products"] }); }} />
     </section>
   );
 }
