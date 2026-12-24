@@ -41,7 +41,8 @@ function Admin() {
  {tab==='vendors' && <Suspense fallback={<p className="py-4">…</p>}><AdminVendors ar={ar}/></Suspense>}
  {tab==='orders' && data.orders.map(o=><div key={o.id} className="flex flex-wrap justify-between gap-3 py-4"><strong>{o.code}</strong><span>{o.city}</span><span>{mad(o.total)}</span><span>{o.status}</span></div>)}
  {tab==='settings' && <SettingsPanel ar={ar}/>}
- {tab==='fb' && <AdminFbImporter ar={ar}/>}
+ {tab==='support' && <AdminSupport ar={ar}/>}
+  {tab==='fb' && <AdminFbImporter ar={ar}/>}
  {tab==='returns' && data.returns.map(r=><div key={r.id} className="flex flex-wrap items-center gap-4 py-4"><div className="flex-1"><strong>{r.reason}</strong><p className="text-sm">{r.details}</p></div><select aria-label={ar?'حالة المرجع':'Statut du retour'} className="rounded-md border bg-background p-2" value={r.status} disabled={busy} onChange={e=>update(supabase.from('return_requests').update({status:e.target.value}).eq('id',r.id))}>{['pending','approved','rejected','completed'].map(s=><option key={s}>{s}</option>)}</select></div>)}
  </div></div>;
 }

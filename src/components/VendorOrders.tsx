@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { mad } from '@/lib/data';
 import { Button } from '@/components/ui/button';
+import { InvoicePanel } from '@/components/InvoicePanel';
 import { STATUS_LABEL, vendorOrdersOptions, type VendorLine, type VendorStatus } from '@/lib/vendor-orders';
 
 const NEXT: Record<VendorStatus, { to: VendorStatus; ar: string; fr: string; danger?: boolean }[]> = {
@@ -19,6 +20,7 @@ export function VendorOrders({ vendorId, ar }: { vendorId: string; ar: boolean }
   const [filter, setFilter] = useState<VendorStatus | 'all'>('pending');
   const [busy, setBusy] = useState('');
   const [message, setMessage] = useState('');
+  const [invoiceOrder, setInvoiceOrder] = useState('');
 
   async function change(line: VendorLine, to: VendorStatus) {
     if ((to === 'rejected' || to === 'returned') && !window.confirm(ar ? 'هل أنت متأكد؟ سيرجع المخزون تلقائيا.' : 'Confirmer ? Le stock sera restitué.')) return;
@@ -49,6 +51,8 @@ export function VendorOrders({ vendorId, ar }: { vendorId: string; ar: boolean }
         </div>
         {o && <p className="mt-2 text-sm"><span className="font-mono">{o.code}</span> · {new Date(o.created_at).toLocaleDateString(ar ? 'ar-MA' : 'fr-MA')} · {o.buyer_name} · <a dir="ltr" className="underline" href={`tel:${o.phone}`}>{o.phone}</a> · {o.city}{o.address ? ` · ${o.address}` : ''}{o.delivery_mode === 'install' ? (ar ? ' · مع التركيب' : ' · avec pose') : ''}</p>}
         {ret && <p className="mt-2 rounded-md bg-destructive/10 p-2 text-sm">{ar ? 'طلب إرجاع من الزبون: ' : 'Retour demandé : '}{ret.reason}{ret.details ? ` — ${ret.details}` : ''}</p>}
+        {['accepted', 'shipped', 'delivered'].includes(line.vendor_status) && <div className="mt-3"><Button size="sm" variant="outline" aria-expanded={invoiceOrder === line.order_id} onClick={() => setInvoiceOrder(invoiceOrder === line.order_id ? '' : line.order_id)}>{ar ? 'الفاتورة' : 'Facture'}</Button></div>}
+        {invoiceOrder === line.order_id && <InvoicePanel orderId={line.order_id} ar={ar} />}
         {!!actions.length && <div className="mt-3 flex flex-wrap gap-2">{actions.map(a => <Button key={a.to} size="sm" variant={a.danger ? 'outline' : 'default'} disabled={busy === line.id} onClick={() => change(line, a.to)}>{ar ? a.ar : a.fr}</Button>)}</div>}
       </article>;
     })}</div>

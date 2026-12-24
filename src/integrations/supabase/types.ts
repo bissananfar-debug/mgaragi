@@ -36,6 +36,13 @@ export type Database = {
         }
         Relationships: []
       }
+      invoices: {
+        Row: { buyer: Json; extras: number; id: string; issued_at: string; lines: Json; number: string; order_id: string; seller: Json; sent_at: string | null; subtotal: number; token: string; total: number; vat_rate: number; vendor_id: string }
+        ComputedFields: never
+        Insert: { buyer: Json; extras?: number; id?: string; issued_at?: string; lines: Json; number: string; order_id: string; seller: Json; sent_at?: string | null; subtotal: number; token?: string; total: number; vat_rate?: number; vendor_id: string }
+        Update: { buyer?: Json; extras?: number; id?: string; issued_at?: string; lines?: Json; number?: string; order_id?: string; seller?: Json; sent_at?: string | null; subtotal?: number; token?: string; total?: number; vat_rate?: number; vendor_id?: string }
+        Relationships: []
+      }
       order_items: {
         Row: {
           id: string
@@ -527,6 +534,9 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      vendor_issue_invoice: { Args: { _order_id: string; _vat_rate?: number }; Returns: string }
+      get_invoice: { Args: { _token: string }; Returns: Json }
+      vendor_mark_invoice_sent: { Args: { _invoice_id: string }; Returns: undefined }
       support_send: { Args: { _body: string; _contact: string; _name: string; _thread: string }; Returns: undefined }
       support_reply: { Args: { _body: string; _thread: string }; Returns: undefined }
       support_thread: { Args: { _thread: string }; Returns: { body: string; created_at: string; from_admin: boolean; id: string }[] }
