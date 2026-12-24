@@ -8,8 +8,6 @@ import { useStore } from "@/lib/store";
 import { CATEGORIES } from "@/lib/data";
 import { ProductCard } from "@/components/Shell";
 import { useMarketProducts } from "@/lib/market";
-import { RequestsStrip } from "@/components/RequestsStrip";
-import { RentalRoad } from "@/components/RentalRoad";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -58,13 +56,6 @@ function Home() {
           ))}
         </div>
 
-        <RequestsStrip />
-
-        <Link to="/parts" search={{}} className="mt-6 flex items-center justify-between gap-3 rounded-xl border bg-secondary p-4 font-bold hover:border-primary">
-          <span className="flex items-center gap-2"><Wrench className="size-5 text-primary" />{lang === 'ar' ? 'شجرة قطع الغيار: اختر سيارتك ثم القسم والقطعة' : 'Arbre des pièces : véhicule, système, pièce'}</span>
-          <ArrowUpRight className="size-5 shrink-0" />
-        </Link>
-
         <h2 className="font-display mt-8 text-xl font-bold">{t("categories")}</h2>
         <div className="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-6">
           {CATEGORIES.map((c) => { const I = ICONS[c.icon]; return (
@@ -101,8 +92,6 @@ function Home() {
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           {BRANDS.map((b) => <Link key={b} to="/catalog" search={{ q: b }} className="rounded-full border bg-card px-5 py-2 font-display font-bold text-muted-foreground hover:text-primary">{b}</Link>)}
         </div>
-
-        <RentalRoad />
       </div>
     </div>
   );

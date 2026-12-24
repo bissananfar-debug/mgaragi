@@ -184,6 +184,13 @@ export type Database = {
         Update: { cost_price?: number; product_id?: string; updated_at?: string; vendor_id?: string }
         Relationships: []
       }
+      social_posts: {
+        Row: { created_at: string; error: string | null; platform: string; post_id: string | null; product_id: string; status: string }
+        ComputedFields: never
+        Insert: { created_at?: string; error?: string | null; platform: string; post_id?: string | null; product_id: string; status: string }
+        Update: { created_at?: string; error?: string | null; platform?: string; post_id?: string | null; product_id?: string; status?: string }
+        Relationships: []
+      }
       support_messages: {
         Row: { body: string; contact: string; created_at: string; from_admin: boolean; id: string; name: string; read_by_admin: boolean; thread_id: string; user_id: string | null }
         ComputedFields: never

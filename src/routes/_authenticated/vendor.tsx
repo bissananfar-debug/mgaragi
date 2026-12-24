@@ -1,4 +1,3 @@
-import { RequestsInbox } from '@/components/RequestsInbox';
 import { createFileRoute } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
 import { queryOptions, useSuspenseQuery, useQueryClient } from '@tanstack/react-query';
@@ -54,7 +53,7 @@ function Vendor() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
-  const [tab, setTab] = useState<'stock' | 'orders' | 'finance' | 'requests'>('stock');
+  const [tab, setTab] = useState<'stock' | 'orders' | 'finance'>('stock');
   const inp = 'w-full rounded-md border bg-background px-3 py-2 text-sm';
   const editingProduct = data.items.find(item => item.id === editingId);
 
@@ -81,7 +80,7 @@ function Vendor() {
   }
 
   async function saveFullProduct(d: ProductDraft, images: string[]) {
-    if (!editingProduct || !data.vendor) throw new Error('store');
+    if (!editingProduct || !data.vendor) return;
     const { description, ...fields } = d;
     const existingSpecs = editingProduct.specs && typeof editingProduct.specs === 'object' && !Array.isArray(editingProduct.specs) ? editingProduct.specs as Record<string, Json> : {};
     const { error } = await supabase.from('products').update({
@@ -92,7 +91,6 @@ function Vendor() {
       specs: { ...existingSpecs, gallery: images, description },
     }).eq('id', editingProduct.id).eq('vendor_id', data.vendor.id);
     if (error) throw error;
-    return editingProduct.id;
   }
 
   return <div className="mx-auto max-w-6xl px-4 py-8">
@@ -121,14 +119,13 @@ function Vendor() {
       <VendorVerification vendor={data.vendor} ar={ar} />
       <VendorContact vendor={data.vendor} ar={ar} onSaved={refresh} />
       <div className="mt-5 flex flex-wrap gap-8 border-y py-4"><span><Package className="inline size-4" /> {data.items.length} {ar ? 'قطعة' : 'produits'}</span><span>{new Set(data.sales.map(sale => sale.order_id)).size} {t('orders')}</span><span>{mad(data.sales.reduce((total, sale) => total + sale.qty * Number(sale.unit_price), 0))}</span></div>
-      <div className="mt-6 flex flex-wrap gap-2" role="tablist">{([['stock', ar ? 'المخزون' : 'Inventaire'], ['orders', ar ? 'الطلبات' : 'Commandes'], ['finance', ar ? 'المالية' : 'Finances'], ['requests', ar ? 'طلبات الزبائن' : 'Demandes']] as const).map(([key, label]) => <Button key={key} role="tab" aria-selected={tab === key} variant={tab === key ? 'default' : 'outline'} onClick={() => setTab(key)}>{label}</Button>)}</div>
+      <div className="mt-6 flex flex-wrap gap-2" role="tablist">{([['stock', ar ? 'المخزون' : 'Inventaire'], ['orders', ar ? 'الطلبات' : 'Commandes'], ['finance', ar ? 'المالية' : 'Finances']] as const).map(([key, label]) => <Button key={key} role="tab" aria-selected={tab === key} variant={tab === key ? 'default' : 'outline'} onClick={() => setTab(key)}>{label}</Button>)}</div>
       {tab === 'orders' && <VendorOrders vendorId={data.vendor.id} ar={ar} />}
-      {tab === 'requests' && <RequestsInbox ar={ar} verified={Boolean(data.vendor.verified)} />}
       {tab === 'finance' && <VendorFinance vendorId={data.vendor.id} costs={costs} ar={ar} />}
       {tab === 'stock' && <>
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-bold">{ar ? 'المخزون' : 'Inventaire'}</h2><Button onClick={() => { setOpen(!open); setEditingId(null); }}><Plus />{ar ? 'إضافة قطعة' : 'Ajouter une pièce'}</Button></div>
-      {open && <PartEditor vendorId={data.vendor.id} onPublished={async warning => { setOpen(false); setMessage(warning ?? (ar ? 'تم نشر القطعة.' : 'Pièce publiée.')); await refresh(); }} />}
-      {editingProduct && <div className="relative"><Button variant="ghost" size="sm" className="absolute end-3 top-3 z-10" onClick={() => setEditingId(null)}><X />{ar ? 'إلغاء' : 'Annuler'}</Button><PartEditor key={editingProduct.id} productId={editingProduct.id} vendorId={data.vendor.id} editing initialDraft={productToDraft(editingProduct)} initialImages={galleryFromSpecs(editingProduct.specs, editingProduct.image_url)} submit={saveFullProduct} onPublished={async warning => { setEditingId(null); setMessage(warning ?? (ar ? 'تم حفظ تعديلات القطعة ✓' : 'Modifications enregistrées ✓')); await refresh(); }} /></div>}
+      {open && <PartEditor vendorId={data.vendor.id} onPublished={async () => { setOpen(false); setMessage(ar ? 'تم نشر القطعة.' : 'Pièce publiée.'); await refresh(); }} />}
+      {editingProduct && <div className="relative"><Button variant="ghost" size="sm" className="absolute end-3 top-3 z-10" onClick={() => setEditingId(null)}><X />{ar ? 'إلغاء' : 'Annuler'}</Button><PartEditor key={editingProduct.id} vendorId={data.vendor.id} editing initialDraft={productToDraft(editingProduct)} initialImages={galleryFromSpecs(editingProduct.specs, editingProduct.image_url)} submit={saveFullProduct} onPublished={async () => { setEditingId(null); setMessage(ar ? 'تم حفظ تعديلات القطعة ✓' : 'Modifications enregistrées ✓'); await refresh(); }} /></div>}
       <div className="mt-4 overflow-x-auto rounded-xl border"><table className="w-full text-sm"><thead className="bg-secondary"><tr>{['Produit', 'OEM', 'Prix MAD', ar ? 'السوق' : 'Marché', ar ? 'سعر الشراء' : "Prix d'achat", 'Stock', 'Visible', ''].map((heading, index) => <th className="p-3 text-start" key={`${heading}-${index}`}>{heading}</th>)}</tr></thead><tbody>{data.items.map(product => <tr key={product.id} className="border-b align-middle">
         <td className="min-w-48 p-3 font-semibold">{ar ? product.name_ar || product.name_fr : product.name_fr}</td>
         <td className="p-3 font-mono">{product.oem}</td>
