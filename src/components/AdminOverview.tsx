@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { MessageCircle, Package, RotateCcw, ShoppingBag, Store, Wallet } from 'lucide-react';
+import { visitOptions } from '@/lib/visits';
+import { Eye, MessageCircle, Package, RotateCcw, ShoppingBag, Store, Wallet } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { mad } from '@/lib/data';
 
@@ -10,7 +11,9 @@ export function AdminOverview({ data, ar }: { data: Data; ar: boolean }) {
     queryKey: ['admin-support-unread'], refetchInterval: 30_000, retry: false,
     queryFn: async () => { const { count } = await supabase.from('support_messages').select('id', { count: 'exact', head: true }).eq('from_admin', false).eq('read_by_admin', false); return count ?? 0; },
   });
+  const visits = useQuery({ ...visitOptions, staleTime: 30_000, refetchInterval: 60_000 });
   const cards = [
+    { icon: Eye, value: visits.data ? String(visits.data.total) : '—', label: ar ? 'الزيارات' : 'Visites', hint: visits.data ? `${ar ? 'اليوم' : 'Aujourd’hui'}: ${visits.data.today}` : '', tone: 'from-slate-700 to-slate-500' },
     { icon: Package, value: String(data.products.length), label: ar ? 'القطع' : 'Pièces', hint: ar ? `${data.products.filter(p => p.stock === 0).length} نفدت` : `${data.products.filter(p => p.stock === 0).length} en rupture`, tone: 'from-blue-600 to-sky-400' },
     { icon: Store, value: String(data.vendors.length), label: ar ? 'البائعون' : 'Vendeurs', hint: ar ? `${data.vendors.filter(v => !v.verified).length} غير موثقين` : `${data.vendors.filter(v => !v.verified).length} non vérifiés`, tone: 'from-violet-600 to-fuchsia-400' },
     { icon: ShoppingBag, value: String(data.orders.length), label: ar ? 'الطلبات' : 'Commandes', hint: '', tone: 'from-amber-500 to-orange-400' },
@@ -18,7 +21,7 @@ export function AdminOverview({ data, ar }: { data: Data; ar: boolean }) {
     { icon: RotateCcw, value: String(data.returns.length), label: ar ? 'المرتجعات' : 'Retours', hint: '', tone: 'from-rose-600 to-pink-400' },
     { icon: MessageCircle, value: String(unread.data ?? 0), label: ar ? 'رسائل غير مقروءة' : 'Messages non lus', hint: '', tone: 'from-cyan-600 to-teal-400' },
   ];
-  return <div className="my-6 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+  return <div className="my-6 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-7">
     {cards.map(({ icon: Icon, value, label, hint, tone }) => <div key={label} className={`relative overflow-hidden rounded-2xl bg-gradient-to-br ${tone} p-4 text-white shadow-md transition hover:-translate-y-0.5 hover:shadow-lg`}>
       <Icon aria-hidden className="absolute -end-2 -top-2 size-16 rotate-12 opacity-20" />
       <strong className="block text-2xl font-extrabold leading-tight">{value}</strong>

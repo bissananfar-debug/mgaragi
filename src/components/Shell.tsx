@@ -18,6 +18,7 @@ import { VEHICLE_CATALOG } from "@/lib/vehicles";
 import logoUrl from "@/assets/garagi-official-logo.jpg";
 import markUrl from "@/assets/garagi-mark.png";
 import { AppInstall } from "@/components/AppInstall";
+import { visitOptions } from "@/lib/visits";
 const logo = logoUrl;
 const mark = markUrl;
 
@@ -166,6 +167,7 @@ export function ProductCard({ p }: { p: Product }) {
 export function Footer() {
   const { lang } = useStore();
   const { data } = useQuery(settingsOptions);
+  const { data: visits } = useQuery(visitOptions);
   const icons = { facebook: Facebook, instagram: Instagram, tiktok: Music2, youtube: Youtube };
   const social = SOCIAL_NETWORKS.filter((network) => data?.social[network.id]);
   return (
@@ -180,6 +182,7 @@ export function Footer() {
         </nav>
         <AppInstall />
         {social.length > 0 && <div className="mt-5"><p className="mb-2 font-semibold text-foreground">{lang === "ar" ? "تابعنا على" : "Suivez-nous"}</p><div className="flex flex-wrap gap-2">{social.map((network) => { const Icon = icons[network.id]; return <Button key={network.id} asChild variant="outline" size="icon"><a href={data?.social[network.id]} target="_blank" rel="noreferrer" aria-label={network.label} title={network.label}><Icon className="size-5" /></a></Button>; })}</div></div>}
+        {visits && <p className="mt-4 font-semibold text-foreground">{lang === "ar" ? "عدد الزيارات" : "Visites"}: <span dir="ltr">{visits.total.toLocaleString("fr-MA")}</span></p>}
         <p className="mt-2">Paiement à la livraison · الدفع عند الاستلام — © 2026</p>
       </div>
     </footer>

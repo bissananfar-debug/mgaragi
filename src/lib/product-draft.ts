@@ -26,7 +26,22 @@ export const photoAnalysisSchema = z.object({
   description: z.string().nullable(),
   fits: z.string().nullable(),
   notes: z.string(),
+  // Unverified AI estimates: shown to the seller, never copied into the draft automatically.
+  oem_suggestion: z.string().nullable().optional(),
+  price_min_mad: z.number().nullable().optional(),
+  price_max_mad: z.number().nullable().optional(),
 }).strict();
+
+export type PhotoEstimate = { oem: string | null; price: { min: number; max: number } | null };
+export function photoEstimate(suggestions: z.infer<typeof photoAnalysisSchema>): PhotoEstimate {
+  const oem = suggestions.oem_suggestion?.trim() ?? '';
+  const min = Math.round(suggestions.price_min_mad ?? 0); const max = Math.round(suggestions.price_max_mad ?? 0);
+  return {
+    // A reference read on the part always wins over a guessed one.
+    oem: !isValidOem(suggestions.oem) && oem.length <= 100 && isValidOem(oem) ? oem : null,
+    price: min > 0 && max >= min && max <= 1_000_000 ? { min, max } : null,
+  };
+}
 export function applyPhotoSuggestions(draft: ProductDraft, suggestions: z.infer<typeof photoAnalysisSchema>): ProductDraft {
   return { ...draft, name_fr: suggestions.name_fr || draft.name_fr, name_ar: suggestions.name_ar || draft.name_ar,
     brand: suggestions.brand || draft.brand, oem: suggestions.oem || draft.oem,
