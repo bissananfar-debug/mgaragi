@@ -6,6 +6,7 @@ import { missingServerConfiguration } from "./lib/hosting-config";
 import { serveProductImage } from "./lib/inline-images";
 import { serveSitemap } from "./lib/sitemap";
 import { publicClient } from "./lib/public-client";
+import { withSecurityHeaders } from "./lib/security-headers";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -80,7 +81,7 @@ export default {
       if (sitemap) return sitemap;
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
+      return withSecurityHeaders(await normalizeCatastrophicSsrResponse(response));
     } catch (error) {
       console.error(error);
       return new Response(renderErrorPage(), {

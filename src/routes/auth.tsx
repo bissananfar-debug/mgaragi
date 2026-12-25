@@ -17,6 +17,13 @@ function Auth() {
   const [onLovableHost, setOnLovableHost] = useState(false);
   useEffect(() => { setOnLovableHost(/lovable\.(app|dev)$|lovableproject\.com$|^localhost$/.test(window.location.hostname)); }, []);
   const input = "w-full rounded-md border bg-background px-3 py-2";
+  // Outside Lovable hosting, Google goes straight through Supabase.
+  async function google() {
+    if (onLovableHost) return social("google");
+    setBusy(true); setMessage("");
+    try { const { error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${window.location.origin}/account` } }); if (error) throw error; }
+    catch (err) { setMessage(isNetworkError(err) ? networkMessage(ar) : ar ? "تعذر الدخول عبر Google." : "Connexion Google impossible."); setBusy(false); }
+  }
   async function social(provider: "google" | "lovable") {
     setBusy(true); setMessage("");
     try { const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: window.location.origin }); if (result.error) throw result.error; if (!result.redirected) await nav({ to: "/account" }); }
@@ -48,7 +55,7 @@ function Auth() {
     </form>
     {message && <p role="status" className="mt-4 text-sm">{message}</p>}
     <Button variant="link" onClick={() => { setMode("forgot"); setMessage(""); }}>{ar ? "نسيت كلمة المرور؟" : "Mot de passe oublié ?"}</Button>
-    {onLovableHost && <div className="mt-4 grid gap-2"><Button disabled={busy} variant="outline" onClick={() => social("google")}>Google</Button><Button disabled={busy} variant="outline" onClick={() => social("lovable")}>Lovable</Button></div>}
+    <div className="mt-4 grid gap-2"><Button disabled={busy} variant="outline" onClick={() => void google()}>{ar ? "المتابعة باستخدام Google" : "Continuer avec Google"}</Button>{onLovableHost && <Button disabled={busy} variant="outline" onClick={() => social("lovable")}>Lovable</Button>}</div>
     <Link to="/vendor" className="mt-6 block text-sm text-primary">{ar ? "فتح متجر بائع ←" : "Ouvrir ma boutique →"}</Link>
   </div>;
 }

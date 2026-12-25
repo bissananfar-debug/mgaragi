@@ -65,6 +65,11 @@ function Home() {
           <ArrowUpRight className="size-5 shrink-0" />
         </Link>
 
+        <Link to="/import" className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-primary p-4 font-bold text-primary-foreground">
+          <span className="flex items-center gap-2"><Truck className="size-5" />{lang === 'ar' ? 'القطعة غير متوفرة؟ اطلبها من الخارج' : 'Pièce introuvable ? Commandez-la de l’étranger'}</span>
+          <ArrowUpRight className="size-5 shrink-0" />
+        </Link>
+
         <h2 className="font-display mt-8 text-xl font-bold">{t("categories")}</h2>
         <div className="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-6">
           {CATEGORIES.map((c) => { const I = ICONS[c.icon]; return (

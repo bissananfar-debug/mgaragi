@@ -5,7 +5,7 @@ import { CITIES } from "@/lib/data";
 import { sendPartRequest, validPhone } from "@/lib/part-requests";
 import { useStore } from "@/lib/store";
 
-export function RequestForm({ part = "", vehicle: initialVehicle = "" }: { part?: string; vehicle?: string }) {
+export function RequestForm({ part = "", vehicle: initialVehicle = "", abroad = false }: { part?: string; vehicle?: string; abroad?: boolean }) {
   const { lang, vehicle } = useStore();
   const ar = lang === "ar";
   const mine = vehicle ? `${vehicle.make} ${vehicle.model} ${vehicle.year} ${vehicle.engine}` : "";
@@ -25,7 +25,7 @@ export function RequestForm({ part = "", vehicle: initialVehicle = "" }: { part?
     setBusy(true);
     setError("");
     try {
-      await sendPartRequest({ name: value("name"), phone: value("phone"), city: value("city"), part: value("part"), vehicle: value("vehicle"), note: value("note") });
+      await sendPartRequest({ name: value("name"), phone: value("phone"), city: value("city"), part: abroad ? `استيراد: ${value("part")}`.slice(0, 120) : value("part"), vehicle: value("vehicle"), note: [value("link"), value("note")].filter(Boolean).join(" | ").slice(0, 500) });
       setSent(true);
     } catch {
       setError(ar ? "تعذر إرسال الطلب، حاول لاحقاً." : "Envoi impossible, réessayez plus tard.");
@@ -46,8 +46,11 @@ export function RequestForm({ part = "", vehicle: initialVehicle = "" }: { part?
   return (
     <form onSubmit={submit} className="grid gap-3 rounded-xl border bg-card p-4 text-start sm:grid-cols-2">
       <label className="grid gap-1 text-sm sm:col-span-2">{ar ? "القطعة التي تبحث عنها" : "Pièce recherchée"}
-        <input name="part" required minLength={2} maxLength={120} defaultValue={part} className={inp} />
+        <input name="part" required minLength={2} maxLength={abroad ? 100 : 120} defaultValue={part} className={inp} />
       </label>
+      {abroad && <label className="grid gap-1 text-sm sm:col-span-2">{ar ? "رابط القطعة أو رقم OEM" : "Lien de la pièce ou référence OEM"}
+        <input name="link" required maxLength={400} dir="ltr" placeholder="https://…" className={inp} />
+      </label>}
       <label className="grid gap-1 text-sm sm:col-span-2">{ar ? "سيارتك (الماركة، الموديل، السنة)" : "Véhicule (marque, modèle, année)"}
         <input name="vehicle" key={mine} maxLength={120} defaultValue={initialVehicle || mine} className={inp} />
       </label>
