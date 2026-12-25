@@ -18,7 +18,7 @@ export function StoreAvatar({ vendorId, name, avatarUrl, ar, onSaved }: { vendor
   async function pick(file: File | undefined) {
     if (!file) return;
     setBusy(true); setError('');
-    try { await save(await storeImage(await prepareAvatar(file))); }
+    try { await save(await storeImage(await prepareAvatar(file), { mark: false })); }
     catch (e) { setError(e instanceof Error ? e.message : ar ? 'تعذر الحفظ' : 'Enregistrement impossible'); }
     finally { setBusy(false); if (input.current) input.current.value = ''; }
   }

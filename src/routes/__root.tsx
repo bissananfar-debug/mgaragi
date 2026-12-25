@@ -14,6 +14,7 @@ import { StoreProvider } from "@/lib/store";
 import { AuthProvider } from "@/hooks/use-auth";
 import { Header, Footer } from "@/components/Shell";
 import { SupportWidget } from "@/components/SupportWidget";
+import { ImageGuard } from "@/components/ImageGuard";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { missingBrowserConfiguration } from "@/lib/hosting-config";
@@ -140,6 +141,7 @@ function RootComponent() {
           <main><Outlet /></main>
           <Footer />
           <SupportWidget />
+          <ImageGuard />
         </div>
       </StoreProvider></AuthProvider>
     </QueryClientProvider>

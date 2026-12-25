@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { normalizeWhatsappNumber } from '@/lib/contact';
 import { CITIES } from '@/lib/data';
 import { prepareProductImage } from '@/lib/product-images';
+import { storeImage } from '@/lib/image-storage';
 
 type EditableVendor = {
   id: string;
@@ -54,11 +55,13 @@ export function VendorContact({ vendor, ar, onSaved }: { vendor: EditableVendor;
     }
     setBusy(true);
     setMessage('');
+    const coverUrl = cover ? await storeImage(cover) : '';
+    setCover(coverUrl);
     const { error } = await supabase.from('vendors').update({
       name: name.trim(),
       city,
       description: description.trim() || null,
-      cover_url: cover || null,
+      cover_url: coverUrl || null,
       phone: phone.trim() || null,
       whatsapp: normalized || null,
     }).eq('id', vendor.id);

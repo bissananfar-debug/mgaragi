@@ -32,7 +32,7 @@ export function AdminProductCreator({ ar, vendors }: { ar: boolean; vendors: V[]
     setMoving("…");
     try {
       const r = await migrateImages((done, total) => setMoving(`${done} / ${total}`));
-      setMoving(ar ? `انتهى: ${r.total} قطعة، تعذر نقل ${r.failed}` : `Terminé : ${r.total} pièces, ${r.failed} échecs`);
+      setMoving(ar ? `انتهى: ${r.total} عنصر، تعذر ${r.failed}` : `Terminé : ${r.total} éléments, ${r.failed} échecs`);
       await qc.invalidateQueries({ queryKey: ["market-products"] });
     } catch { setMoving(ar ? "تعذر النقل، أعد المحاولة" : "Échec, réessayez"); }
   }
@@ -75,7 +75,7 @@ export function AdminProductCreator({ ar, vendors }: { ar: boolean; vendors: V[]
           <label className="grid gap-1.5 text-sm font-medium">{ar ? "المدينة" : "Ville"}<select className={inp} value={store.city} onChange={(e) => setStore({ ...store, city: e.target.value })}><option value="">—</option>{Object.values(CITIES).flat().map((c) => <option key={c}>{c}</option>)}</select></label>
         </>}
       </div>
-      <button type="button" className={`${inp} mt-3 font-semibold`} onClick={move}>{ar ? "تسريع الموقع: تصغير ونقل الصور القديمة" : "Alléger les anciennes photos"}</button>
+      <button type="button" className={`${inp} mt-3 font-semibold`} onClick={move}>{ar ? "وضع العلامة المائية على الصور القديمة" : "Ajouter le filigrane aux anciennes photos"}</button>
       <button type="button" className={`${inp} mt-3 font-semibold`} onClick={reindex}>{ar ? "تحديث فهرس البحث (Algolia)" : "Mettre à jour l'index de recherche (Algolia)"}</button>
       {indexing && <p role="status" className="mt-2 text-sm">{indexing}</p>}
       {moving && <p role="status" className="mt-2 text-sm">{moving}</p>}

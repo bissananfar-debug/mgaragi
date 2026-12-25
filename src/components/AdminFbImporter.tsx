@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { extractPrice, parseFbPost, parseFbPosts, type FbDraft } from "@/lib/fb-import";
 import { prepareProductImage } from "@/lib/product-images";
+import { storeImage } from "@/lib/image-storage";
 import { scanListingPage } from "@/lib/page-import.functions";
 import { Zap, Clock, Send, Globe, Image as ImageIcon } from "lucide-react";
 
@@ -90,7 +91,7 @@ export function AdminFbImporter({ ar }: { ar: boolean }) {
     setMsg("");
     const { error } = await supabase.rpc("admin_import_fb_product", {
       _title: d.title.trim(), _price: price, _phone: d.phone.trim(), _description: d.description,
-      _image: image, _source_url: d.sourceUrl.trim(), _publish: publish,
+      _image: image ? await storeImage(image) : image, _source_url: d.sourceUrl.trim(), _publish: publish,
     });
     setBusy(false);
     if (error) {

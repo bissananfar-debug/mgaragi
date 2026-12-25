@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { watermark } from './watermark';
 
 const BUCKET = 'product-images';
 
@@ -16,18 +17,23 @@ async function smallCopy(blob: Blob): Promise<Blob | null> {
   } catch { return null; }
 }
 
-// Photos that are embedded, or were uploaded before small copies existed.
-export const needsUpload = (src: string) => src.startsWith('data:') || (src.includes(STORED) && !/-f\.[a-z]+$/i.test(src));
+// Photos that are embedded, or were uploaded before the watermark ("-w" in the name) existed.
+export const needsUpload = (src: string) => src.startsWith('data:') || (src.includes(STORED) && !/-w(-f)?\.[a-z]+$/i.test(src));
 
-// Uploads a photo (and its small copy) and returns the public address.
-// If the upload fails the photo is returned unchanged, so nothing is lost.
-export async function storeImage(src: string): Promise<string> {
+// Watermarks and uploads a photo (and its small copy) and returns the public address.
+// If anything fails the photo is returned unchanged, so nothing is lost.
+export async function storeImage(src: string, { mark = true } = {}): Promise<string> {
   if (!needsUpload(src)) return src;
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) return src;
   let blob: Blob;
   try { blob = await (await fetch(src)).blob(); } catch { return src; }
-  const base = `${auth.user.id}/${crypto.randomUUID()}`;
+  if (mark) {
+    const marked = await watermark(blob);
+    if (!marked) return src;
+    blob = marked;
+  }
+  const base = `${auth.user.id}/${crypto.randomUUID()}${mark ? '-w' : ''}`;
   const ext = blob.type.split('/')[1] ?? 'jpg';
   const options = { contentType: blob.type, cacheControl: '31536000' };
   const small = await smallCopy(blob);
@@ -40,32 +46,46 @@ export async function storeImage(src: string): Promise<string> {
   return supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
 }
 
-export const storeImages = (images: string[]) => Promise.all(images.map(storeImage));
+export const storeImages = (images: string[]) => Promise.all(images.map((src) => storeImage(src)));
 
-// Moves old embedded photos one product at a time, so no request is too heavy.
+// Watermarks old photos one product at a time, so no request is too heavy.
 export async function migrateImages(progress: (done: number, total: number) => void) {
-  const { data: ids, error } = await supabase.from('products').select('id').limit(1000);
-  if (error) throw error;
+  const ids: { id: string }[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabase.from('products').select('id').order('id').range(from, from + 999);
+    if (error) throw error;
+    ids.push(...data);
+    if (data.length < 1000) break;
+  }
+  const { data: covers, error: coverError } = await supabase.from('vendors').select('id, cover_url').not('cover_url', 'is', null);
+  if (coverError) throw coverError;
+  const total = ids.length + covers.length;
+  let done = 0;
   let failed = 0;
-  for (const [i, { id }] of ids.entries()) {
+  for (const { id } of ids) {
+    progress(++done, total);
     const { data: row, error: readError } = await supabase.from('products').select('image_url, specs').eq('id', id).single();
     if (readError) { failed++; continue; }
     const specs = (row.specs ?? {}) as { gallery?: unknown; [key: string]: unknown };
     const old = Array.isArray(specs.gallery) ? specs.gallery.filter((x): x is string => typeof x === 'string') : [];
     const all = [...new Set([...(row.image_url ? [row.image_url] : []), ...old])];
-    if (all.some(needsUpload)) {
-      const moved = new Map<string, string>();
-      for (const s of all) moved.set(s, await storeImage(s));
-      if ([...moved.values()].some((s) => s.startsWith('data:'))) failed++;
-      else {
-        const { error: saveError } = await supabase.from('products').update({
-          image_url: row.image_url ? moved.get(row.image_url)! : null,
-          specs: { ...specs, ...(old.length ? { gallery: old.map((s) => moved.get(s)!) } : {}) } as never,
-        }).eq('id', id);
-        if (saveError) failed++;
-      }
-    }
-    progress(i + 1, ids.length);
+    if (!all.some(needsUpload)) continue;
+    const moved = new Map<string, string>();
+    for (const s of all) moved.set(s, await storeImage(s));
+    if ([...moved.values()].some(needsUpload)) failed++;
+    const { error: saveError } = await supabase.from('products').update({
+      image_url: row.image_url ? moved.get(row.image_url)! : null,
+      specs: { ...specs, ...(old.length ? { gallery: old.map((s) => moved.get(s)!) } : {}) } as never,
+    }).eq('id', id);
+    if (saveError) failed++;
   }
-  return { total: ids.length, failed };
+  for (const store of covers) {
+    progress(++done, total);
+    if (!store.cover_url || !needsUpload(store.cover_url)) continue;
+    const moved = await storeImage(store.cover_url);
+    if (moved === store.cover_url) { failed++; continue; }
+    const { error: saveError } = await supabase.from('vendors').update({ cover_url: moved }).eq('id', store.id);
+    if (saveError) failed++;
+  }
+  return { total, failed };
 }
