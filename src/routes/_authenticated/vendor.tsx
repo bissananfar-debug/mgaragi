@@ -17,6 +17,7 @@ import { PartEditor } from '@/components/PartEditor';
 import { VendorVerification } from '@/components/VendorVerification';
 import { VendorContact } from '@/components/VendorContact';
 import { normalizeWhatsappNumber } from '@/lib/contact';
+import { PushToggle } from '@/components/PushToggle';
 import { galleryFromSpecs, productToDraft, type ProductDraft } from '@/lib/product-draft';
 
 const vendorOptions = queryOptions({
@@ -121,6 +122,7 @@ function Vendor() {
       <Button disabled={busy}>{ar ? 'فتح المتجر' : 'Créer ma boutique'}</Button>
     </form> : <>
       <div className="mt-4"><StoreAvatar vendorId={data.vendor.id} name={data.vendor.name} avatarUrl={data.vendor.avatar_url} ar={ar} onSaved={refresh} /></div>
+      <PushToggle ar={ar} />
       <VendorVerification vendor={data.vendor} ar={ar} />
       <VendorContact vendor={data.vendor} ar={ar} onSaved={refresh} />
       <VendorStats items={data.items} sales={data.sales} vendorId={data.vendor.id} ar={ar} />

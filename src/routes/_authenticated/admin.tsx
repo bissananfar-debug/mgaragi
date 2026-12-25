@@ -1,3 +1,4 @@
+import { PushToggle } from '@/components/PushToggle';
 import { AdminOrders } from '@/components/AdminOrders';
 import { createFileRoute } from '@tanstack/react-router';
 import { queryOptions, useSuspenseQuery, useQueryClient } from '@tanstack/react-query';
@@ -36,6 +37,7 @@ function Admin() {
  async function update(work: PromiseLike<{error: {message:string}|null}>) { setBusy(true); try { const {error} = await work; if (error) throw error; setMessage(ar?'تم الحفظ':'Enregistré'); await qc.invalidateQueries({queryKey:['admin-content']}); await qc.invalidateQueries({queryKey:['market-products']}); } catch {setMessage(ar?'تعذر الحفظ':'Enregistrement impossible');} finally {setBusy(false);} }
  if (!data.allowed) return <div className="mx-auto max-w-4xl px-4 py-12"><ShieldCheck className="size-10 text-primary"/><h1 className="mt-4 text-2xl font-bold">{ar?'الإدارة':'Administration'}</h1><p className="mt-3">{ar?'هاد الصفحة مخصصة لحسابات الإدارة فقط.':'Cette page est réservée aux comptes administrateurs.'}</p></div>;
  return <div className="mx-auto max-w-6xl px-4 py-8"><h1 className="font-display text-2xl font-bold">{ar?'إدارة كراجي':'Administration Garagi'}</h1>
+  <PushToggle ar={ar}/>
   <AdminOverview data={data} ar={ar}/>
   <div className="flex flex-wrap gap-2" role="tablist">{([
     ['add',ar?'➕ إضافة قطعة':'➕ Ajouter',Plus,'bg-emerald-600','text-emerald-600'],

@@ -23,5 +23,7 @@ export const placeOrder = createServerFn({ method: 'POST' }).inputValidator((inp
   if (error) { console.error('Checkout failed', error.code); throw new Error('Commande impossible : vérifiez le stock et réessayez.'); }
   if (!result || typeof result !== 'object' || Array.isArray(result) || typeof result['code'] !== 'string' || typeof result['total'] !== 'number') throw new Error('Commande impossible');
   if (data.mode === 'ship' && data.carrier) await supabaseAdmin.from('orders').update({ carrier: data.carrier }).eq('code', result['code'] as string);
+  const { notifyNewOrder } = await import('./push.server');
+  await notifyNewOrder(result['code'] as string, result['total'] as number);
   return { code: result['code'] as string, total: result['total'] as number, signedIn: Boolean(userId) };
 });
