@@ -1,10 +1,13 @@
 import { useState } from "react";
-import { queryOptions, useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useQuery, useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { BadgeCheck, FileText, ShieldOff, Check, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { matchesStore } from "@/lib/store-label";
 import { StoreEditor } from "@/components/StoreEditor";
+import { StoreHandover } from "@/components/StoreHandover";
+import { useServerFn } from "@tanstack/react-start";
+import { listStoreLogins } from "@/lib/store-handover.functions";
 
 const adminVendorsOptions = queryOptions({
   queryKey: ["admin-vendors"],
@@ -25,6 +28,9 @@ export function AdminVendors({ ar }: { ar: boolean }) {
   const [msg, setMsg] = useState("");
   const [find, setFind] = useState("");
   const [editing, setEditing] = useState("");
+  const [access, setAccess] = useState("");
+  const fetchLogins = useServerFn(listStoreLogins);
+  const { data: logins = {} } = useQuery({ queryKey: ["admin-store-logins"], queryFn: () => fetchLogins(), retry: false });
   const [notes, setNotes] = useState<Record<string, string>>({});
   const date = (s: string) => new Date(s).toLocaleDateString(ar ? "ar-MA" : "fr-MA");
 
@@ -87,6 +93,9 @@ export function AdminVendors({ ar }: { ar: boolean }) {
             </div>
             {v.verified && <Button disabled={busy} variant="outline" onClick={() => { if (confirm(ar ? "سحب التوثيق؟" : "Retirer le badge vérifié ?")) void run(() => supabase.rpc("revoke_vendor_verification", { _vendor_id: v.id }), ar ? "تم سحب التوثيق" : "Badge retiré"); }}><ShieldOff />{ar ? "سحب التوثيق" : "Retirer"}</Button>}
             <Button variant="outline" onClick={() => setEditing(editing === v.id ? "" : v.id)}>{ar ? "تعديل البيانات" : "Modifier"}</Button>
+            {v.managed_by_admin && <Button variant="outline" onClick={() => setAccess(access === v.id ? "" : v.id)}>{ar ? "تسليم المتجر لصاحبه" : "Remettre au propriétaire"}</Button>}
+            {logins[v.id] && <Button variant="outline" onClick={() => setAccess(access === v.id ? "" : v.id)}>{ar ? "كلمة سر جديدة" : "Nouveau mot de passe"}</Button>}
+            {access === v.id && <StoreHandover ar={ar} store={v} resetLogin={v.managed_by_admin ? undefined : logins[v.id]} onDone={() => { void Promise.all(["admin-vendors", "admin-content", "admin-order-stores", "admin-store-logins", "market-products"].map((key) => qc.invalidateQueries({ queryKey: [key] }))); }} />}
             {editing === v.id && <StoreEditor ar={ar} store={v} onDone={async (saved) => {
               setEditing("");
               if (!saved) return;
