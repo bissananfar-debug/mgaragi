@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { PartEditor } from "@/components/PartEditor";
 import { migrateImages } from "@/lib/image-storage";
 import { BulkImport } from "@/components/BulkImport";
+import { PhotoQueue } from "@/components/PhotoQueue";
 import { syncSearchIndex } from "@/lib/search-sync.functions";
 import { CITIES } from "@/lib/data";
 import type { ProductDraft } from "@/lib/product-draft";
@@ -81,6 +82,7 @@ export function AdminProductCreator({ ar, vendors }: { ar: boolean; vendors: V[]
       {indexing && <p role="status" className="mt-2 text-sm">{indexing}</p>}
       {moving && <p role="status" className="mt-2 text-sm">{moving}</p>}
       {msg && <p role="status" className="mt-3 text-sm font-semibold">{msg}</p>}
+      <PhotoQueue ar={ar} vendorId={vendorId || undefined} />
       {(vendorId || store.name.trim().length >= 2) && <BulkImport key={vendorId || store.name.trim()} ar={ar}
         existing={async () => {
           const query = supabase.from("products").select("name_fr, oem, vendors!inner(name)");
@@ -88,8 +90,8 @@ export function AdminProductCreator({ ar, vendors }: { ar: boolean; vendors: V[]
           if (error) throw error;
           return data;
         }}
-        add={async (d) => { await submit(d, []); }}
-        onDone={async () => { await qc.invalidateQueries({ queryKey: ["admin-content"] }); await qc.invalidateQueries({ queryKey: ["market-products"] }); }} />}
+        add={async (d, images) => { await submit(d, images); }}
+        onDone={async () => { await qc.invalidateQueries({ queryKey: ["photo-queue"] }); await qc.invalidateQueries({ queryKey: ["admin-content"] }); await qc.invalidateQueries({ queryKey: ["market-products"] }); }} />}
       <PartEditor key={key} vendorId={vendorId} submit={submit} onPublished={async (warning) => { setMsg(warning ?? (ar ? "تم نشر القطعة ✓" : "Pièce publiée ✓")); setKey((k) => k + 1); await qc.invalidateQueries({ queryKey: ["admin-content"] }); await qc.invalidateQueries({ queryKey: ["market-products"] }); }} />
     </section>
   );

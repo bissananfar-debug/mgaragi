@@ -1,7 +1,5 @@
+import noPhoto from "@/assets/no-photo.svg";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
-import brakes from "@/assets/brakes.jpg";
-import engine from "@/assets/engine.jpg";
-import moto from "@/assets/moto.jpg";
 import { fetchMarket } from "./market.functions";
 import { type Condition, type Product } from "./data";
 
@@ -13,7 +11,8 @@ export type DbProductRow = {
   vendors?: { id: string; name: string; city: string; verified: boolean; verified_at?: string | null; phone?: string | null; whatsapp?: string | null; cover_url?: string | null; description?: string | null } | null;
 };
 
-export const imageFor = (category: string) => (category === "brakes" || category === "suspension" ? brakes : category === "moto" ? moto : engine);
+// A part without a photo says so: another part's picture would mislead the buyer.
+export const imageFor = (_category: string) => noPhoto;
 
 export function mapDbProduct(r: DbProductRow): Product {
   const specs = r.specs && typeof r.specs === "object" ? (r.specs as Record<string, string>) : {};

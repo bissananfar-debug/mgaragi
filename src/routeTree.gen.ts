@@ -26,6 +26,7 @@ import { Route as AuthenticatedVendorRouteImport } from './routes/_authenticated
 import { Route as InvoiceTokenRouteImport } from './routes/invoice.$token'
 import { Route as LegalPageRouteImport } from './routes/legal.$page'
 import { Route as ProductIdRouteImport } from './routes/product.$id'
+import { Route as SSlugRouteImport } from './routes/s.$slug'
 import { Route as StoreIdRouteImport } from './routes/store.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -112,6 +113,11 @@ const ProductIdRoute = ProductIdRouteImport.update({
   path: '/product/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SSlugRoute = SSlugRouteImport.update({
+  id: '/s/$slug',
+  path: '/s/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StoreIdRoute = StoreIdRouteImport.update({
   id: '/store/$id',
   path: '/store/$id',
@@ -135,6 +141,7 @@ export interface FileRoutesByFullPath {
   '/invoice/$token': typeof InvoiceTokenRoute
   '/legal/$page': typeof LegalPageRoute
   '/product/$id': typeof ProductIdRoute
+  '/s/$slug': typeof SSlugRoute
   '/store/$id': typeof StoreIdRoute
 }
 export interface FileRoutesByTo {
@@ -154,6 +161,7 @@ export interface FileRoutesByTo {
   '/invoice/$token': typeof InvoiceTokenRoute
   '/legal/$page': typeof LegalPageRoute
   '/product/$id': typeof ProductIdRoute
+  '/s/$slug': typeof SSlugRoute
   '/store/$id': typeof StoreIdRoute
 }
 export interface FileRoutesById {
@@ -175,6 +183,7 @@ export interface FileRoutesById {
   '/invoice/$token': typeof InvoiceTokenRoute
   '/legal/$page': typeof LegalPageRoute
   '/product/$id': typeof ProductIdRoute
+  '/s/$slug': typeof SSlugRoute
   '/store/$id': typeof StoreIdRoute
 }
 export interface FileRouteTypes {
@@ -196,6 +205,7 @@ export interface FileRouteTypes {
     | '/invoice/$token'
     | '/legal/$page'
     | '/product/$id'
+    | '/s/$slug'
     | '/store/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -215,6 +225,7 @@ export interface FileRouteTypes {
     | '/invoice/$token'
     | '/legal/$page'
     | '/product/$id'
+    | '/s/$slug'
     | '/store/$id'
   id:
     | '__root__'
@@ -235,6 +246,7 @@ export interface FileRouteTypes {
     | '/invoice/$token'
     | '/legal/$page'
     | '/product/$id'
+    | '/s/$slug'
     | '/store/$id'
   fileRoutesById: FileRoutesById
 }
@@ -253,6 +265,7 @@ export interface RootRouteChildren {
   InvoiceTokenRoute: typeof InvoiceTokenRoute
   LegalPageRoute: typeof LegalPageRoute
   ProductIdRoute: typeof ProductIdRoute
+  SSlugRoute: typeof SSlugRoute
   StoreIdRoute: typeof StoreIdRoute
 }
 
@@ -377,6 +390,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/s/$slug': {
+      id: '/s/$slug'
+      path: '/s/$slug'
+      fullPath: '/s/$slug'
+      preLoaderRoute: typeof SSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/store/$id': {
       id: '/store/$id'
       path: '/store/$id'
@@ -417,6 +437,7 @@ const rootRouteChildren: RootRouteChildren = {
   InvoiceTokenRoute: InvoiceTokenRoute,
   LegalPageRoute: LegalPageRoute,
   ProductIdRoute: ProductIdRoute,
+  SSlugRoute: SSlugRoute,
   StoreIdRoute: StoreIdRoute,
 }
 export const routeTree = rootRouteImport

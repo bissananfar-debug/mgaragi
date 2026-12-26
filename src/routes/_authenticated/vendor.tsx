@@ -19,6 +19,8 @@ import { VendorContact } from '@/components/VendorContact';
 import { normalizeWhatsappNumber } from '@/lib/contact';
 import { PushToggle } from '@/components/PushToggle';
 import { BulkImport } from '@/components/BulkImport';
+import { PhotoQueue } from '@/components/PhotoQueue';
+import { StoreCard } from '@/components/StoreCard';
 import { galleryFromSpecs, productToDraft, type ProductDraft } from '@/lib/product-draft';
 
 const vendorOptions = queryOptions({
@@ -124,12 +126,14 @@ function Vendor() {
     </form> : <>
       <div className="mt-4"><StoreAvatar vendorId={data.vendor.id} name={data.vendor.name} avatarUrl={data.vendor.avatar_url} ar={ar} onSaved={refresh} /></div>
       <PushToggle ar={ar} />
-      <BulkImport ar={ar} existing={async () => data.items} onDone={refresh} add={async ({ description, warranty: _warranty, ...fields }) => {
-        const { error } = await supabase.from('products').insert({ vendor_id: data.vendor!.id, ...fields, old_price: null, fits: fields.fits.split(',').map(s => s.trim()).filter(Boolean), specs: description ? { description } : {}, active: true });
+      <PhotoQueue ar={ar} vendorId={data.vendor.id} />
+      <BulkImport ar={ar} existing={async () => data.items} onDone={async () => { await refresh(); await qc.invalidateQueries({ queryKey: ['photo-queue'] }); }} add={async ({ description, warranty: _warranty, ...fields }, images) => {
+        const { error } = await supabase.from('products').insert({ vendor_id: data.vendor!.id, ...fields, old_price: null, fits: fields.fits.split(',').map(s => s.trim()).filter(Boolean), image_url: images[0] ?? null, specs: { ...(description ? { description } : {}), ...(images.length ? { gallery: images } : {}) }, active: true });
         if (error) throw error;
       }} />
       <VendorVerification vendor={data.vendor} ar={ar} />
       <VendorContact vendor={data.vendor} ar={ar} onSaved={refresh} />
+      <StoreCard store={data.vendor} ar={ar} />
       <VendorStats items={data.items} sales={data.sales} vendorId={data.vendor.id} ar={ar} />
       {!data.vendor.whatsapp && <p className="mt-4 rounded-xl border-2 border-green-600 bg-green-50 p-3 text-sm font-semibold text-green-900">{ar ? 'أضف رقم واتساب المتجر أعلاه: الزبائن المغاربة يراسلون قبل الشراء.' : 'Ajoutez le WhatsApp de la boutique : vos clients écrivent avant d’acheter.'}</p>}
       <VendorTabs tab={tab} onChange={setTab} vendorId={data.vendor.id} ar={ar} />

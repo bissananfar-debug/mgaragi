@@ -47,13 +47,13 @@ export function tableFromText(text: string): string[][] {
   return rows;
 }
 
-// An .xlsx file is a zip of XML files; only the first sheet and the shared texts are needed.
-async function unzip(data: Uint8Array<ArrayBuffer>, wanted: (name: string) => boolean): Promise<Map<string, string>> {
+// An .xlsx file is a zip of XML files and the pictures placed on its sheets.
+async function unzip(data: Uint8Array<ArrayBuffer>, wanted: (name: string) => boolean): Promise<Map<string, Uint8Array<ArrayBuffer>>> {
   const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
   let end = data.length - 22;
   while (end >= 0 && view.getUint32(end, true) !== 0x06054b50) end--;
   if (end < 0) throw new Error('not a zip');
-  const files = new Map<string, string>();
+  const files = new Map<string, Uint8Array<ArrayBuffer>>();
   let at = view.getUint32(end + 16, true);
   for (let n = view.getUint16(end + 10, true); n > 0; n--) {
     const method = view.getUint16(at + 10, true);
@@ -66,36 +66,78 @@ async function unzip(data: Uint8Array<ArrayBuffer>, wanted: (name: string) => bo
     const start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
     const body = data.slice(start, start + size);
     const stream = method === 0 ? new Response(body).body! : new Response(body).body!.pipeThrough(new DecompressionStream('deflate-raw'));
-    files.set(name, await new Response(stream).text());
+    files.set(name, new Uint8Array(await new Response(stream).arrayBuffer()));
   }
   return files;
 }
 
-export async function tableFromXlsx(data: Uint8Array<ArrayBuffer>): Promise<string[][]> {
-  const files = await unzip(data, (name) => name === 'xl/sharedStrings.xml' || /^xl\/worksheets\/sheet\d+\.xml$/.test(name));
-  const xml = (text: string) => new DOMParser().parseFromString(text, 'application/xml');
-  const texts = (node: Element) => Array.from(node.getElementsByTagName('t'), (t) => t.textContent ?? '').join('');
-  const shared = files.has('xl/sharedStrings.xml') ? Array.from(xml(files.get('xl/sharedStrings.xml')!).getElementsByTagName('si'), texts) : [];
-  const sheet = [...files.keys()].filter((n) => n.startsWith('xl/worksheets/')).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))[0];
+const xml = (bytes: Uint8Array) => new DOMParser().parseFromString(new TextDecoder().decode(bytes), 'application/xml');
+const byTag = (node: Document | Element, name: string) => Array.from(node.getElementsByTagNameNS('*', name));
+
+/** "../media/a.png" written in a file of `folder`, as a path inside the zip. */
+function resolvePath(folder: string, target: string) {
+  const parts = target.startsWith('/') ? [] : folder.split('/');
+  for (const piece of target.split('/')) if (piece === '..') parts.pop(); else if (piece && piece !== '.') parts.push(piece);
+  return parts.join('/');
+}
+
+/** The files a sheet or drawing points to, by relation id. */
+function relations(files: Map<string, Uint8Array>, path: string): Map<string, string> {
+  const cut = path.lastIndexOf('/');
+  const folder = path.slice(0, cut);
+  const rels = files.get(`${folder}/_rels/${path.slice(cut + 1)}.rels`);
+  return new Map(rels ? byTag(xml(rels), 'Relationship').map((r) => [r.getAttribute('Id') ?? '', resolvePath(folder, r.getAttribute('Target') ?? '')]) : []);
+}
+
+export type SheetImage = { bytes: Uint8Array<ArrayBuffer>; type: 'image/png' | 'image/jpeg' | 'image/webp' };
+/** `images` is keyed by line number, like the rows. */
+export type Sheet = { table: string[][]; images: Map<number, SheetImage[]> };
+
+export async function readXlsx(data: Uint8Array<ArrayBuffer>): Promise<Sheet> {
+  const files = await unzip(data, (name) => /^xl\/(sharedStrings\.xml|worksheets\/|drawings\/|media\/)/.test(name));
+  const texts = (node: Element) => byTag(node, 't').map((t) => t.textContent ?? '').join('');
+  const strings = files.get('xl/sharedStrings.xml');
+  const shared = strings ? byTag(xml(strings), 'si').map(texts) : [];
+  const sheet = [...files.keys()].filter((n) => /^xl\/worksheets\/sheet\d+\.xml$/.test(n)).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))[0];
   if (!sheet) throw new Error('no sheet');
   // Excel leaves empty rows out of the file: keep its row numbers so errors point at the right line.
   const table: string[][] = [];
-  for (const row of Array.from(xml(files.get(sheet)!).getElementsByTagName('row'))) {
+  for (const row of byTag(xml(files.get(sheet)!), 'row')) {
     const at = Number(row.getAttribute('r')) - 1;
     if (at >= 5000) break;
     const cells: string[] = [];
-    for (const cell of Array.from(row.getElementsByTagName('c'))) {
+    for (const cell of byTag(row, 'c')) {
       const letters = /^[A-Z]+/.exec(cell.getAttribute('r') ?? '')?.[0];
       const column = letters ? [...letters].reduce((n, l) => n * 26 + l.charCodeAt(0) - 64, 0) - 1 : cells.length;
       if (column > 50) continue;
       const type = cell.getAttribute('t');
-      const value = cell.getElementsByTagName('v')[0]?.textContent ?? '';
+      const value = byTag(cell, 'v')[0]?.textContent ?? '';
       // Long references typed as numbers can be stored as 7.7E+12.
       cells[column] = type === 's' ? shared[Number(value)] ?? '' : type === 'inlineStr' ? texts(cell) : !type && /e\+?\d+$/i.test(value) ? String(Number(value)) : value;
     }
     table[at >= 0 ? at : table.length] = Array.from(cells, (c) => c ?? '');
   }
-  return Array.from(table, (row) => row ?? []);
+
+  // Each picture belongs to the row where its top corner sits.
+  const images = new Map<number, SheetImage[]>();
+  for (const drawing of relations(files, sheet).values()) {
+    const content = /^xl\/drawings\/[^/]+\.xml$/.test(drawing) ? files.get(drawing) : undefined;
+    if (!content) continue;
+    const media = relations(files, drawing);
+    const doc = xml(content);
+    for (const anchor of [...byTag(doc, 'twoCellAnchor'), ...byTag(doc, 'oneCellAnchor')]) {
+      const from = byTag(anchor, 'from')[0];
+      const blip = byTag(anchor, 'blip')[0];
+      const path = media.get(blip?.getAttribute('r:embed') ?? '');
+      const bytes = path ? files.get(path) : undefined;
+      const extension = /\.(png|jpe?g|webp)$/i.exec(path ?? '')?.[1]?.toLowerCase();
+      if (!from || !bytes || !extension) continue;
+      const line = Number(byTag(from, 'row')[0]?.textContent) + 1;
+      const type = extension === 'png' ? 'image/png' : extension === 'webp' ? 'image/webp' : 'image/jpeg';
+      images.set(line, [...(images.get(line) ?? []), { bytes, type }]);
+    }
+  }
+  return { table: Array.from(table, (row) => row ?? []), images };
 }
 
 const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');

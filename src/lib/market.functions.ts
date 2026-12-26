@@ -1,5 +1,6 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { publicClient } from './public-client';
 import { loadMarket } from './market-query';
 
@@ -20,4 +21,15 @@ export const fetchStore = createServerFn({ method: 'GET' })
     const { data: store, error } = await client.from('vendors').select('id, name, city, verified, verified_at, phone, whatsapp, cover_url, description, avatar_url').eq('id', data.id).maybeSingle();
     if (error) { console.error('fetchStore failed', error.message); return null; }
     return store;
+  });
+
+export const fetchStoreId = createServerFn({ method: 'GET' })
+  .inputValidator((value: unknown) => z.object({ slug: z.string().max(40) }).parse(value))
+  .handler(async ({ data }) => {
+    const client = publicClient();
+    if (!client) return null;
+    // `slug` comes with migration 0023, which the generated types do not include yet.
+    const { data: store, error } = await (client as unknown as SupabaseClient).from('vendors').select('id').eq('slug', data.slug).maybeSingle();
+    if (error) { console.error('fetchStoreId failed', error.message); return null; }
+    return (store?.['id'] as string | undefined) ?? null;
   });

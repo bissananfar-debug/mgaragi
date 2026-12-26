@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useStore } from "@/lib/store";
 import { CATEGORIES } from "@/lib/data";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { logOnce } from "@/lib/shop-extras";
 import { searchCatalog } from "@/lib/catalog-search";
 import { algoliaEnabled, searchIds } from "@/lib/algolia";
@@ -47,6 +47,10 @@ function Catalog() {
     const timer = setTimeout(() => logOnce("log_search_miss", missed), 1500);
     return () => clearTimeout(timer);
   }, [missed]);
+  // Cards are added 60 at a time; a new search starts again from the top.
+  const filters = JSON.stringify(s);
+  const [more, setMore] = useState({ filters, count: 60 });
+  const shown = more.filters === filters ? more.count : 60;
   const chip = (on: boolean) => `rounded-full border px-3 py-1 text-sm ${on ? "border-primary bg-primary text-primary-foreground" : "bg-card"}`;
   return (
     <div className="mx-auto max-w-7xl px-4 py-6">
@@ -60,7 +64,8 @@ function Catalog() {
       </div>
       <p className="mt-4 text-sm text-muted-foreground">{list.length} {t("results")}{s.q ? ` · “${s.q}”` : ""}</p>
       {list.length === 0 && <div className="py-8 text-center"><p>{s.fit ? vehicle ? t("fitUnknown") : t("selectVehicle") : t("noResults")}</p><Button variant="link" onClick={() => nav({ search: { q: undefined, cat: undefined, cond: undefined, fit: undefined } })}>{t("resetFilters")}</Button></div>}
-      <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">{list.map((p) => <ProductCard key={p.id} p={p} />)}</div>
+      <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">{list.slice(0, shown).map((p) => <ProductCard key={p.id} p={p} />)}</div>
+      {list.length > shown && <div className="mt-4 text-center"><Button variant="outline" onClick={() => setMore({ filters, count: shown + 60 })}>{lang === "ar" ? "عرض المزيد" : "Voir plus"}</Button></div>}
     </div>
   );
 }
