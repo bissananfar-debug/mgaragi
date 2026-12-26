@@ -26,7 +26,7 @@ export async function vapidKeys(db: SupabaseClient): Promise<VapidKeys | null> {
 
 export async function pushToUsers(db: SupabaseClient, messages: Map<string, PushMessage>): Promise<void> {
   if (!messages.size) return;
-  const { data: subs } = await db.from('push_subscriptions').select('endpoint,user_id,p256dh,auth').in('user_id', [...messages.keys()]).limit(200);
+  const { data: subs } = await db.from('push_subscriptions').select('endpoint,user_id,p256dh,auth').in('user_id', [...messages.keys()]).limit(1000);
   if (!subs?.length) return;
   const keys = await vapidKeys(db);
   if (!keys) return;
@@ -64,4 +64,31 @@ export async function notifyNewOrder(code: string, total: number): Promise<void>
     // A notification problem must never fail an order.
     console.error('Order notification failed', error instanceof Error ? error.name : 'unknown');
   }
+}
+
+async function admins(db: SupabaseClient): Promise<string[]> {
+  const { data } = await db.from('user_roles').select('user_id').eq('role', 'admin');
+  return (data ?? []).map((a) => a['user_id'] as string);
+}
+
+export async function notifyAdminsOfRequest(part: string, city: string): Promise<void> {
+  try {
+    const db = await pushDb();
+    if (!db) return;
+    const message = { title: 'طلب قطعة ينتظر موافقتك', body: `${part} · ${city}`, url: '/admin' };
+    await pushToUsers(db, new Map((await admins(db)).map((id) => [id, message])));
+  } catch (error) {
+    console.error('Request notification failed', error instanceof Error ? error.name : 'unknown');
+  }
+}
+
+/** Verified sellers hear about a request once the admin has published it. */
+export async function notifySellersOfRequest(id: string): Promise<void> {
+  const db = await pushDb();
+  if (!db) return;
+  const { data: request } = await db.from('part_requests').select('part,vehicle,city').eq('id', id).eq('status', 'approved').maybeSingle();
+  if (!request) return;
+  const { data: stores } = await db.from('vendors').select('owner_id').eq('verified', true);
+  const message = { title: 'زبون يبحث عن قطعة', body: [request['part'], request['vehicle'], request['city']].filter(Boolean).join(' · '), url: '/vendor' };
+  await pushToUsers(db, new Map((stores ?? []).map((s) => [s['owner_id'] as string, message])));
 }

@@ -39,3 +39,14 @@ export const removePushSubscription = createServerFn({ method: 'POST' })
     await db?.from('push_subscriptions').delete().eq('endpoint', data.endpoint).eq('user_id', context.userId);
     return { ok: true };
   });
+
+export const announcePartRequest = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
+  .handler(async ({ data, context }) => {
+    const { data: isAdmin } = await context.supabase.rpc('has_role', { _user_id: context.userId, _role: 'admin' });
+    if (!isAdmin) throw new Error('forbidden');
+    const { notifySellersOfRequest } = await import('./push.server');
+    await notifySellersOfRequest(data.id);
+    return { ok: true };
+  });

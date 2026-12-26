@@ -1,3 +1,5 @@
+import { useServerFn } from "@tanstack/react-start";
+import { announcePartRequest } from "@/lib/push.functions";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, MessageCircle, Trash2 } from "lucide-react";
@@ -9,6 +11,7 @@ import { requestsDb, type FullRequest } from "@/lib/part-requests";
 export function RequestsInbox({ ar, admin = false, verified = true }: { ar: boolean; admin?: boolean; verified?: boolean }) {
   const qc = useQueryClient();
   const [error, setError] = useState("");
+  const announce = useServerFn(announcePartRequest);
   const [busy, setBusy] = useState(false);
   const { data, isLoading, isError } = useQuery({
     queryKey: ["part-requests", admin ? "admin" : "seller"],
@@ -24,6 +27,12 @@ export function RequestsInbox({ ar, admin = false, verified = true }: { ar: bool
       return (rows ?? []) as FullRequest[];
     },
   });
+
+  async function publish(id: string) {
+    await act(requestsDb().from("part_requests").update({ status: "approved" }).eq("id", id));
+    // The request is published either way; an alert that fails is not an error for the admin.
+    await announce({ data: { id } }).catch(() => undefined);
+  }
 
   async function act(work: PromiseLike<{ error: unknown }>) {
     setBusy(true);
@@ -52,7 +61,7 @@ export function RequestsInbox({ ar, admin = false, verified = true }: { ar: bool
             <p className="text-sm text-muted-foreground">{r.name} · <a href={`tel:${r.phone}`} dir="ltr" className="underline">{r.phone}</a>{admin && ` · ${state(r.status)}`}</p>
           </div>
           {whatsappHref(r.phone, "x") && <Button asChild size="sm" variant="outline"><a target="_blank" rel="noreferrer" href={whatsappHref(r.phone, `${ar ? "السلام، بخصوص طلبك في Garagi" : "Bonjour, à propos de votre demande Garagi"}: ${r.part}`)}><MessageCircle />WhatsApp</a></Button>}
-          {admin && r.status !== "approved" && <Button size="sm" disabled={busy} onClick={() => act(requestsDb().from("part_requests").update({ status: "approved" }).eq("id", r.id))}><Check />{ar ? "نشر" : "Publier"}</Button>}
+          {admin && r.status !== "approved" && <Button size="sm" disabled={busy} onClick={() => void publish(r.id)}><Check />{ar ? "نشر" : "Publier"}</Button>}
           {admin && r.status === "approved" && <Button size="sm" variant="outline" disabled={busy} onClick={() => act(requestsDb().from("part_requests").update({ status: "closed" }).eq("id", r.id))}>{ar ? "إغلاق" : "Fermer"}</Button>}
           {admin && <Button size="icon" variant="outline" disabled={busy} aria-label={ar ? "حذف الطلب" : "Supprimer"} onClick={() => { if (window.confirm(ar ? "حذف هذا الطلب نهائياً؟" : "Supprimer cette demande ?")) void act(requestsDb().from("part_requests").delete().eq("id", r.id)); }}><Trash2 /></Button>}
         </div>

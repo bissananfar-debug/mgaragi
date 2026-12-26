@@ -18,6 +18,7 @@ import { VendorVerification } from '@/components/VendorVerification';
 import { VendorContact } from '@/components/VendorContact';
 import { normalizeWhatsappNumber } from '@/lib/contact';
 import { PushToggle } from '@/components/PushToggle';
+import { BulkImport } from '@/components/BulkImport';
 import { galleryFromSpecs, productToDraft, type ProductDraft } from '@/lib/product-draft';
 
 const vendorOptions = queryOptions({
@@ -123,6 +124,10 @@ function Vendor() {
     </form> : <>
       <div className="mt-4"><StoreAvatar vendorId={data.vendor.id} name={data.vendor.name} avatarUrl={data.vendor.avatar_url} ar={ar} onSaved={refresh} /></div>
       <PushToggle ar={ar} />
+      <BulkImport ar={ar} existing={async () => data.items} onDone={refresh} add={async ({ description, warranty: _warranty, ...fields }) => {
+        const { error } = await supabase.from('products').insert({ vendor_id: data.vendor!.id, ...fields, old_price: null, fits: fields.fits.split(',').map(s => s.trim()).filter(Boolean), specs: description ? { description } : {}, active: true });
+        if (error) throw error;
+      }} />
       <VendorVerification vendor={data.vendor} ar={ar} />
       <VendorContact vendor={data.vendor} ar={ar} onSaved={refresh} />
       <VendorStats items={data.items} sales={data.sales} vendorId={data.vendor.id} ar={ar} />
