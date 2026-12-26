@@ -1,15 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { dialMax, normalizeCounters } from './counters';
+import { normalizeCounters } from './counters';
 
 describe('home counters', () => {
   it('cleans admin input', () => {
-    const c = normalizeCounters({ goals: { parts: '1500', stores: -4, sales: 'x' }, offlineSales: 12.9 });
-    expect(c.goals).toEqual({ parts: 1500, stores: 0, sellers: 0, sales: 0 });
-    expect(c.offlineSales).toBe(12);
-    expect(c.show).toBe(true);
-  });
-  it('keeps the needle inside the dial', () => {
-    expect(dialMax(40, 500)).toBe(500);
-    for (const v of [0, 3, 99, 8950, 142580]) expect(dialMax(v, 0)).toBeGreaterThan(v);
+    expect(normalizeCounters({ offlineSales: 12.9 })).toMatchObject({ show: true, offlineSales: 12, ambition: false });
+    expect(normalizeCounters({ show: false, offlineSales: -3 })).toMatchObject({ show: false, offlineSales: 0 });
+    expect(normalizeCounters({ ambition: true, targets: { parts: '5000', sales: -1 } }).targets).toEqual({ parts: 5000, stores: 0, sellers: 0, sales: 0 });
   });
 });

@@ -74,12 +74,15 @@ export function SettingsPanel({ ar }: { ar: boolean }) {
       </section>
       <section>
         <h2 className="pb-2 text-lg font-bold">{ar ? 'عدادات «سوقنا بالأرقام»' : 'Compteurs de l’accueil'}</h2>
-        <p className="mb-3 text-sm text-muted-foreground">{ar ? 'الأعداد تحسب تلقائياً من الموقع. اكتب لكل عداد هدفاً يظهر للزوار تحت الرقم (0 = بدون هدف).' : 'Les totaux sont calculés automatiquement. Fixez un objectif affiché sous chaque chiffre (0 = aucun).'}</p>
         <Row label={ar ? 'إظهار العدادات' : 'Afficher les compteurs'} checked={s.counters.show} onChange={show => setS({ ...s, counters: { ...s.counters, show } })} />
-        <div className="grid grid-cols-2 gap-3">
-          {([['sales', ar ? 'هدف عمليات الشراء' : 'Objectif achats'], ['sellers', ar ? 'هدف البائعين' : 'Objectif vendeurs'], ['stores', ar ? 'هدف المتاجر' : 'Objectif boutiques'], ['parts', ar ? 'هدف القطع' : 'Objectif pièces']] as const).map(([key, label]) => <label key={key} className="grid gap-1 text-sm font-medium">{label}<input type="number" min={0} inputMode="numeric" value={s.counters.goals[key] || ''} placeholder="0" onChange={e => setS({ ...s, counters: { ...s.counters, goals: { ...s.counters.goals, [key]: Number(e.target.value) } } })} className="rounded-md border bg-background px-3 py-2" /></label>)}
-          <label className="col-span-2 grid gap-1 text-sm font-medium">{ar ? 'مبيعات تمت فعلاً عبر الهاتف أو واتساب' : 'Ventes réelles par téléphone ou WhatsApp'}<input type="number" min={0} inputMode="numeric" value={s.counters.offlineSales || ''} placeholder="0" onChange={e => setS({ ...s, counters: { ...s.counters, offlineSales: Number(e.target.value) } })} className="rounded-md border bg-background px-3 py-2" /><span className="text-xs text-muted-foreground">{ar ? 'تضاف إلى الطلبات المسلمة، ويُكتب للزوار أنها تشمل هذه المبيعات.' : 'Ajoutées aux commandes livrées, et signalées aux visiteurs.'}</span></label>
-        </div>
+        <Row label={ar ? 'أكتب الأرقام بنفسي' : 'Saisir les chiffres moi-même'} hint={ar ? 'يصبح العنوان «طموحنا بالأرقام»' : 'Le titre devient « Nos ambitions en chiffres »'} checked={s.counters.ambition} onChange={ambition => setS({ ...s, counters: { ...s.counters, ambition } })} />
+        {s.counters.ambition ? (
+          <div className="grid grid-cols-2 gap-3 py-2">
+            {([['sales', ar ? 'عمليات الشراء' : 'Achats'], ['sellers', ar ? 'البائعون' : 'Vendeurs'], ['stores', ar ? 'المتاجر' : 'Boutiques'], ['parts', ar ? 'القطع' : 'Pièces']] as const).map(([key, label]) => <label key={key} className="grid gap-1 text-sm font-medium">{label}<input type="number" min={0} inputMode="numeric" value={s.counters.targets[key] || ''} placeholder="0" onChange={e => setS({ ...s, counters: { ...s.counters, targets: { ...s.counters.targets, [key]: Number(e.target.value) } } })} className="rounded-md border bg-background px-3 py-2" /></label>)}
+          </div>
+        ) : (
+          <label className="grid gap-1 py-2 text-sm font-medium">{ar ? 'مبيعات تمت فعلاً عبر الهاتف أو واتساب' : 'Ventes réelles par téléphone ou WhatsApp'}<input type="number" min={0} inputMode="numeric" value={s.counters.offlineSales || ''} placeholder="0" onChange={e => setS({ ...s, counters: { ...s.counters, offlineSales: Number(e.target.value) } })} className="rounded-md border bg-background px-3 py-2" /><span className="text-xs text-muted-foreground">{ar ? 'تضاف إلى الطلبات المسلمة، ويُكتب للزوار أنها تشمل هذه المبيعات.' : 'Ajoutées aux commandes livrées, et signalées aux visiteurs.'}</span></label>
+        )}
       </section>
       <Button disabled={busy} onClick={save}>{busy ? (ar ? 'جاري الحفظ…' : 'Enregistrement…') : (ar ? 'حفظ الإعدادات' : 'Enregistrer')}</Button>
       {msg && <p role="status">{msg}</p>}
