@@ -4,7 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { mad } from '@/lib/data';
 import { NEXT, STATUS_LABEL, type VendorStatus } from '@/lib/vendor-orders';
-import { orderNotices } from '@/lib/order-notice';
+import { buyerNotice, orderNotices } from '@/lib/order-notice';
 
 type Order = { id: string; code: string; total: number; city: string; buyer_name: string; phone: string; created_at: string; order_items: { id: string; vendor_id: string; name: string; qty: number; vendor_status: VendorStatus }[] };
 
@@ -38,6 +38,10 @@ export function AdminOrders({ ar }: { ar: boolean }) {
         if (rpcError) setMessage(ar ? 'تعذر تغيير الحالة (تأكد من تشغيل ملف 0018).' : 'Changement impossible (migration 0018 ?).');
         else await qc.invalidateQueries({ queryKey: ['admin-orders'] });
       }}>{ar ? a.ar : a.fr}</Button>)}
+      {(() => {
+        const href = buyerNotice({ code: o.code, buyer: o.buyer_name, phone: o.phone, part: line.name, qty: line.qty, status: line.vendor_status, store: stores.data?.find(s => s.id === line.vendor_id)?.name ?? 'Garagima', origin: window.location.origin });
+        return href ? <Button asChild size="sm" variant="outline"><a href={href} target="_blank" rel="noopener noreferrer">{ar ? 'أبلغ الزبون' : 'Prévenir le client'}</a></Button> : null;
+      })()}
     </div>)}
     <div className="mt-3 flex flex-wrap gap-2">{orderNotices(o.code, o.order_items, stores.data ?? []).map(n => n.href
       ? <Button key={n.id} asChild size="sm" variant="outline"><a href={n.href} target="_blank" rel="noopener noreferrer">{ar ? `إشعار ${n.name} عبر واتساب` : `Prévenir ${n.name} (WhatsApp)`}</a></Button>

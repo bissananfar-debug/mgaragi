@@ -15,6 +15,7 @@ import { AuthProvider } from "@/hooks/use-auth";
 import { Header, Footer } from "@/components/Shell";
 import { SupportWidget } from "@/components/SupportWidget";
 import { ImageGuard } from "@/components/ImageGuard";
+import { MobileNav } from "@/components/MobileNav";
 import { VisitTracker } from "@/components/VisitTracker";
 import { SearchTracker } from '@/components/SearchTracker';
 import appCss from "../styles.css?url";
@@ -93,7 +94,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { title: "Garagi · كراجي" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -143,6 +144,7 @@ function RootComponent() {
           <main><Outlet /></main>
           <Footer />
           <SupportWidget />
+          <MobileNav />
           <ImageGuard />
           <VisitTracker />
         <SearchTracker />

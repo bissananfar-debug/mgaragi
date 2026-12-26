@@ -10,6 +10,7 @@ import { ProductCard } from "@/components/Shell";
 import { useMarketProducts } from "@/lib/market";
 import { RequestsStrip } from "@/components/RequestsStrip";
 import { RentalRoad } from "@/components/RentalRoad";
+import { MarketCounters } from "@/components/MarketCounters";
 import { FeaturedStores } from "@/components/FeaturedStores";
 
 export const Route = createFileRoute("/")({
@@ -40,11 +41,11 @@ function Home() {
       <section className="relative isolate overflow-hidden bg-foreground">
         <img key={vehicleType} src={vehicleType === 'car' ? carPhoto : motoPhoto} alt={vehicleType === 'car' ? 'Voiture dans un garage marocain' : 'Motos dans un atelier marocain'} fetchPriority="high" width={1774} height={887} className="garagi-scene absolute inset-0 h-full w-full object-cover" />
         <div className="garagi-shade absolute inset-0" />
-        <div className="relative mx-auto flex min-h-[390px] max-w-7xl flex-col justify-center px-5 py-10 text-background sm:min-h-[430px] sm:px-8">
+        <div className="relative mx-auto flex min-h-[290px] max-w-7xl flex-col justify-center px-5 py-6 text-background sm:min-h-[430px] sm:px-8 sm:py-10">
           <p className="mb-3 text-xs font-bold uppercase text-accent">Auto & Moto · Maroc</p>
-          <h1 className="font-display text-5xl font-extrabold sm:text-6xl">Garagi <span className="block text-3xl text-accent">كراجي</span></h1>
-          <p className="mt-4 max-w-md text-lg">{lang === 'ar' ? 'القطعة اللي خاصّك، لكراجك.' : 'La bonne pièce. Pour votre garage.'}</p>
-          <div className="mt-6 flex w-fit gap-2" role="group" aria-label={lang === 'ar' ? 'نوع المركبة' : 'Type de véhicule'}>
+          <h1 className="font-display text-4xl font-extrabold sm:text-6xl">Garagi <span className="block text-2xl sm:text-3xl text-accent">كراجي</span></h1>
+          <p className="mt-2 max-w-md text-base sm:mt-4 sm:text-lg">{lang === 'ar' ? 'القطعة اللي خاصّك، لكراجك.' : 'La bonne pièce. Pour votre garage.'}</p>
+          <div className="mt-4 flex w-fit gap-2 sm:mt-6" role="group" aria-label={lang === 'ar' ? 'نوع المركبة' : 'Type de véhicule'}>
             <Button size="lg" variant={vehicleType === 'car' ? 'default' : 'outline'} className={vehicleType === 'car' ? 'bg-accent text-accent-foreground' : 'bg-background text-foreground'} onClick={() => setVehicleType('car')} aria-pressed={vehicleType === 'car'}><Car />{lang === 'ar' ? 'سيارات' : 'Voitures'}</Button>
             <Button size="lg" variant={vehicleType === 'moto' ? 'default' : 'outline'} className={vehicleType === 'moto' ? 'bg-accent text-accent-foreground' : 'bg-background text-foreground'} onClick={() => setVehicleType('moto')} aria-pressed={vehicleType === 'moto'}><Bike />{lang === 'ar' ? 'دراجات نارية' : 'Motos'}</Button>
           </div>
@@ -55,7 +56,7 @@ function Home() {
       <div className="mx-auto max-w-7xl px-4">
         <div className="grid grid-cols-3 gap-2 border-b py-4 text-xs sm:text-sm">
           {[{ I: Banknote, l: t("cod") }, { I: Truck, l: "24-72h" }, { I: ShieldCheck, l: t("verified") }].map(({ I, l }) => (
-            <div key={l} className="flex items-center justify-center gap-2 p-2 font-semibold"><I className="size-4 shrink-0 text-primary" />{l}</div>
+            <div key={l} className="flex flex-col items-center justify-center gap-1 p-1 text-center font-semibold sm:flex-row sm:gap-2 sm:p-2"><I className="size-7 shrink-0 text-primary sm:size-5" />{l}</div>
           ))}
         </div>
 
@@ -73,11 +74,13 @@ function Home() {
 
         <FeaturedStores />
 
+        <MarketCounters />
+
         <h2 className="font-display mt-8 text-xl font-bold">{t("categories")}</h2>
         <div className="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-6">
           {CATEGORIES.map((c) => { const I = ICONS[c.icon]; return (
-            <Link key={c.id} to="/catalog" search={{ cat: c.id }} className="flex flex-col items-center gap-2 rounded-xl border bg-card p-4 text-center text-sm font-semibold transition hover:border-primary hover:shadow">
-              <span className="grid size-12 place-items-center rounded-full bg-secondary"><I className="size-6 text-primary" /></span>{c[lang]}
+            <Link key={c.id} to="/catalog" search={{ cat: c.id }} className="flex flex-col items-center gap-2 rounded-xl border bg-card p-3 text-center text-sm sm:p-4 font-semibold transition hover:border-primary hover:shadow">
+              <span className="grid size-14 place-items-center rounded-full bg-secondary sm:size-12"><I className="size-8 sm:size-6 text-primary" /></span>{c[lang]}
             </Link>); })}
         </div>
 

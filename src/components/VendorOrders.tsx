@@ -1,12 +1,14 @@
 import { useState } from 'react';
+import { MessageCircle } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { mad } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import { InvoicePanel } from '@/components/InvoicePanel';
+import { buyerNotice } from '@/lib/order-notice';
 import { NEXT, STATUS_LABEL, vendorOrdersOptions, type VendorLine, type VendorStatus } from '@/lib/vendor-orders';
 
-export function VendorOrders({ vendorId, ar }: { vendorId: string; ar: boolean }) {
+export function VendorOrders({ vendorId, storeName, ar }: { vendorId: string; storeName: string; ar: boolean }) {
   const qc = useQueryClient();
   const { data, isLoading, error } = useQuery(vendorOrdersOptions(vendorId));
   const [filter, setFilter] = useState<VendorStatus | 'all'>('pending');
@@ -36,6 +38,7 @@ export function VendorOrders({ vendorId, ar }: { vendorId: string; ar: boolean }
     <div className="grid gap-3">{shown.map(line => {
       const o = line.orders; const ret = data.returns.get(line.order_id);
       const actions = NEXT[line.vendor_status].filter(a => a.to !== 'returned' || ret);
+      const tell = o ? buyerNotice({ code: o.code, buyer: o.buyer_name, phone: o.phone, part: line.name, qty: line.qty, status: line.vendor_status, carrier: o.carrier, store: storeName, origin: window.location.origin }) : '';
       return <article key={line.id} className="rounded-xl border p-4">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div><p className="font-semibold">{line.name} <span className="font-mono text-xs text-muted-foreground">{line.oem}</span></p><p className="text-sm text-muted-foreground">{line.qty} × {mad(Number(line.unit_price))} = <b>{mad(line.qty * Number(line.unit_price))}</b></p></div>
@@ -45,6 +48,7 @@ export function VendorOrders({ vendorId, ar }: { vendorId: string; ar: boolean }
         {ret && <p className="mt-2 rounded-md bg-destructive/10 p-2 text-sm">{ar ? 'طلب إرجاع من الزبون: ' : 'Retour demandé : '}{ret.reason}{ret.details ? ` — ${ret.details}` : ''}</p>}
         {['accepted', 'shipped', 'delivered'].includes(line.vendor_status) && <div className="mt-3"><Button size="sm" variant="outline" aria-expanded={invoiceOrder === line.order_id} onClick={() => setInvoiceOrder(invoiceOrder === line.order_id ? '' : line.order_id)}>{ar ? 'الفاتورة' : 'Facture'}</Button></div>}
         {invoiceOrder === line.order_id && <InvoicePanel orderId={line.order_id} ar={ar} />}
+        {tell && <Button asChild size="sm" variant="outline" className="mt-3 border-green-600 text-green-800"><a href={tell} target="_blank" rel="noopener noreferrer"><MessageCircle />{ar ? 'أبلغ الزبون عبر واتساب' : 'Prévenir le client (WhatsApp)'}</a></Button>}
         {!!actions.length && <div className="mt-3 flex flex-wrap gap-2">{actions.map(a => <Button key={a.to} size="sm" variant={a.danger ? 'outline' : 'default'} disabled={busy === line.id} onClick={() => change(line, a.to)}>{ar ? a.ar : a.fr}</Button>)}</div>}
       </article>;
     })}</div>

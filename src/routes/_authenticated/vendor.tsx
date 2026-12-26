@@ -138,7 +138,7 @@ function Vendor() {
       <VendorStats items={data.items} sales={data.sales} vendorId={data.vendor.id} ar={ar} />
       {!data.vendor.whatsapp && <p className="mt-4 rounded-xl border-2 border-green-600 bg-green-50 p-3 text-sm font-semibold text-green-900">{ar ? 'أضف رقم واتساب المتجر أعلاه: الزبائن المغاربة يراسلون قبل الشراء.' : 'Ajoutez le WhatsApp de la boutique : vos clients écrivent avant d’acheter.'}</p>}
       <VendorTabs tab={tab} onChange={setTab} vendorId={data.vendor.id} ar={ar} />
-      {tab === 'orders' && <VendorOrders vendorId={data.vendor.id} ar={ar} />}
+      {tab === 'orders' && <VendorOrders vendorId={data.vendor.id} storeName={data.vendor.name} ar={ar} />}
       {tab === 'requests' && <RequestsInbox ar={ar} verified={Boolean(data.vendor.verified)} />}
       {tab === 'insights' && <VendorInsights ar={ar} />}
       {tab === 'finance' && <VendorFinance vendorId={data.vendor.id} costs={costs} ar={ar} />}

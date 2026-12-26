@@ -153,6 +153,12 @@
   }
 }
 
+/* Phones: fields are tall enough for a finger, and 16px text stops iOS from zooming in on focus. */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select { min-height: 44px; font-size: 16px; }
+  textarea { font-size: 16px; }
+}
+
 body { font-family: var(--font-sans); font-weight: 500; -webkit-font-smoothing: antialiased; }
 [dir="rtl"] body, [dir="rtl"] { font-family: "Cairo", var(--font-sans); }
 label, th, dt { font-weight: 600; }

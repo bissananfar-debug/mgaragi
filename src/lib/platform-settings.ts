@@ -1,6 +1,7 @@
 import { queryOptions } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { safeExternalUrl } from '@/lib/contact';
+import { DEFAULT_COUNTERS, normalizeCounters, type CounterSettings } from '@/lib/counters';
 
 export type CarrierRate = { base: number; perItem: number };
 export const CARRIERS = [
@@ -56,6 +57,7 @@ export type PlatformSettings = {
   rentals: Rental[];
   /** Store ids shown on the home page, chosen by the admin. */
   featuredStores: string[];
+  counters: CounterSettings;
 };
 
 export const MAX_FEATURED = 12;
@@ -69,6 +71,7 @@ export const DEFAULT_SETTINGS: PlatformSettings = {
   social: { facebook: '', instagram: '', tiktok: '', youtube: '' },
   rentals: [],
   featuredStores: [],
+  counters: DEFAULT_COUNTERS,
 };
 
 export function normalizeSettings(raw: unknown): PlatformSettings {
@@ -92,6 +95,7 @@ export function normalizeSettings(raw: unknown): PlatformSettings {
     },
     rentals: normalizeRentals(r.rentals),
     featuredStores: Array.isArray(r.featuredStores) ? [...new Set(r.featuredStores.filter(x => typeof x === 'string' && x.length > 0 && x.length <= 60))].slice(0, MAX_FEATURED) : [],
+    counters: normalizeCounters(r.counters),
   };
 }
 

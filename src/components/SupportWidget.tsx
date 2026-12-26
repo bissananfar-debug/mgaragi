@@ -64,10 +64,10 @@ export function SupportWidget() {
   const field = 'w-full rounded-md border bg-background p-2 text-sm';
   return <>
     <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} aria-label={ar ? 'المساعدة والدعم' : 'Aide et support'}
-      className="fixed bottom-4 end-4 z-50 grid print:hidden size-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg">
+      className="fixed bottom-20 end-3 z-50 grid print:hidden size-12 md:bottom-4 md:end-4 md:size-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg">
       {open ? <X /> : <MessageCircle />}
     </button>
-    {open && <section data-no-print role="dialog" aria-label={ar ? 'المساعدة والدعم' : 'Aide et support'} className="fixed bottom-20 end-4 z-50 flex h-[min(34rem,calc(100dvh-7rem))] w-[min(22rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border bg-card shadow-2xl">
+    {open && <section data-no-print role="dialog" aria-label={ar ? 'المساعدة والدعم' : 'Aide et support'} className="fixed bottom-36 end-4 z-50 flex h-[min(34rem,calc(100dvh-10rem))] md:bottom-20 md:h-[min(34rem,calc(100dvh-7rem))] w-[min(22rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border bg-card shadow-2xl">
       <header className="bg-primary p-4 text-primary-foreground"><h2 className="font-display text-lg font-bold">{ar ? 'المساعدة والدعم' : 'Aide et support'}</h2><p className="text-xs opacity-90">{ar ? 'فريق كراجي يرد عليك في أقرب وقت' : "L'équipe Garagi vous répond au plus vite"}</p></header>
       <div className="flex border-b text-sm font-semibold" role="tablist">
         {(['faq', 'chat'] as const).map(v => <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)} className={`flex-1 p-3 ${view === v ? 'border-b-2 border-primary text-primary' : 'text-muted-foreground'}`}>{v === 'faq' ? (ar ? 'أسئلة شائعة' : 'Questions fréquentes') : (ar ? 'راسل الإدارة' : 'Écrire à Garagi')}</button>)}
