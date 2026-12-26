@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { AlertTriangle, Ban, Banknote, CheckCircle2, ClipboardList, Eye, EyeOff, Megaphone, Package, PackageCheck, Pencil, RotateCcw, Save, Search, ShoppingBag, Wallet } from 'lucide-react';
+import { AlertTriangle, Ban, Banknote, CheckCircle2, ClipboardList, Eye, EyeOff, Megaphone, Package, PackageCheck, Pencil, RotateCcw, Save, Search, ShoppingBag, TrendingUp, Wallet } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { mad, type Product } from '@/lib/data';
 import { marketPosition } from '@/lib/price-compare';
@@ -8,7 +8,7 @@ import { isValidOem } from '@/lib/oem';
 import { thumbUrl } from '@/lib/thumbs';
 import { vendorOrdersOptions } from '@/lib/vendor-orders';
 
-export type VendorTab = 'stock' | 'orders' | 'finance' | 'requests';
+export type VendorTab = 'stock' | 'orders' | 'finance' | 'requests' | 'insights';
 export type StockItem = { id: string; vendor_id: string; name_fr: string; name_ar: string | null; oem: string; price: number; old_price: number | null; stock: number; active: boolean; image_url: string | null };
 export type StockState = 'out' | 'low' | 'ok';
 export const stockState = (stock: number): StockState => (stock < 1 ? 'out' : stock <= 2 ? 'low' : 'ok');
@@ -37,8 +37,9 @@ export function VendorTabs({ tab, onChange, vendorId, ar }: { tab: VendorTab; on
     ['orders', ar ? 'الطلبات' : 'Commandes', ClipboardList, 'bg-violet-600 border-violet-600', 'text-violet-600'],
     ['finance', ar ? 'المالية' : 'Finances', Wallet, 'bg-emerald-600 border-emerald-600', 'text-emerald-600'],
     ['requests', ar ? 'طلبات الزبائن' : 'Demandes', Megaphone, 'bg-orange-500 border-orange-500', 'text-orange-500'],
+    ['insights', ar ? 'الأكثر طلباً' : 'Tendances', TrendingUp, 'bg-sky-600 border-sky-600', 'text-sky-600'],
   ] as const;
-  return <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4" role="tablist">{tabs.map(([key, label, I, active, color]) => <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => onChange(key)} className={`flex items-center justify-center gap-2 rounded-xl border-2 p-3 text-sm font-bold transition ${tab === key ? `${active} text-white shadow-md` : 'bg-card hover:shadow'}`}>
+  return <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-5" role="tablist">{tabs.map(([key, label, I, active, color]) => <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => onChange(key)} className={`flex items-center justify-center gap-2 rounded-xl border-2 p-3 text-sm font-bold transition ${tab === key ? `${active} text-white shadow-md` : 'bg-card hover:shadow'}`}>
     <I className={`size-5 ${tab === key ? '' : color}`} />{label}
     {key === 'orders' && pending > 0 && <span className="rounded-full bg-destructive px-2 text-xs text-destructive-foreground">{pending}</span>}
   </button>)}</div>;

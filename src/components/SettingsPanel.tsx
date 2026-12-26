@@ -24,7 +24,11 @@ export function SettingsPanel({ ar }: { ar: boolean }) {
     setBusy(true);
     setMsg('');
     const next = normalizeSettings(s);
-    const { error } = await supabase.from('platform_settings').update({ settings: next, updated_at: new Date().toISOString() }).eq('id', 'main');
+    // Keys managed elsewhere (featured stores, automatic social posts) must survive this save.
+    const { data: row, error: readError } = await supabase.from('platform_settings').select('settings').eq('id', 'main').maybeSingle();
+    const current = (row?.settings ?? {}) as Record<string, unknown>;
+    const merged = { ...current, ...next, featuredStores: normalizeSettings(current).featuredStores };
+    const { error } = readError ? { error: readError } : await supabase.from('platform_settings').update({ settings: merged as never, updated_at: new Date().toISOString() }).eq('id', 'main');
     setBusy(false);
     setS(next);
     setMsg(error ? (ar ? 'تعذر الحفظ' : 'Enregistrement impossible') : (ar ? 'تم الحفظ' : 'Enregistré'));

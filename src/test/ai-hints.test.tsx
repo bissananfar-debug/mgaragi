@@ -22,13 +22,13 @@ describe('AI hints', () => {
     expect(screen.queryByText(/04E 115 561/)).toBeNull();
     expect(screen.getByText(/40 – 90 MAD/)).toBeTruthy();
   });
-  it('renders nothing without usable suggestions', () => {
-    const { container } = render(<AiHints hints={{ oem_suggestions: [], price_estimate: null }} currentOem="" ar onOem={vi.fn()} onPrice={vi.fn()} />);
-    expect(container.firstChild).toBeNull();
+  it('says so when no reference was recognised', () => {
+    render(<AiHints hints={{ oem_suggestions: [], price_estimate: null }} currentOem="" ar={false} onOem={vi.fn()} onPrice={vi.fn()} />);
+    expect(screen.getByText(/Aucune référence reconnue/)).toBeTruthy();
   });
-  it('still accepts analyses that have no suggestions yet', () => {
+  it('drops an unusable suggestion instead of failing the whole analysis', () => {
     const base = { name_fr: 'Filtre', name_ar: null, brand: null, oem: null, category: null, condition: null, vehicle_type: null, description: null, fits: null, notes: 'x' };
     expect(photoAnalysisSchema.parse(base)).toMatchObject({ oem_suggestions: [], price_estimate: null });
-    expect(() => photoAnalysisSchema.parse({ ...base, oem_suggestions: [{ oem: 'AB', confidence: 'high', basis: '' }] })).toThrow();
+    expect(photoAnalysisSchema.parse({ ...base, oem_suggestions: [{ oem: 'AB', confidence: 'high', basis: '' }] }).oem_suggestions).toEqual([]);
   });
 });

@@ -8,6 +8,7 @@ import { StoreEditor } from "@/components/StoreEditor";
 import { StoreHandover } from "@/components/StoreHandover";
 import { useServerFn } from "@tanstack/react-start";
 import { listStoreLogins } from "@/lib/store-handover.functions";
+import { FeatureStoreButton } from "@/components/FeatureStoreButton";
 
 const adminVendorsOptions = queryOptions({
   queryKey: ["admin-vendors"],
@@ -82,6 +83,7 @@ export function AdminVendors({ ar }: { ar: boolean }) {
       </div>
 
       <h2 className="mt-8 text-lg font-bold">{ar ? "التجار" : "Vendeurs"}</h2>
+      <p className="mt-1 text-sm text-muted-foreground">{ar ? "زر «إضافة لأفضل التجار» يعرض المتجر في الصفحة الرئيسية (12 متجراً على الأكثر)." : "« Mettre en avant » affiche la boutique sur la page d’accueil (12 maximum)."}</p>
       <input type="search" className="mt-3 w-full rounded-md border bg-background px-3 py-2.5 text-sm" value={find} onChange={(e) => setFind(e.target.value)} aria-label={ar ? "بحث عن متجر" : "Rechercher une boutique"} placeholder={ar ? "ابحث بالاسم أو الهاتف أو المدينة" : "Nom, téléphone ou ville"} />
       <div className="divide-y">
         {data.vendors.filter((v) => matchesStore(v, find)).map((v) => (
@@ -92,6 +94,7 @@ export function AdminVendors({ ar }: { ar: boolean }) {
               <p className="text-sm text-muted-foreground">{v.city}{(v.phone || v.whatsapp) && <> · <span dir="ltr">{v.phone || v.whatsapp}</span></>}{v.managed_by_admin ? (ar ? " · متجر تديره الإدارة" : " · Géré par l’admin") : ""}{v.verified && v.verified_at ? ` · ${date(v.verified_at)}` : ""}</p>
             </div>
             {v.verified && <Button disabled={busy} variant="outline" onClick={() => { if (confirm(ar ? "سحب التوثيق؟" : "Retirer le badge vérifié ?")) void run(() => supabase.rpc("revoke_vendor_verification", { _vendor_id: v.id }), ar ? "تم سحب التوثيق" : "Badge retiré"); }}><ShieldOff />{ar ? "سحب التوثيق" : "Retirer"}</Button>}
+            <FeatureStoreButton storeId={v.id} ar={ar} onError={setMsg} />
             <Button variant="outline" onClick={() => setEditing(editing === v.id ? "" : v.id)}>{ar ? "تعديل البيانات" : "Modifier"}</Button>
             {v.managed_by_admin && <Button variant="outline" onClick={() => setAccess(access === v.id ? "" : v.id)}>{ar ? "تسليم المتجر لصاحبه" : "Remettre au propriétaire"}</Button>}
             {logins[v.id] && <Button variant="outline" onClick={() => setAccess(access === v.id ? "" : v.id)}>{ar ? "كلمة سر جديدة" : "Nouveau mot de passe"}</Button>}

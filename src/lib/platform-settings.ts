@@ -54,7 +54,11 @@ export type PlatformSettings = {
   whatsapp: { enabled: boolean; number: string };
   social: SocialLinks;
   rentals: Rental[];
+  /** Store ids shown on the home page, chosen by the admin. */
+  featuredStores: string[];
 };
+
+export const MAX_FEATURED = 12;
 
 export const DEFAULT_SETTINGS: PlatformSettings = {
   payments: { cod: true, card: false, wallet: false },
@@ -64,6 +68,7 @@ export const DEFAULT_SETTINGS: PlatformSettings = {
   whatsapp: { enabled: false, number: '' },
   social: { facebook: '', instagram: '', tiktok: '', youtube: '' },
   rentals: [],
+  featuredStores: [],
 };
 
 export function normalizeSettings(raw: unknown): PlatformSettings {
@@ -86,6 +91,7 @@ export function normalizeSettings(raw: unknown): PlatformSettings {
       youtube: safeExternalUrl(r.social?.youtube),
     },
     rentals: normalizeRentals(r.rentals),
+    featuredStores: Array.isArray(r.featuredStores) ? [...new Set(r.featuredStores.filter(x => typeof x === 'string' && x.length > 0 && x.length <= 60))].slice(0, MAX_FEATURED) : [],
   };
 }
 

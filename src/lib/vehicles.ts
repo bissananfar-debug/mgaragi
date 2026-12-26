@@ -1,10 +1,11 @@
 // Vehicles commonly sold and driven in Morocco. Engine labels are selector options, not verified fitment data.
 export type VehicleType = "car" | "moto";
+import { MORE_CARS } from "./vehicles-more";
 
 const D = ["1.5 dCi 75", "1.5 dCi 90", "1.5 dCi 110", "1.5 Blue dCi 95", "1.5 Blue dCi 115"];
 const E = (...e: string[]) => e;
 
-export const CAR_CATALOG: Record<string, Record<string, string[]>> = {
+const BASE_CARS: Record<string, Record<string, string[]>> = {
   Dacia: {
     Logan: ["1.5 dCi 75", "1.6 MPI", "1.0 TCe", "1.4 MPI", "1.5 dCi 90", "1.0 SCe"],
     Sandero: ["1.5 dCi 90", "1.0 SCe", "1.0 TCe 90", "1.4 MPI", "1.5 dCi 75"],
@@ -89,6 +90,13 @@ export const CAR_CATALOG: Record<string, Record<string, string[]>> = {
   Mazda: { "Mazda 2": E("1.5"), "Mazda 3": E("1.5", "2.2 D"), "CX-5": E("2.2 D", "2.0") },
   Volvo: { XC40: E("D3", "T3"), XC60: E("D4", "B4"), XC90: E("D5") },
 };
+
+/** Alphabetical so a make is easy to find. Models listed in both sources keep the detailed engines. */
+export const CAR_CATALOG: Record<string, Record<string, string[]>> = Object.fromEntries(
+  [...new Set([...Object.keys(BASE_CARS), ...Object.keys(MORE_CARS)])]
+    .sort((a, b) => a.localeCompare(b, "fr"))
+    .map((make) => [make, { ...MORE_CARS[make], ...BASE_CARS[make] }]),
+);
 
 export const MOTO_CATALOG: Record<string, Record<string, string[]>> = {
   Yamaha: {

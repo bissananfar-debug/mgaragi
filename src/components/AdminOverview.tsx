@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { visitOptions } from '@/lib/visits';
-import { Eye, MessageCircle, Package, RotateCcw, ShoppingBag, Store, Wallet } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { Eye, MessageCircle, Package, RotateCcw, ShoppingBag, Store, Wallet } from 'lucide-react';
 import { mad } from '@/lib/data';
 
 type Data = { products: { active: boolean; stock: number }[]; vendors: { verified: boolean }[]; orders: { total: number }[]; returns: unknown[] };
@@ -11,7 +10,13 @@ export function AdminOverview({ data, ar }: { data: Data; ar: boolean }) {
     queryKey: ['admin-support-unread'], refetchInterval: 30_000, retry: false,
     queryFn: async () => { const { count } = await supabase.from('support_messages').select('id', { count: 'exact', head: true }).eq('from_admin', false).eq('read_by_admin', false); return count ?? 0; },
   });
-  const visits = useQuery({ ...visitOptions, staleTime: 30_000, refetchInterval: 60_000 });
+  const visits = useQuery({ queryKey: ['admin-visit-totals'], refetchInterval: 60_000, retry: false, queryFn: async () => {
+    // Row level security lets only the admin read these.
+    const { data: days, error } = await supabase.from('visit_days').select('day, views');
+    if (error) throw error;
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Casablanca' });
+    return { total: days.reduce((sum, d) => sum + Number(d.views), 0), today: Number(days.find((d) => d.day === today)?.views ?? 0) };
+  } });
   const cards = [
     { icon: Eye, value: visits.data ? String(visits.data.total) : '—', label: ar ? 'الزيارات' : 'Visites', hint: visits.data ? `${ar ? 'اليوم' : 'Aujourd’hui'}: ${visits.data.today}` : '', tone: 'from-slate-700 to-slate-500' },
     { icon: Package, value: String(data.products.length), label: ar ? 'القطع' : 'Pièces', hint: ar ? `${data.products.filter(p => p.stock === 0).length} نفدت` : `${data.products.filter(p => p.stock === 0).length} en rupture`, tone: 'from-blue-600 to-sky-400' },

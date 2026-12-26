@@ -1,6 +1,3 @@
-import brakes from "@/assets/brakes.jpg";
-import engine from "@/assets/engine.jpg";
-import moto from "@/assets/moto.jpg";
 import { CATALOG } from "./vehicles";
 export { CATALOG } from "./vehicles";
 
@@ -17,13 +14,6 @@ export type Fitment = { make: string; model: string; yearFrom: number; yearTo: n
 
 // `verified` is true only after the Garagi team approved the seller's ICE/RC documents.
 export type Vendor = { id: string; name: string; city: string; rating: number; reviews: number; verified: boolean; verifiedAt?: string | undefined; legalName?: string | undefined; ice?: string | undefined; phone?: string | undefined; whatsapp?: string | undefined; coverUrl?: string | undefined; avatarUrl?: string | undefined; description?: string | undefined };
-export const VENDORS: Vendor[] = [
-  { id: "v1", name: "Auto Pièces Derb Omar", city: "Casablanca", rating: 4.8, reviews: 1240, verified: false },
-  { id: "v2", name: "Casse Moulay Rachid", city: "Casablanca", rating: 4.5, reviews: 380, verified: false },
-  { id: "v3", name: "Moto Atlas Marrakech", city: "Marrakech", rating: 4.7, reviews: 612, verified: false },
-  { id: "v4", name: "Garage Pièces Fès", city: "Fès", rating: 4.1, reviews: 95, verified: false },
-];
-
 export type Product = {
   id: string; name: { fr: string; ar: string }; brand: string; oem: string; price: number; oldPrice?: number | undefined;
   condition: Condition; category: string; image: string; vendorId: string; stock: number;
@@ -44,29 +34,19 @@ export const CATEGORIES = [
   { id: "moto", fr: "Pièces Moto", ar: "قطع الدراجات", icon: "Bike" },
 ] as const;
 
-export const PRODUCTS: Product[] = [
-  { id: "p1", name: { fr: "Kit plaquettes de frein avant", ar: "طقم فرامل أمامية" }, brand: "Bosch", oem: "410608481R", price: 289, oldPrice: 349, condition: "adaptable", category: "brakes", image: brakes, vendorId: "v1", stock: 34, fits: ["Dacia|Logan", "Dacia|Sandero", "Renault|Clio"], specs: { Position: "Avant", Épaisseur: "17.5 mm", Garantie: "12 mois" } },
-  { id: "p2", name: { fr: "Disques de frein ventilés (x2)", ar: "أقراص فرامل مهواة (2)" }, brand: "Valeo", oem: "402060010R", price: 640, condition: "oem", category: "brakes", image: brakes, vendorId: "v1", stock: 12, fits: ["Dacia|Duster", "Renault|Megane"], specs: { Diamètre: "280 mm", Type: "Ventilé", Garantie: "24 mois" } },
-  { id: "p3", name: { fr: "Kit distribution + pompe à eau", ar: "طقم التوزيع + مضخة الماء" }, brand: "Gates", oem: "7701477028", price: 1190, oldPrice: 1450, condition: "adaptable", category: "engine", image: engine, vendorId: "v1", stock: 8, fits: ["Dacia|Logan", "Dacia|Sandero", "Dacia|Duster", "Renault|Clio", "Renault|Kangoo"], specs: { Moteur: "1.5 dCi K9K", Dents: "123", Garantie: "24 mois" } },
-  { id: "p4", name: { fr: "Filtre à huile", ar: "فلتر الزيت" }, brand: "Mann-Filter", oem: "8200768913", price: 65, condition: "oem", category: "engine", image: engine, vendorId: "v4", stock: 210, fits: ["Dacia|Logan", "Dacia|Sandero", "Renault|Clio", "Renault|Kangoo"], specs: { Hauteur: "79 mm", Filetage: "M20x1.5" } },
-  { id: "p5", name: { fr: "Bougies d'allumage (x4)", ar: "شمعات الإشعال (4)" }, brand: "NGK", oem: "224019048R", price: 180, condition: "oem", category: "electric", image: engine, vendorId: "v1", stock: 60, fits: ["Dacia|Logan", "Peugeot|208", "Volkswagen|Polo"], specs: { Type: "Iridium", Écartement: "0.9 mm" } },
-  { id: "p6", name: { fr: "Alternateur reconditionné", ar: "مولد كهربائي مجدد" }, brand: "Valeo", oem: "231008110R", price: 950, oldPrice: 1800, condition: "used", category: "electric", image: engine, vendorId: "v2", stock: 3, fits: ["Dacia|Duster", "Renault|Megane"], specs: { Ampérage: "110 A", État: "Testé – 6 mois garantie" } },
-  { id: "p7", name: { fr: "Kit chaîne moto 520", ar: "طقم سلسلة الدراجة 520" }, brand: "DID", oem: "5PX-W2254-00", price: 520, condition: "adaptable", category: "moto", image: moto, vendorId: "v3", stock: 18, fits: ["Yamaha|MT-07", "Honda|CBR 500R"], specs: { Pas: "520", Maillons: "108" } },
-  { id: "p8", name: { fr: "Phare avant moto LED", ar: "مصباح أمامي LED للدراجة" }, brand: "Yamaha", oem: "2DP-H4300-00", price: 410, condition: "oem", category: "moto", image: moto, vendorId: "v3", stock: 9, fits: ["Yamaha|NMAX 125", "Yamaha|YBR 125"], specs: { Tension: "12V", Type: "LED" } },
-  { id: "p9", name: { fr: "Amortisseurs avant (paire)", ar: "ممتصات الصدمات الأمامية (زوج)" }, brand: "Monroe", oem: "543023472R", price: 860, condition: "adaptable", category: "suspension", image: brakes, vendorId: "v4", stock: 14, fits: ["Dacia|Logan", "Dacia|Sandero"], specs: { Type: "Gaz", Position: "Avant" } },
-  { id: "p10", name: { fr: "Boîte de vitesses occasion", ar: "علبة سرعات مستعملة" }, brand: "Renault", oem: "JR5-130", price: 4200, oldPrice: 9500, condition: "used", category: "engine", image: engine, vendorId: "v2", stock: 1, fits: ["Dacia|Logan", "Renault|Clio"], specs: { Kilométrage: "78 000 km", État: "Certifiée – 3 mois garantie" } },
-  { id: "p11", name: { fr: "Pneu Michelin Primacy 4 195/65 R15", ar: "إطار ميشلان 195/65 R15" }, brand: "Michelin", oem: "195/65R15", price: 890, condition: "oem", category: "accessories", image: brakes, vendorId: "v1", stock: 40, fits: ["*"], specs: { Dimension: "195/65 R15", Indice: "91H" } },
-  { id: "p12", name: { fr: "Plaquettes de frein moto", ar: "فرامل الدراجة النارية" }, brand: "Brembo", oem: "1WS-W0045-00", price: 230, condition: "adaptable", category: "moto", image: moto, vendorId: "v3", stock: 25, fits: ["Yamaha|MT-07", "Yamaha|NMAX 125", "Honda|PCX 125"], specs: { Matériau: "Fritté", Position: "Avant" } },
-];
-
 export const CITIES: Record<string, string[]> = {
-  "Casablanca-Settat": ["Casablanca", "Mohammedia", "El Jadida", "Settat", "Berrechid"],
-  "Rabat-Salé-Kénitra": ["Rabat", "Salé", "Kénitra", "Témara"],
-  "Marrakech-Safi": ["Marrakech", "Safi", "Essaouira"],
-  "Fès-Meknès": ["Fès", "Meknès", "Ifrane"],
-  "Tanger-Tétouan-Al Hoceïma": ["Tanger", "Tétouan", "Al Hoceïma"],
-  "Souss-Massa": ["Agadir", "Inezgane", "Taroudant"],
-  Oriental: ["Oujda", "Nador", "Berkane"],
+  "Casablanca-Settat": ["Casablanca", "Mohammedia", "El Jadida", "Settat", "Berrechid", "Benslimane", "Bouskoura", "Médiouna", "Nouaceur", "Dar Bouazza", "Deroua", "Had Soualem", "Tit Mellil", "Aïn Harrouda", "Ben Ahmed", "El Gara", "Bouznika", "Azemmour", "Sidi Bennour", "Zemamra", "Oulad Abbou", "Loulad", "El Borouj", "Sidi Rahal"],
+  "Rabat-Salé-Kénitra": ["Rabat", "Salé", "Kénitra", "Témara", "Skhirat", "Tamesna", "Aïn El Aouda", "Khémisset", "Tiflet", "Rommani", "Sidi Kacem", "Sidi Slimane", "Sidi Yahya El Gharb", "Souk El Arbaâ", "Mechra Bel Ksiri", "Jorf El Melha", "Had Kourt", "Moulay Bousselham", "Oulmès"],
+  "Marrakech-Safi": ["Marrakech", "Safi", "Essaouira", "El Kelâa des Sraghna", "Youssoufia", "Chichaoua", "Ben Guerir", "Sidi Rahhal", "Aït Ourir", "Amizmiz", "Tahanaout", "Tamansourt", "Imintanout", "Sebt Gzoula", "Jemaâ Shaim", "Echemmaïa", "Attaouia"],
+  "Fès-Meknès": ["Fès", "Meknès", "Ifrane", "Taza", "Sefrou", "El Hajeb", "Azrou", "Moulay Yacoub", "Boulemane", "Missour", "Outat El Haj", "Taounate", "Karia Ba Mohamed", "Ghafsai", "Aïn Taoujdate", "Sebaâ Ayoun", "Boufakrane", "Moulay Idriss Zerhoun", "Bhalil", "Imouzzer Kandar", "Aknoul", "Tahla", "Oued Amlil"],
+  "Tanger-Tétouan-Al Hoceïma": ["Tanger", "Tétouan", "Al Hoceïma", "Larache", "Ksar El Kébir", "Chefchaouen", "Ouezzane", "Fnideq", "M'diq", "Martil", "Asilah", "Imzouren", "Bni Bouayach", "Targuist", "Ksar Sghir", "Gzenaya", "Oued Laou", "Bab Berred", "Jebha"],
+  "Souss-Massa": ["Agadir", "Inezgane", "Taroudant", "Aït Melloul", "Dcheira El Jihadia", "Drarga", "Tikiouine", "Biougra", "Tiznit", "Oulad Teïma", "Aourir", "Taghazout", "Massa", "Aït Baha", "Tafraout", "Oulad Berhil", "Aoulouz", "Taliouine", "Tata", "Akka", "Foum Zguid", "Temsia", "Lqliaa"],
+  "Oriental": ["Oujda", "Nador", "Berkane", "Taourirt", "Jerada", "Guercif", "Figuig", "Bouarfa", "Saïdia", "Ahfir", "Beni Drar", "Zaïo", "Selouane", "Al Aroui", "Beni Ensar", "Zeghanghane", "Driouch", "Midar", "Ben Taïeb", "Ras El Ma", "Aïn Bni Mathar", "Debdou", "El Aïoun Sidi Mellouk", "Tendrara", "Farkhana"],
+  "Béni Mellal-Khénifra": ["Béni Mellal", "Khouribga", "Khénifra", "Fquih Ben Salah", "Azilal", "Kasba Tadla", "Oued Zem", "Bejaâd", "Souk Sebt Oulad Nemma", "Demnate", "Boujniba", "Boulanouare", "Hattane", "M'rirt", "Zaouiat Cheikh", "El Ksiba", "Aghbala", "Afourar"],
+  "Drâa-Tafilalet": ["Errachidia", "Ouarzazate", "Midelt", "Zagora", "Tinghir", "Erfoud", "Rissani", "Goulmima", "Tinejdad", "Boudnib", "Rich", "Merzouga", "Kelaat M'Gouna", "Boumalne Dadès", "Agdz", "Taznakht", "Skoura", "M'hamid El Ghizlane", "Aoufous"],
+  "Guelmim-Oued Noun": ["Guelmim", "Tan-Tan", "Sidi Ifni", "Assa", "Zag", "Bouizakarne", "Mirleft", "El Ouatia", "Taghjijt"],
+  "Laâyoune-Sakia El Hamra": ["Laâyoune", "Boujdour", "Es-Semara", "Tarfaya", "El Marsa"],
+  "Dakhla-Oued Ed-Dahab": ["Dakhla", "Aousserd", "Bir Gandouz"],
 };
 
 export const GARAGES = [
@@ -78,7 +58,7 @@ export const GARAGES = [
   { id: "g6", name: "Garage Malabata", city: "Tanger", fee: 130, rating: 4.6 },
 ];
 
-export const vendorOf = (p: Product): Vendor => p.vendor ?? VENDORS.find((v) => v.id === p.vendorId) ?? { id: p.vendorId, name: "—", city: "", rating: 0, reviews: 0, verified: false };
+export const vendorOf = (p: Product): Vendor => p.vendor ?? { id: p.vendorId, name: "—", city: "", rating: 0, reviews: 0, verified: false };
 export function fitsVehicle(p: Product, v: Vehicle | null): boolean | null {
   if (!v) return null;
   if (!isValidVehicle(v)) return null;

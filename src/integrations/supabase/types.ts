@@ -556,7 +556,8 @@ export type Database = {
     }
     Functions: {
       track_visit: { Args: { _page: string; _visitor: string }; Returns: undefined }
-      get_visit_totals: { Args: Record<PropertyKey, never>; Returns: Json }
+      track_search: { Args: { _kind: string; _label: string }; Returns: undefined }
+      vendor_insights: { Args: Record<PropertyKey, never>; Returns: Json }
       vendor_issue_invoice: { Args: { _order_id: string; _vat_rate?: number }; Returns: string }
       get_invoice: { Args: { _token: string }; Returns: Json }
       vendor_mark_invoice_sent: { Args: { _invoice_id: string }; Returns: undefined }

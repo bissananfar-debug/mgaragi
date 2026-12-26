@@ -25,3 +25,5 @@ export const PHOTO_ANALYSIS_JSON_SCHEMA = {
   },
   required: ["name_fr", "name_ar", "brand", "oem", "category", "condition", "vehicle_type", "description", "fits", "notes", "oem_suggestions", "price_estimate"],
 };
+
+export const PHOTO_ESTIMATE_RULES = "oem is only a reference readable in the photos. oem_suggestion: only when no reference is readable, the most likely manufacturer reference for this exact identified part; null unless you know it for a specific vehicle and part, never a made-up or partial number. price_min_mad and price_max_mad: estimated retail price range in Moroccan dirhams (MAD) on the Moroccan spare-parts market for one unit in the visible condition; both null if the part is not identified well enough. These three values are unverified estimates and must not be repeated in other fields.";

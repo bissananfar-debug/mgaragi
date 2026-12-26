@@ -1,22 +1,27 @@
 import { RequestsInbox } from '@/components/RequestsInbox';
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, Link } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
 import { queryOptions, useSuspenseQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { Json } from '@/integrations/supabase/types';
 import { useStore } from '@/lib/store';
-import { CITIES, mad } from '@/lib/data';
+import { CITIES } from '@/lib/data';
 import { Button } from '@/components/ui/button';
-import { Plus, Save, Package, Pencil, X } from 'lucide-react';
+import { Plus, Store, X } from 'lucide-react';
+import { VendorInsights } from '@/components/VendorInsights';
 import { StoreAvatar } from '@/components/StoreAvatar';
 import { VendorOrders } from '@/components/VendorOrders';
 import { VendorFinance } from '@/components/VendorFinance';
 import { useMarketProducts } from '@/lib/market';
-import { marketPosition } from '@/lib/price-compare';
+import { VendorStats, VendorStock, VendorTabs, type VendorTab } from '@/components/VendorDashboard';
 import { PartEditor } from '@/components/PartEditor';
 import { VendorVerification } from '@/components/VendorVerification';
 import { VendorContact } from '@/components/VendorContact';
 import { normalizeWhatsappNumber } from '@/lib/contact';
+import { PushToggle } from '@/components/PushToggle';
+import { BulkImport } from '@/components/BulkImport';
+import { PhotoQueue } from '@/components/PhotoQueue';
+import { StoreCard } from '@/components/StoreCard';
 import { galleryFromSpecs, productToDraft, type ProductDraft } from '@/lib/product-draft';
 
 const vendorOptions = queryOptions({
@@ -54,7 +59,7 @@ function Vendor() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
-  const [tab, setTab] = useState<'stock' | 'orders' | 'finance' | 'requests'>('stock');
+  const [tab, setTab] = useState<VendorTab>('stock');
   const inp = 'w-full rounded-md border bg-background px-3 py-2 text-sm';
   const editingProduct = data.items.find(item => item.id === editingId);
 
@@ -82,21 +87,24 @@ function Vendor() {
 
   async function saveFullProduct(d: ProductDraft, images: string[]) {
     if (!editingProduct || !data.vendor) throw new Error('store');
-    const { description, ...fields } = d;
+    const { description, warranty, ...fields } = d;
     const existingSpecs = editingProduct.specs && typeof editingProduct.specs === 'object' && !Array.isArray(editingProduct.specs) ? editingProduct.specs as Record<string, Json> : {};
     const { error } = await supabase.from('products').update({
       ...fields,
       old_price: d.old_price > d.price ? d.old_price : null,
       fits: d.fits.split(',').map(value => value.trim()).filter(Boolean),
       image_url: images[0] ?? null,
-      specs: { ...existingSpecs, gallery: images, description },
+      specs: { ...existingSpecs, gallery: images, description, warranty },
     }).eq('id', editingProduct.id).eq('vendor_id', data.vendor.id);
     if (error) throw error;
     return editingProduct.id;
   }
 
   return <div className="mx-auto max-w-6xl px-4 py-8">
-    <h1 className="font-display text-2xl font-bold">{data.vendor?.name ?? (ar ? 'فتح متجر بائع' : 'Ouvrir ma boutique')}</h1>
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-linear-to-r from-primary via-sky-600 to-emerald-500 p-5 text-white shadow-lg">
+      <div><p className="text-xs font-bold uppercase opacity-85">{ar ? 'لوحة البائع' : 'Espace vendeur'}</p><h1 className="font-display text-2xl font-extrabold">{data.vendor?.name ?? (ar ? 'فتح متجر بائع' : 'Ouvrir ma boutique')}</h1></div>
+      {data.vendor && <Button asChild variant="secondary"><Link to="/store/$id" params={{ id: data.vendor.id }}><Store />{ar ? 'شاهد متجرك' : 'Voir ma boutique'}</Link></Button>}
+    </div>
     {message && <p role="status" className="my-3 rounded-lg bg-secondary p-3 text-sm font-semibold">{message}</p>}
     {!data.vendor ? <form className="mt-6 grid max-w-lg gap-3" onSubmit={async e => {
       e.preventDefault();
@@ -118,31 +126,27 @@ function Vendor() {
       <Button disabled={busy}>{ar ? 'فتح المتجر' : 'Créer ma boutique'}</Button>
     </form> : <>
       <div className="mt-4"><StoreAvatar vendorId={data.vendor.id} name={data.vendor.name} avatarUrl={data.vendor.avatar_url} ar={ar} onSaved={refresh} /></div>
+      <PushToggle ar={ar} />
+      <PhotoQueue ar={ar} vendorId={data.vendor.id} />
+      <BulkImport ar={ar} existing={async () => data.items} onDone={async () => { await refresh(); await qc.invalidateQueries({ queryKey: ['photo-queue'] }); }} add={async ({ description, warranty: _warranty, ...fields }, images) => {
+        const { error } = await supabase.from('products').insert({ vendor_id: data.vendor!.id, ...fields, old_price: null, fits: fields.fits.split(',').map(s => s.trim()).filter(Boolean), image_url: images[0] ?? null, specs: { ...(description ? { description } : {}), ...(images.length ? { gallery: images } : {}) }, active: true });
+        if (error) throw error;
+      }} />
       <VendorVerification vendor={data.vendor} ar={ar} />
       <VendorContact vendor={data.vendor} ar={ar} onSaved={refresh} />
-      <div className="mt-5 flex flex-wrap gap-8 border-y py-4"><span><Package className="inline size-4" /> {data.items.length} {ar ? 'قطعة' : 'produits'}</span><span>{new Set(data.sales.map(sale => sale.order_id)).size} {t('orders')}</span><span>{mad(data.sales.reduce((total, sale) => total + sale.qty * Number(sale.unit_price), 0))}</span></div>
-      <div className="mt-6 flex flex-wrap gap-2" role="tablist">{([['stock', ar ? 'المخزون' : 'Inventaire'], ['orders', ar ? 'الطلبات' : 'Commandes'], ['finance', ar ? 'المالية' : 'Finances'], ['requests', ar ? 'طلبات الزبائن' : 'Demandes']] as const).map(([key, label]) => <Button key={key} role="tab" aria-selected={tab === key} variant={tab === key ? 'default' : 'outline'} onClick={() => setTab(key)}>{label}</Button>)}</div>
+      <StoreCard store={data.vendor} ar={ar} />
+      <VendorStats items={data.items} sales={data.sales} vendorId={data.vendor.id} ar={ar} />
+      {!data.vendor.whatsapp && <p className="mt-4 rounded-xl border-2 border-green-600 bg-green-50 p-3 text-sm font-semibold text-green-900">{ar ? 'أضف رقم واتساب المتجر أعلاه: الزبائن المغاربة يراسلون قبل الشراء.' : 'Ajoutez le WhatsApp de la boutique : vos clients écrivent avant d’acheter.'}</p>}
+      <VendorTabs tab={tab} onChange={setTab} vendorId={data.vendor.id} ar={ar} />
       {tab === 'orders' && <VendorOrders vendorId={data.vendor.id} ar={ar} />}
       {tab === 'requests' && <RequestsInbox ar={ar} verified={Boolean(data.vendor.verified)} />}
+      {tab === 'insights' && <VendorInsights ar={ar} />}
       {tab === 'finance' && <VendorFinance vendorId={data.vendor.id} costs={costs} ar={ar} />}
       {tab === 'stock' && <>
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-bold">{ar ? 'المخزون' : 'Inventaire'}</h2><Button onClick={() => { setOpen(!open); setEditingId(null); }}><Plus />{ar ? 'إضافة قطعة' : 'Ajouter une pièce'}</Button></div>
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-bold">{ar ? 'المخزون' : 'Inventaire'}</h2><Button className="bg-green-600 text-white hover:bg-green-700" onClick={() => { setOpen(!open); setEditingId(null); }}><Plus />{ar ? 'إضافة قطعة' : 'Ajouter une pièce'}</Button></div>
       {open && <PartEditor vendorId={data.vendor.id} onPublished={async warning => { setOpen(false); setMessage(warning ?? (ar ? 'تم نشر القطعة.' : 'Pièce publiée.')); await refresh(); }} />}
-      {editingProduct && <div className="relative"><Button variant="ghost" size="sm" className="absolute end-3 top-3 z-10" onClick={() => setEditingId(null)}><X />{ar ? 'إلغاء' : 'Annuler'}</Button><PartEditor key={editingProduct.id} productId={editingProduct.id} vendorId={data.vendor.id} editing initialDraft={productToDraft(editingProduct)} initialImages={galleryFromSpecs(editingProduct.specs, editingProduct.image_url)} submit={saveFullProduct} onPublished={async warning => { setEditingId(null); setMessage(warning ?? (ar ? 'تم حفظ تعديلات القطعة ✓' : 'Modifications enregistrées ✓')); await refresh(); }} /></div>}
-      <div className="mt-4 overflow-x-auto rounded-xl border"><table className="w-full text-sm"><thead className="bg-secondary"><tr>{['Produit', 'OEM', 'Prix MAD', ar ? 'سعر الشراء' : "Prix d'achat", 'Stock', 'Visible', ''].map((heading, index) => <th className="p-3 text-start" key={`${heading}-${index}`}>{heading}</th>)}</tr></thead><tbody>{data.items.map(product => <tr key={product.id} className="border-b align-middle">
-        <td className="min-w-48 p-3 font-semibold">{ar ? product.name_ar || product.name_fr : product.name_fr}</td>
-        <td className="p-3 font-mono">{product.oem}</td>
-        <td className="p-3"><form className="flex items-center gap-1" onSubmit={async e => { e.preventDefault(); const form = new FormData(e.currentTarget); const price = Number(form.get('price')); const old = Number(form.get('old')); if (!(price > 0)) return; await updateProduct(product.id, { price, old_price: old > price ? old : null }); }}><input key={`old-${product.old_price}`} name="old" aria-label={`Prix avant remise ${product.name_fr}`} title={ar ? 'الثمن قبل التخفيض' : 'Prix avant remise'} placeholder={ar ? 'قبل' : 'Avant'} type="number" min="0" step="0.01" defaultValue={product.old_price ?? ''} className="w-20 rounded-md border p-2 line-through" /><input key={`price-${product.price}`} name="price" aria-label={`Prix ${product.name_fr}`} type="number" min="0.01" step="0.01" required defaultValue={Number(product.price)} className="w-20 rounded-md border p-2 font-bold" /><Button disabled={busy} size="icon" title="Enregistrer le prix" aria-label={`Enregistrer prix ${product.name_fr}`}><Save /></Button></form></td>
-        <td className="p-3 text-xs">{(() => {
-          const pos = marketPosition(marketProducts, { id: product.id, oem: product.oem, vendorId: product.vendor_id, price: Number(product.price) });
-          if (!pos) return <span className="text-muted-foreground">{ar ? 'لا منافس' : 'Aucun concurrent'}</span>;
-          return <span className={pos.diff <= 0 ? 'font-bold text-green-700' : 'font-bold text-destructive'}>{pos.diff <= 0 ? (ar ? 'الأرخص ✓' : 'Le moins cher ✓') : `+${mad(pos.diff)}`}<span className="block font-normal text-muted-foreground">{ar ? `أقل سعر ${mad(pos.lowest)} · ${pos.offers} بائع` : `Min ${mad(pos.lowest)} · ${pos.offers} vendeur(s)`}</span></span>;
-        })()}</td>
-        <td className="p-3"><form className="flex items-center gap-1" onSubmit={async e => { e.preventDefault(); await saveCost(product.id, Number(new FormData(e.currentTarget).get('cost'))); }}><input key={`cost-${costs.get(product.id)}`} name="cost" aria-label={`Prix d'achat ${product.name_fr}`} type="number" min="0" step="0.01" required defaultValue={costs.get(product.id) ?? ''} className="w-20 rounded-md border p-2" /><Button disabled={busy} size="icon" title="Enregistrer" aria-label={`Enregistrer prix d'achat ${product.name_fr}`}><Save /></Button></form></td>
-        <td className="p-3"><form className="flex gap-2" onSubmit={async e => { e.preventDefault(); const form = new FormData(e.currentTarget); await updateProduct(product.id, { stock: Number(form.get('stock')) }); }}><input key={product.stock} name="stock" aria-label={`Stock ${product.name_fr}`} type="number" min="0" step="1" required defaultValue={product.stock} className="w-20 rounded-md border p-2" /><Button disabled={busy} size="icon" title="Enregistrer le stock" aria-label={`Enregistrer ${product.name_fr}`}><Save /></Button></form></td>
-        <td className="p-3"><input aria-label={`Visible ${product.name_fr}`} type="checkbox" checked={product.active} disabled={busy} onChange={e => updateProduct(product.id, { active: e.target.checked })} /></td>
-        <td className="p-3"><Button variant="outline" size="sm" onClick={() => { setEditingId(product.id); setOpen(false); }}><Pencil />{ar ? 'تعديل كامل' : 'Modifier'}</Button></td>
-      </tr>)}</tbody></table>{!data.items.length && <p className="py-8 text-center text-muted-foreground">{ar ? 'لا توجد قطع بعد.' : 'Aucune pièce publiée.'}</p>}</div>
+      {editingProduct && <div id="part-edit" className="relative scroll-mt-52"><Button variant="ghost" size="sm" className="absolute end-3 top-3 z-10" onClick={() => setEditingId(null)}><X />{ar ? 'إلغاء' : 'Annuler'}</Button><PartEditor key={editingProduct.id} productId={editingProduct.id} vendorId={data.vendor.id} editing initialDraft={productToDraft(editingProduct)} initialImages={galleryFromSpecs(editingProduct.specs, editingProduct.image_url)} submit={saveFullProduct} onPublished={async warning => { setEditingId(null); setMessage(warning ?? (ar ? 'تم حفظ تعديلات القطعة ✓' : 'Modifications enregistrées ✓')); await refresh(); }} /></div>}
+      <VendorStock items={data.items} costs={costs} market={marketProducts} busy={busy} ar={ar} onUpdate={updateProduct} onCost={saveCost} onEdit={id => { setEditingId(id); setOpen(false); requestAnimationFrame(() => document.getElementById('part-edit')?.scrollIntoView({ behavior: 'smooth' })); }} />
       </>}
     </>}
   </div>;
