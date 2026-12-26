@@ -15,7 +15,7 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Garagi · كراجي — Pièces auto & moto au Maroc" },
-      { name: "description", content: "Marketplace multi-vendeurs de pièces auto et moto au Maroc : neuf d'origine, adaptable et occasion. Paiement à la livraison." },
+      { name: "description", content: "Marketplace multi-vendeurs de pièces auto et moto au Maroc : neuf d'origine, adaptable et occasion certifiée. Paiement à la livraison." },
       { property: "og:title", content: "Garagi · كراجي — Pièces auto & moto au Maroc" },
       { property: "og:description", content: "Trouvez la pièce compatible avec votre véhicule, livrée partout au Maroc." },
       { property: "og:type", content: "website" },
@@ -62,11 +62,6 @@ function Home() {
 
         <Link to="/parts" search={{}} className="mt-6 flex items-center justify-between gap-3 rounded-xl border bg-secondary p-4 font-bold hover:border-primary">
           <span className="flex items-center gap-2"><Wrench className="size-5 text-primary" />{lang === 'ar' ? 'شجرة قطع الغيار: اختر سيارتك ثم القسم والقطعة' : 'Arbre des pièces : véhicule, système, pièce'}</span>
-          <ArrowUpRight className="size-5 shrink-0" />
-        </Link>
-
-        <Link to="/import" className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-primary p-4 font-bold text-primary-foreground">
-          <span className="flex items-center gap-2"><Truck className="size-5" />{lang === 'ar' ? 'القطعة غير متوفرة؟ اطلبها من الخارج' : 'Pièce introuvable ? Commandez-la de l’étranger'}</span>
           <ArrowUpRight className="size-5 shrink-0" />
         </Link>
 

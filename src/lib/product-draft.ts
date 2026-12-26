@@ -1,12 +1,10 @@
 import { z } from 'zod';
-import { isValidOem } from './oem';
-import { WARRANTY_MONTHS } from './warranty';
 
 export const productDraftSchema = z.object({
   name_fr: z.string().trim().min(2).max(160),
   name_ar: z.string().trim().max(160),
   brand: z.string().trim().min(1).max(80),
-  oem: z.string().trim().max(100).refine(isValidOem, 'oem'),
+  oem: z.string().trim().min(1).max(100),
   condition: z.enum(['oem', 'adaptable', 'used']),
   category: z.enum(['engine', 'brakes', 'electric', 'suspension', 'accessories', 'moto']),
   price: z.coerce.number().positive(),
@@ -15,10 +13,9 @@ export const productDraftSchema = z.object({
   vehicle_type: z.enum(['car', 'moto']),
   fits: z.string().max(2000),
   description: z.string().trim().max(3000).default(''),
-  warranty: z.enum(['', ...WARRANTY_MONTHS]).default(''),
 });
 export type ProductDraft = z.infer<typeof productDraftSchema>;
-export const emptyDraft: ProductDraft = { name_fr: '', name_ar: '', brand: '', oem: '', condition: 'adaptable', category: 'engine', price: 0, old_price: 0, stock: 1, vehicle_type: 'car', fits: '', description: '', warranty: '' };
+export const emptyDraft: ProductDraft = { name_fr: '', name_ar: '', brand: '', oem: '', condition: 'adaptable', category: 'engine', price: 0, old_price: 0, stock: 1, vehicle_type: 'car', fits: '', description: '' };
 
 export const photoAnalysisSchema = z.object({
   name_fr: z.string().nullable(), name_ar: z.string().nullable(), brand: z.string().nullable(),
@@ -28,22 +25,10 @@ export const photoAnalysisSchema = z.object({
   description: z.string().nullable(),
   fits: z.string().nullable(),
   notes: z.string(),
-  // Unverified AI estimates: shown to the seller, never copied into the draft automatically.
-  oem_suggestion: z.string().nullable().optional(),
-  price_min_mad: z.number().nullable().optional(),
-  price_max_mad: z.number().nullable().optional(),
+  // Suggestions only: never copied into the OEM or price fields without the seller choosing them.
+  oem_suggestions: z.array(z.object({ oem: z.string().trim().min(3).max(40), confidence: z.enum(['low', 'medium', 'high']), basis: z.string().max(200) })).max(3).default([]),
+  price_estimate: z.object({ low: z.number().positive(), high: z.number().positive(), confidence: z.enum(['low', 'medium', 'high']), basis: z.string().max(200) }).nullable().default(null),
 }).strict();
-
-export type PhotoEstimate = { oem: string | null; price: { min: number; max: number } | null };
-export function photoEstimate(suggestions: z.infer<typeof photoAnalysisSchema>): PhotoEstimate {
-  const oem = suggestions.oem_suggestion?.trim() ?? '';
-  const min = Math.round(suggestions.price_min_mad ?? 0); const max = Math.round(suggestions.price_max_mad ?? 0);
-  return {
-    // A reference read on the part always wins over a guessed one.
-    oem: !isValidOem(suggestions.oem) && oem.length <= 100 && isValidOem(oem) ? oem : null,
-    price: min > 0 && max >= min && max <= 1_000_000 ? { min, max } : null,
-  };
-}
 export function applyPhotoSuggestions(draft: ProductDraft, suggestions: z.infer<typeof photoAnalysisSchema>): ProductDraft {
   return { ...draft, name_fr: suggestions.name_fr || draft.name_fr, name_ar: suggestions.name_ar || draft.name_ar,
     brand: suggestions.brand || draft.brand, oem: suggestions.oem || draft.oem,
@@ -78,6 +63,5 @@ export function productToDraft(product: StoredProduct): ProductDraft {
     vehicle_type: product.vehicle_type,
     fits: product.fits.join(', '),
     description: typeof specs['description'] === 'string' ? specs['description'] : '',
-    warranty: (WARRANTY_MONTHS as readonly unknown[]).includes(specs['warranty']) ? specs['warranty'] : '',
   });
 }

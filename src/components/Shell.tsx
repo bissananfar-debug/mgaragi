@@ -10,16 +10,12 @@ import { Car, Search, ShoppingCart, User, Store, X, CheckCircle2, XCircle, Star,
 import { settingsOptions, SOCIAL_NETWORKS } from "@/lib/platform-settings";
 import { Button } from "@/components/ui/button";
 import { useStore } from "@/lib/store";
-import { LEGAL_LINKS } from "@/lib/legal";
-import { isValidOem } from "@/lib/oem";
-import { thumbUrl } from "@/lib/thumbs";
 import { CATALOG, YEARS, fitsVehicle, isValidVehicle, mad, vendorOf, type Product } from "@/lib/data";
 import { VEHICLE_CATALOG } from "@/lib/vehicles";
 import logoUrl from "@/assets/garagi-official-logo.jpg";
 import markUrl from "@/assets/garagi-mark.png";
 import { AppInstall } from "@/components/AppInstall";
-import { visitOptions } from "@/lib/visits";
-import { FavoriteButton } from "@/components/FavoriteButton";
+import { VisitCounter } from "@/components/VisitCounter";
 const logo = logoUrl;
 const mark = markUrl;
 
@@ -128,12 +124,10 @@ export function FitBadge({ p }: { p: Product }) {
   );
 }
 
-// "Verified used" is only claimed when the seller's store has been verified.
-export function ConditionTag({ c, verified }: { c: Product["condition"]; verified?: boolean }) {
-  const { t, lang } = useStore();
-  const label = c === "used" && verified ? (lang === "ar" ? "مستعمل موثوق" : "Occasion vérifiée") : t(c);
+export function ConditionTag({ c }: { c: Product["condition"] }) {
+  const { t } = useStore();
   const cls = c === "oem" ? "bg-primary text-primary-foreground" : c === "used" ? "bg-foreground text-background" : "bg-accent text-accent-foreground";
-  return <span className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${cls}`}>{label}</span>;
+  return <span className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${cls}`}>{t(c)}</span>;
 }
 
 export function ProductCard({ p }: { p: Product }) {
@@ -142,17 +136,13 @@ export function ProductCard({ p }: { p: Product }) {
   const off = p.oldPrice ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
   return (
     <div className="group flex flex-col overflow-hidden rounded-xl border bg-card transition hover:shadow-lg">
-      <div className="relative">
       <Link to="/product/$id" params={{ id: p.id }} className="relative block aspect-square overflow-hidden bg-muted">
-        <img src={thumbUrl(p.image)} alt={p.name[lang]} loading="lazy" decoding="async" width={360} height={360} onError={(e) => { if (e.currentTarget.getAttribute("src") !== p.image) e.currentTarget.src = p.image; }} className={`size-full object-cover transition group-hover:scale-105 ${p.stock < 1 ? "opacity-60 grayscale" : ""}`} />
-        {p.stock < 1 && <span className="absolute inset-x-0 bottom-0 bg-destructive py-1 text-center text-xs font-bold text-destructive-foreground">{lang === "ar" ? "غير متوفر" : "Indisponible"}</span>}
-        <div className="absolute start-2 top-2"><ConditionTag c={p.condition} verified={v.verified} /></div>
+        <img src={p.image} alt={p.name[lang]} loading="lazy" width={816} height={816} className="size-full object-cover transition group-hover:scale-105" />
+        <div className="absolute start-2 top-2"><ConditionTag c={p.condition} /></div>
         {off > 0 && <span className="absolute end-2 top-2 rounded bg-destructive px-1.5 py-0.5 text-xs font-bold text-destructive-foreground">-{off}%</span>}
       </Link>
-      <FavoriteButton id={p.id} className="absolute bottom-2 end-2 rounded-full bg-card/90 p-1.5 shadow" />
-      </div>
       <div className="flex flex-1 flex-col gap-1.5 p-3">
-        <div className="text-[11px] font-semibold uppercase text-muted-foreground">{p.brand}{isValidOem(p.oem) && ` · OEM ${p.oem}`}</div>
+        <div className="text-[11px] font-semibold uppercase text-muted-foreground">{p.brand} · OEM {p.oem}</div>
         <Link to="/product/$id" params={{ id: p.id }} className="line-clamp-2 text-sm font-medium">{p.name[lang]}</Link>
         <FitBadge p={p} />
         <div className="mt-auto flex items-baseline gap-2">
@@ -160,7 +150,7 @@ export function ProductCard({ p }: { p: Product }) {
           {p.oldPrice && <span className="text-xs text-muted-foreground line-through">{mad(p.oldPrice)}</span>}
         </div>
         <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
-          {v.verified && <BadgeCheck className="size-4 fill-amber-400 text-amber-900" />}{v.name}{v.reviews > 0 && <> · <Star className="size-3 fill-accent text-accent" />{v.rating}</>}
+          {v.verified && <BadgeCheck className="size-4 fill-amber-400 text-amber-900" />}{v.name} · <Star className="size-3 fill-accent text-accent" />{v.rating}
         </div>
         <Button onClick={() => addToCart(p.id)} disabled={p.stock < 1} aria-label={`${lang === "ar" ? "أضف للسلة" : "Ajouter au panier"} ${p.name[lang]}`} className="mt-1 bg-accent text-accent-foreground"><ShoppingCart />+</Button>
       </div>
@@ -171,7 +161,6 @@ export function ProductCard({ p }: { p: Product }) {
 export function Footer() {
   const { lang } = useStore();
   const { data } = useQuery(settingsOptions);
-  const { data: visits } = useQuery(visitOptions);
   const icons = { facebook: Facebook, instagram: Instagram, tiktok: Music2, youtube: Youtube };
   const social = SOCIAL_NETWORKS.filter((network) => data?.social[network.id]);
   return (
@@ -179,16 +168,11 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-4 py-8 text-sm text-muted-foreground">
         <div className="flex items-center gap-2 font-display text-lg font-bold text-foreground"><img src={logo} alt="Garagi · كراجي" loading="lazy" className="h-24 w-auto rounded-lg bg-card object-contain" /></div>
         <p>Marketplace de pièces auto & moto · Casablanca · Rabat · Marrakech · Fès · Tanger · Agadir</p>
-        <Link to="/favorites" className="mt-3 me-4 inline-block font-semibold text-primary underline">{lang === "ar" ? "المفضلة" : "Mes favoris"}</Link>
         <Link to="/requests" search={{}} className="mt-3 inline-block font-semibold text-primary underline">{lang === "ar" ? "اطلب قطعة" : "Demander une pièce"}</Link>
-        <nav className="mt-4 flex flex-wrap gap-x-5 gap-y-2 font-semibold text-foreground">
-          <Link to="/track" search={{}} className="underline">{lang === "ar" ? "تتبع طلبك" : "Suivre ma commande"}</Link>
-          {LEGAL_LINKS.map((l) => <Link key={l.page} to="/legal/$page" params={{ page: l.page }} className="underline">{l[lang]}</Link>)}
-        </nav>
         <AppInstall />
         {social.length > 0 && <div className="mt-5"><p className="mb-2 font-semibold text-foreground">{lang === "ar" ? "تابعنا على" : "Suivez-nous"}</p><div className="flex flex-wrap gap-2">{social.map((network) => { const Icon = icons[network.id]; return <Button key={network.id} asChild variant="outline" size="icon"><a href={data?.social[network.id]} target="_blank" rel="noreferrer" aria-label={network.label} title={network.label}><Icon className="size-5" /></a></Button>; })}</div></div>}
-        {visits && <p className="mt-4 font-semibold text-foreground">{lang === "ar" ? "عدد الزيارات" : "Visites"}: <span dir="ltr">{visits.total.toLocaleString("fr-MA")}</span></p>}
         <p className="mt-2">Paiement à la livraison · الدفع عند الاستلام — © 2026</p>
+        <VisitCounter />
       </div>
     </footer>
   );

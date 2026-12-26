@@ -191,6 +191,20 @@ export type Database = {
         Update: { created_at?: string; error?: string | null; platform?: string; post_id?: string | null; product_id?: string; status?: string }
         Relationships: []
       }
+      visit_days: {
+        Row: { day: string; views: number; visitors: number }
+        ComputedFields: never
+        Insert: { day: string; views?: number; visitors?: number }
+        Update: { day?: string; views?: number; visitors?: number }
+        Relationships: []
+      }
+      visit_pages: {
+        Row: { day: string; page: string; views: number }
+        ComputedFields: never
+        Insert: { day: string; page: string; views?: number }
+        Update: { day?: string; page?: string; views?: number }
+        Relationships: []
+      }
       support_messages: {
         Row: { body: string; contact: string; created_at: string; from_admin: boolean; id: string; name: string; read_by_admin: boolean; thread_id: string; user_id: string | null }
         ComputedFields: never
@@ -541,6 +555,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      track_visit: { Args: { _page: string; _visitor: string }; Returns: undefined }
+      get_visit_totals: { Args: Record<PropertyKey, never>; Returns: Json }
       vendor_issue_invoice: { Args: { _order_id: string; _vat_rate?: number }; Returns: string }
       get_invoice: { Args: { _token: string }; Returns: Json }
       vendor_mark_invoice_sent: { Args: { _invoice_id: string }; Returns: undefined }

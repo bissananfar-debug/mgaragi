@@ -1,23 +1,24 @@
-import { queryOptions } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 
-export type VisitStats = { total: number; today: number };
-const KEY = 'garagi-visit';
+const KEY = 'garagi-visitor';
+// Private areas are not counted. Detail pages are grouped by section so the statistics stay readable.
+const PRIVATE = /^\/(admin|vendor|account|invoice|auth|reset-password)(\/|$)/;
 
-// One visit per browser tab session and per day, so page changes and reloads are not recounted.
-export async function trackVisit(): Promise<VisitStats | null> {
-  const day = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Casablanca' });
-  let counted = false;
-  try { counted = window.sessionStorage.getItem(KEY) === day; } catch { /* storage blocked */ }
+export const visitPage = (pathname: string) => (PRIVATE.test(pathname) ? null : `/${pathname.split('/')[1] ?? ''}`);
+
+function visitorId() {
   try {
-    // site_visit is added by migration 0019 and is not in the generated types.
-    const client = supabase as unknown as { rpc: (name: string, args: { _count: boolean }) => Promise<{ data: unknown; error: unknown }> };
-    const { data, error } = await client.rpc.call(supabase, 'site_visit', { _count: !counted });
-    if (error || !data) return null;
-    try { window.sessionStorage.setItem(KEY, day); } catch { /* storage blocked */ }
-    const stats = data as VisitStats;
-    return { total: Number(stats.total), today: Number(stats.today) };
+    const saved = localStorage.getItem(KEY);
+    if (saved && /^[0-9a-f-]{36}$/i.test(saved)) return saved;
+    const id = crypto.randomUUID();
+    localStorage.setItem(KEY, id);
+    return id;
   } catch { return null; }
 }
 
-export const visitOptions = queryOptions({ queryKey: ['site-visits'], queryFn: trackVisit, staleTime: Infinity, gcTime: Infinity, retry: false });
+export async function trackVisit(pathname: string) {
+  const page = visitPage(pathname);
+  const visitor = visitorId();
+  if (!page || !visitor || (typeof navigator !== 'undefined' && navigator.webdriver)) return;
+  try { await supabase.rpc('track_visit', { _visitor: visitor, _page: page }); } catch { /* counting must never break the page */ }
+}
