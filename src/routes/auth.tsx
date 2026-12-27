@@ -9,11 +9,14 @@ import { isLoginName, loginToEmail } from "@/lib/store-login";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({ meta: [{ title: "Connexion & inscription — Garagi" }, { name: "description", content: "Connectez-vous à Garagi pour acheter et vendre vos pièces au Maroc." }, { property: "og:title", content: "Connexion — Garagi" }, { property: "og:description", content: "Votre compte acheteur et vendeur Garagi." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  validateSearch: (s: Record<string, unknown>): { mode?: "signup" } => (s["mode"] === "signup" ? { mode: "signup" } : {}),
   component: Auth,
 });
 function Auth() {
   const { lang } = useStore(); const ar = lang === "ar"; const nav = useNavigate();
-  const [mode, setMode] = useState<"login" | "signup" | "forgot">("login");
+  const start = Route.useSearch().mode ?? "login";
+  const [mode, setMode] = useState<"login" | "signup" | "forgot">(start);
+  useEffect(() => { setMode(start); }, [start]);
   const [busy, setBusy] = useState(false); const [message, setMessage] = useState("");
   const [onLovableHost, setOnLovableHost] = useState(false);
   useEffect(() => { setOnLovableHost(/lovable\.(app|dev)$|lovableproject\.com$|^localhost$/.test(window.location.hostname)); }, []);

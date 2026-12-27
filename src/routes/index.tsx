@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Cog, Disc, Zap, Wrench, Sparkles, Bike, ShieldCheck, Truck, Banknote, Car, ArrowUpRight } from "lucide-react";
+import { Cog, Disc, Zap, Wrench, Sparkles, Bike, ShieldCheck, Truck, Banknote, Car, ArrowUpRight, LogIn, UserPlus, User } from "lucide-react";
 import carPhoto from "@/assets/garagi-car-unbranded.jpg";
 import motoPhoto from "@/assets/garagi-motorcycle.jpg";
 import { Button } from "@/components/ui/button";
 import { useStore } from "@/lib/store";
+import { useAuth } from "@/hooks/use-auth";
 import { CATEGORIES } from "@/lib/data";
 import { ProductCard } from "@/components/Shell";
 import { useMarketProducts } from "@/lib/market";
@@ -35,6 +36,7 @@ function Home() {
   const { t, lang, vehicleType, setVehicleType } = useStore();
   const { products } = useMarketProducts();
   const [shown, setShown] = useState(12);
+  const { user } = useAuth();
   
   return (
     <div>
@@ -44,7 +46,13 @@ function Home() {
         <div className="relative mx-auto flex min-h-[290px] max-w-7xl flex-col justify-center px-5 py-6 text-background sm:min-h-[430px] sm:px-8 sm:py-10">
           <p className="mb-3 text-xs font-bold uppercase text-accent">Auto & Moto · Maroc</p>
           <h1 className="font-display text-4xl font-extrabold sm:text-6xl">Garagi <span className="block text-2xl sm:text-3xl text-accent">كراجي</span></h1>
-          <p className="mt-2 max-w-md text-base sm:mt-4 sm:text-lg">{lang === 'ar' ? 'القطعة اللي خاصّك، لكراجك.' : 'La bonne pièce. Pour votre garage.'}</p>
+          <p className="mt-3 max-w-xl font-display text-xl font-extrabold leading-snug sm:text-3xl">{lang === 'ar' ? 'انضم إلى أكبر سوق قطع غيار جديد ومستعمل في المغرب' : 'Rejoignez le plus grand marché de pièces neuves et d’occasion au Maroc'}</p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            {user ? <Button asChild size="lg" className="h-12 bg-accent px-7 text-base font-extrabold text-accent-foreground shadow-lg hover:bg-accent/90"><Link to="/account"><User className="size-5" />{lang === 'ar' ? 'حسابي' : 'Mon compte'}</Link></Button> : <>
+              <Button asChild size="lg" className="h-12 bg-accent px-7 text-base font-extrabold text-accent-foreground shadow-lg hover:bg-accent/90"><Link to="/auth"><LogIn className="size-5" />{lang === 'ar' ? 'الدخول' : 'Connexion'}</Link></Button>
+              <Button asChild size="lg" variant="outline" className="h-12 border-2 bg-background px-7 text-base font-extrabold text-foreground shadow-lg"><Link to="/auth" search={{ mode: 'signup' }}><UserPlus className="size-5" />{lang === 'ar' ? 'التسجيل' : 'Inscription'}</Link></Button>
+            </>}
+          </div>
           <div className="mt-4 flex w-fit gap-2 sm:mt-6" role="group" aria-label={lang === 'ar' ? 'نوع المركبة' : 'Type de véhicule'}>
             <Button size="lg" variant={vehicleType === 'car' ? 'default' : 'outline'} className={vehicleType === 'car' ? 'bg-accent text-accent-foreground' : 'bg-background text-foreground'} onClick={() => setVehicleType('car')} aria-pressed={vehicleType === 'car'}><Car />{lang === 'ar' ? 'سيارات' : 'Voitures'}</Button>
             <Button size="lg" variant={vehicleType === 'moto' ? 'default' : 'outline'} className={vehicleType === 'moto' ? 'bg-accent text-accent-foreground' : 'bg-background text-foreground'} onClick={() => setVehicleType('moto')} aria-pressed={vehicleType === 'moto'}><Bike />{lang === 'ar' ? 'دراجات نارية' : 'Motos'}</Button>
@@ -62,12 +70,7 @@ function Home() {
 
         <RequestsStrip />
 
-        <Link to="/parts" search={{}} className="mt-6 flex items-center justify-between gap-3 rounded-xl border bg-secondary p-4 font-bold hover:border-primary">
-          <span className="flex items-center gap-2"><Wrench className="size-5 text-primary" />{lang === 'ar' ? 'شجرة قطع الغيار: اختر سيارتك ثم القسم والقطعة' : 'Arbre des pièces : véhicule, système, pièce'}</span>
-          <ArrowUpRight className="size-5 shrink-0" />
-        </Link>
-
-        <Link to="/import" className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-primary p-4 font-bold text-primary-foreground">
+        <Link to="/import" className="mt-6 flex items-center justify-between gap-3 rounded-xl bg-primary p-4 font-bold text-primary-foreground">
           <span className="flex items-center gap-2"><Truck className="size-5" />{lang === 'ar' ? 'القطعة غير متوفرة؟ اطلبها من الخارج' : 'Pièce introuvable ? Commandez-la de l’étranger'}</span>
           <ArrowUpRight className="size-5 shrink-0" />
         </Link>

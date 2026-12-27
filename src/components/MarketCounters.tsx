@@ -56,7 +56,7 @@ function Instrument({ id, level }: { id: CounterKey; level: number }) {
     : Array.from({ length: 11 }, (_, i) => [String(dial === 'rpm' ? i : i * 20), i / 10]);
   const short = dial === 'temp' || dial === 'fuel';
   return (
-    <svg viewBox="0 0 200 200" aria-hidden className="mx-auto block w-full max-w-60" style={{ direction: 'ltr', filter: glow ? `drop-shadow(0 0 9px ${glow}99)` : 'drop-shadow(0 4px 6px rgb(0 0 0 / .5))' }}>
+    <svg viewBox="0 0 200 200" aria-hidden className="mx-auto block w-full max-w-24 sm:max-w-28" style={{ direction: 'ltr', filter: glow ? `drop-shadow(0 0 9px ${glow}99)` : 'drop-shadow(0 4px 6px rgb(0 0 0 / .5))' }}>
       <defs>
         <linearGradient id={`chrome-${id}`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#f8fafc" /><stop offset=".28" stopColor="#94a3b8" /><stop offset=".52" stopColor="#334155" /><stop offset=".76" stopColor="#cbd5e1" /><stop offset="1" stopColor="#475569" />
@@ -124,14 +124,12 @@ function Gauge({ id, value, progress, ar, ambition }: { id: CounterKey; value: n
   // The needle sweeps to the end first, then settles, like a car being switched on.
   const level = progress < 0.45 ? ease(progress / 0.45) : 1 + (rest - 1) * ease((progress - 0.45) / 0.55);
   return (
-    <li dir={ar ? 'rtl' : 'ltr'} className={`relative rounded-2xl border border-white/10 bg-gradient-to-b from-[#2b333f] to-[#161c26] px-2 pb-4 text-center shadow-xl sm:px-4 ${ambition ? 'pt-4' : 'pt-10'}`}>
-      {!ambition && <span className="absolute end-2 top-2 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-2 py-0.5 text-[10px] font-semibold text-slate-300 sm:text-xs"><span className="size-2 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]" />{ar ? 'تحديث تلقائي' : 'Mise à jour auto'}</span>}
+    <li dir={ar ? 'rtl' : 'ltr'} title={ambition ? undefined : hint} className="min-w-0 rounded-xl border border-white/10 bg-gradient-to-b from-[#2b333f] to-[#161c26] px-1 py-2 text-center">
       <Instrument id={id} level={progress === 0 ? 0 : level} />
-      <strong className="mt-4 block font-display text-3xl font-extrabold tabular-nums text-white sm:text-4xl" dir="ltr">
+      <strong className="mt-1 block font-display text-lg font-extrabold tabular-nums text-white sm:text-2xl" dir="ltr">
         <span aria-hidden>{format(Math.round(value * ease(progress)))}</span><span className="sr-only">{format(value)}</span>
       </strong>
-      <span className="block text-base font-extrabold text-white sm:text-lg">{label}</span>
-      {!ambition && <span className="mt-1 block text-xs text-slate-400 sm:text-sm">{hint}</span>}
+      <span className="block text-[11px] font-bold leading-tight text-slate-200 sm:text-sm">{label}</span>
     </li>
   );
 }
@@ -161,15 +159,12 @@ export function MarketCounters() {
   const value = (id: CounterKey) => (ambition ? counters.targets[id] : Number(data?.[id] ?? 0) + (id === 'sales' ? offline : 0));
   return (
     <div ref={ref}>
-      <section aria-labelledby="market-counters" className="mt-8 rounded-3xl bg-gradient-to-br from-[#252e3a] to-[#10151d] p-3 sm:p-8">
-        <div className="pt-3 text-center sm:pt-0">
-          <h2 id="market-counters" className="font-display text-3xl font-extrabold text-white sm:text-4xl">{ambition ? (ar ? 'طموحنا بالأرقام' : 'Nos ambitions en chiffres') : (ar ? 'سوقنا بالأرقام' : 'Notre marché en chiffres')}</h2>
-          <p className="mt-2 text-sm text-slate-300 sm:text-lg">{ambition ? (ar ? 'ما نسعى للوصول إليه مع زبائننا وبائعينا' : 'Ce que nous voulons atteindre avec nos clients et vendeurs') : (ar ? 'أرقام حقيقية من سوق قطع غيار السيارات والدراجات' : 'Les vrais chiffres de notre marché de pièces auto et moto')}</p>
-        </div>
-        <ul dir="ltr" className="mt-6 grid grid-cols-2 gap-2 sm:gap-5 lg:grid-cols-4">
+      <section aria-labelledby="market-counters" className="mx-auto mt-6 max-w-3xl rounded-2xl bg-gradient-to-br from-[#252e3a] to-[#10151d] p-2 sm:p-4">
+        <h2 id="market-counters" className="text-center font-display text-base font-extrabold text-white sm:text-xl">{ambition ? (ar ? 'طموحنا بالأرقام' : 'Nos ambitions en chiffres') : (ar ? 'سوقنا بالأرقام' : 'Notre marché en chiffres')}</h2>
+        <ul dir="ltr" className="mt-2 grid grid-cols-4 gap-1.5 sm:gap-3">
           {COUNTER_KEYS.map((id) => <Gauge key={id} id={id} value={value(id)} progress={progress} ar={ar} ambition={ambition} />)}
         </ul>
-        {offline > 0 && <p className="mt-3 text-center text-xs text-slate-400">{ar ? 'عمليات الشراء تشمل المبيعات عبر الهاتف وواتساب.' : 'Les achats incluent les ventes par téléphone et WhatsApp.'}</p>}
+        {offline > 0 && <p className="mt-1.5 text-center text-[10px] text-slate-400">{ar ? 'عمليات الشراء تشمل المبيعات عبر الهاتف وواتساب.' : 'Les achats incluent les ventes par téléphone et WhatsApp.'}</p>}
       </section>
     </div>
   );
