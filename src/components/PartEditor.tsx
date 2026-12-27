@@ -13,6 +13,7 @@ import { CATEGORIES, mad } from '@/lib/data';
 import { useStore } from '@/lib/store';
 import { supabase } from '@/integrations/supabase/client';
 import { analyzePartPhoto } from '@/lib/photo-analysis.functions';
+import { ConditionHelp } from '@/components/ConditionHelp';
 import { AiHints, type AiHintData } from '@/components/AiHints';
 import { prepareProductImage } from '@/lib/product-images';
 import { WARRANTY_MONTHS, warrantyLabel } from '@/lib/warranty';
@@ -86,7 +87,7 @@ export function PartEditor({ vendorId, onPublished, submit, initialDraft, initia
  <label className="grid gap-1.5 text-sm font-medium">{ar?'الثمن (MAD)':'Prix (MAD)'}<input className={inp} aria-label="Prix MAD" type="number" min="0.01" step="0.01" required value={draft.price||''} onChange={e=>field('price',Number(e.target.value))}/></label>
  <label className="grid gap-1.5 text-sm font-medium">{ar?'الثمن قبل التخفيض (اختياري)':'Prix avant remise (optionnel)'}<input className={inp} aria-label="Prix avant remise" type="number" min="0" step="0.01" value={draft.old_price||''} onChange={e=>field('old_price',Number(e.target.value))}/></label>
  <label className="grid gap-1.5 text-sm font-medium">{ar?'الكمية':'Quantité'}<input className={inp} aria-label="Quantité" type="number" min="0" step="1" required value={draft.stock} onChange={e=>field('stock',Number(e.target.value))}/></label>
- <label className="grid gap-1.5 text-sm font-medium">{ar?'الحالة':'État'}<select className={inp} aria-label="État" value={draft.condition} onChange={e=>field('condition',e.target.value as ProductDraft['condition'])}>{(['oem','adaptable','used'] as const).map(c=><option key={c} value={c}>{t(c)}</option>)}</select></label>
+ <label className="grid gap-1.5 text-sm font-medium">{ar?'الحالة':'État'}<select className={inp} aria-label="État" value={draft.condition} onChange={e=>field('condition',e.target.value as ProductDraft['condition'])}>{(['oem','adaptable','used'] as const).map(c=><option key={c} value={c}>{t(c)}</option>)}</select><ConditionHelp condition={draft.condition} brand={draft.brand} ar={ar}/></label>
  <label className="grid gap-1.5 text-sm font-medium">{ar?'التصنيف':'Catégorie'}<select className={inp} aria-label="Catégorie" value={draft.category} onChange={e=>{field('category',e.target.value as ProductDraft['category']);extra({partType:''});}}>{CATEGORIES.map(c=><option key={c.id} value={c.id}>{c[lang]}</option>)}</select></label>
  <label className="grid gap-1.5 text-sm font-medium">{ar?'نوع المركبة':'Type de véhicule'}<select className={inp} aria-label="Type de pièce" value={draft.vehicle_type} onChange={e=>{field('vehicle_type',e.target.value as ProductDraft['vehicle_type']);extra({fitments:[]});setPending(false);}}><option value="car">{ar?'سيارات':'Voitures'}</option><option value="moto">{ar?'دراجات نارية':'Motos'}</option></select></label>
  {extrasState==='ready'&&<>

@@ -5,6 +5,7 @@ import { renderErrorPage } from "./lib/error-page";
 import { missingServerConfiguration } from "./lib/hosting-config";
 import { serveProductImage } from "./lib/inline-images";
 import { serveSitemap } from "./lib/sitemap";
+import { canonicalRedirect } from "./lib/site";
 import { publicClient } from "./lib/public-client";
 import { withSecurityHeaders } from "./lib/security-headers";
 
@@ -68,6 +69,8 @@ export default {
           headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
         });
       }
+      const redirect = canonicalRedirect(request);
+      if (redirect) return redirect;
       const image = await serveProductImage(request, async (id) => {
         const { data } = await publicClient()!.from("products").select("image_url, specs").eq("id", id).eq("active", true).maybeSingle();
         return data;
