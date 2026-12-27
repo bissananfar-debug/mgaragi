@@ -5,6 +5,7 @@ import carPhoto from "@/assets/garagi-car-unbranded.jpg";
 import motoPhoto from "@/assets/garagi-motorcycle.jpg";
 import { Button } from "@/components/ui/button";
 import { useStore } from "@/lib/store";
+import { SITE_URL } from "@/lib/site";
 import { useAuth } from "@/hooks/use-auth";
 import { CATEGORIES } from "@/lib/data";
 import { ProductCard } from "@/components/Shell";
@@ -23,6 +24,11 @@ export const Route = createFileRoute("/")({
       { property: "og:description", content: "Trouvez la pièce compatible avec votre véhicule, livrée partout au Maroc." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:url", content: `${SITE_URL}/` },
+      { property: "og:image", content: `${SITE_URL}/og-cover.jpg` },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { name: "twitter:image", content: `${SITE_URL}/og-cover.jpg` },
     ],
   }),
   // تم إزالة الـ loader المعلق هنا لضمان استقرار الواجهة وثباتها عند الـ Refresh

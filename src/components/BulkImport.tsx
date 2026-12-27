@@ -9,7 +9,7 @@ import { storeImages } from '@/lib/image-storage';
 type Props = {
   ar: boolean;
   /** Parts the store already has, so sending the same file twice does not duplicate them. */
-  existing: () => Promise<{ name_fr: string; oem: string }[]>;
+  existing: () => Promise<{ name_fr: string; oem: string; price?: number | string }[]>;
   add: (draft: ProductDraft, images: string[]) => Promise<void>;
   onDone: () => Promise<void>;
 };

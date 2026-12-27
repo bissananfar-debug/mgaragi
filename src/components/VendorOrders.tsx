@@ -48,7 +48,7 @@ export function VendorOrders({ vendorId, storeName, ar }: { vendorId: string; st
         {ret && <p className="mt-2 rounded-md bg-destructive/10 p-2 text-sm">{ar ? 'طلب إرجاع من الزبون: ' : 'Retour demandé : '}{ret.reason}{ret.details ? ` — ${ret.details}` : ''}</p>}
         {['accepted', 'shipped', 'delivered'].includes(line.vendor_status) && <div className="mt-3"><Button size="sm" variant="outline" aria-expanded={invoiceOrder === line.order_id} onClick={() => setInvoiceOrder(invoiceOrder === line.order_id ? '' : line.order_id)}>{ar ? 'الفاتورة' : 'Facture'}</Button></div>}
         {invoiceOrder === line.order_id && <InvoicePanel orderId={line.order_id} ar={ar} />}
-        {tell && <Button asChild size="sm" variant="outline" className="mt-3 border-green-600 text-green-800"><a href={tell} target="_blank" rel="noopener noreferrer"><MessageCircle />{ar ? 'أبلغ الزبون عبر واتساب' : 'Prévenir le client (WhatsApp)'}</a></Button>}
+        {tell && <Button asChild size="sm" variant="outline" className="mt-3 border-green-600 text-green-800"><a href={tell} target="_blank" rel="noopener noreferrer"><MessageCircle />{line.vendor_status === 'pending' ? (ar ? 'أكّد الطلب مع الزبون (واتساب)' : 'Confirmer avec le client (WhatsApp)') : ar ? 'أبلغ الزبون عبر واتساب' : 'Prévenir le client (WhatsApp)'}</a></Button>}
         {!!actions.length && <div className="mt-3 flex flex-wrap gap-2">{actions.map(a => <Button key={a.to} size="sm" variant={a.danger ? 'outline' : 'default'} disabled={busy === line.id} onClick={() => change(line, a.to)}>{ar ? a.ar : a.fr}</Button>)}</div>}
       </article>;
     })}</div>

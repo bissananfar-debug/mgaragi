@@ -1,7 +1,7 @@
 // Many parts at once from an Excel (.xlsx), CSV or pasted table.
 import { emptyDraft, productDraftSchema, type ProductDraft } from './product-draft';
 import { CATEGORIES } from './data';
-import { isValidOem } from './oem';
+import { isAcceptableOem } from './oem';
 
 export const MAX_ROWS = 500;
 
@@ -197,9 +197,13 @@ export function parseTable(table: string[][]): ImportRow[] | null {
       description: get('description'),
     });
     if (result.success) rows.push({ line, name, draft: result.data });
-    else rows.push({ line, name, error: name.length < 2 ? 'name' : !(price > 0) ? 'price' : !isValidOem(get('oem')) ? 'oem' : 'other' });
+    else rows.push({ line, name, error: name.length < 2 ? 'name' : !(price > 0) ? 'price' : !isAcceptableOem(get('oem')) ? 'oem' : 'other' });
   }
   return rows;
 }
 
-export const partKey = (p: { name_fr: string; oem: string }) => `${norm(p.name_fr)}|${p.oem.replace(/[^\p{L}\p{N}]/gu, '').toUpperCase()}`;
+// Without a reference, the price tells two parts with the same name apart.
+export const partKey = (p: { name_fr: string; oem: string; price?: number | string }) => {
+  const ref = p.oem.replace(/[^\p{L}\p{N}]/gu, '').toUpperCase();
+  return `${norm(p.name_fr)}|${ref || `@${Number(p.price ?? 0)}`}`;
+};

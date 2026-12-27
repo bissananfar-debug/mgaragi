@@ -190,6 +190,7 @@ export function Footer() {
         <Link to="/requests" search={{}} className="mt-3 inline-block py-2.5 font-semibold text-primary underline md:py-0">{lang === "ar" ? "اطلب قطعة" : "Demander une pièce"}</Link>
         <nav className="mt-4 flex flex-wrap gap-x-5 gap-y-2 font-semibold text-foreground max-md:[&_a]:inline-flex max-md:[&_a]:min-h-11 max-md:[&_a]:items-center">
           <Link to="/track" search={{}} className="underline">{lang === "ar" ? "تتبع طلبك" : "Suivre ma commande"}</Link>
+          <Link to="/about" className="underline">{lang === "ar" ? "من نحن" : "À propos"}</Link>
           {LEGAL_LINKS.map((l) => <Link key={l.page} to="/legal/$page" params={{ page: l.page }} className="underline">{l[lang]}</Link>)}
         </nav>
         <AppInstall />

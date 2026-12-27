@@ -17,7 +17,7 @@ describe('bulk import', () => {
     const rows = parseTable((await readXlsx(bytes)).table)!;
     expect(rows[0]!.draft).toMatchObject({ name_fr: 'Filtre à huile', price: 45.5, oem: '7700274177', stock: 3, category: 'engine' });
     expect(rows[1]!.draft).toMatchObject({ name_ar: 'مصباح أمامي', brand: 'Autre', stock: 1, condition: 'used' });
-    expect(rows[2]).toMatchObject({ error: 'oem', line: 6 });
+    expect(rows[2]).toMatchObject({ line: 6, draft: { oem: '' } });
   });
   it('finds the pictures placed beside each part', async () => {
     const bytes = Uint8Array.from(atob(XLSX_PHOTOS_BASE64), (c) => c.charCodeAt(0));

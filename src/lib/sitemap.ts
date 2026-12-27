@@ -5,7 +5,7 @@ type Row = { id: string; vendor_id: string };
 
 export function buildSitemap(rows: Row[]): string {
   const paths = [
-    '/', '/catalog', '/parts', '/requests',
+    '/', '/about', '/catalog', '/parts', '/requests',
     ...LEGAL_LINKS.map((l) => `/legal/${l.page}`),
     ...rows.map((r) => `/product/${r.id}`),
     ...[...new Set(rows.map((r) => r.vendor_id))].map((id) => `/store/${id}`),

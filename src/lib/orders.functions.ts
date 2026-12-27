@@ -20,7 +20,7 @@ export const placeOrder = createServerFn({ method: 'POST' }).inputValidator((inp
   const auth = getRequestHeader('authorization');
   if (auth?.startsWith('Bearer ')) { const { data: u, error } = await supabaseAdmin.auth.getUser(auth.slice(7)); if (error || !u.user) throw new Error('Reconnectez-vous'); userId = u.user.id; }
   const { data: result, error } = await supabaseAdmin.rpc('checkout_atomic', { payload: { ...data, installFee: garage?.fee ?? 0, shipFee: data.mode === 'ship' && data.carrier ? carrierFee(settings, data.carrier, data.items.reduce((n, i) => n + i.qty, 0), 0, Infinity) : null }, buyer_id: userId as string, demo_lines: [] });
-  if (error) { console.error('Checkout failed', error.code); throw new Error('Commande impossible : vérifiez le stock et réessayez.'); }
+  if (error) { console.error('Checkout failed', error.code); if (error.message.includes('order_limit')) throw new Error('ORDER_LIMIT'); throw new Error('Commande impossible : vérifiez le stock et réessayez.'); }
   if (!result || typeof result !== 'object' || Array.isArray(result) || typeof result['code'] !== 'string' || typeof result['total'] !== 'number') throw new Error('Commande impossible');
   if (data.mode === 'ship' && data.carrier) await supabaseAdmin.from('orders').update({ carrier: data.carrier }).eq('code', result['code'] as string);
   const { notifyNewOrder } = await import('./push.server');

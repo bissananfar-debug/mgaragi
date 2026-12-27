@@ -22,7 +22,7 @@ describe('buyer message', () => {
     expect(text).toContain('https://g.ma/track?code=PM-1');
     expect(text).toContain('amana');
   });
-  it('sends nothing before the seller answers', () => {
-    expect(buyerNotice({ ...line, status: 'pending' })).toBe('');
+  it('sends nothing for a status with no message', () => {
+    expect(buyerNotice({ ...line, status: 'returned' })).toBe('');
   });
 });

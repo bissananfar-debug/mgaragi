@@ -19,6 +19,7 @@ export function orderNotices(code: string, lines: Line[], stores: Store[]) {
 type BuyerLine = { code: string; buyer: string; phone: string; part: string; qty: number; status: string; carrier?: string | null; store: string; origin: string };
 
 const BUYER_TEXT: Record<string, string> = {
+  pending: 'وصلنا طلبك. المرجو تأكيده بالرد على هذه الرسالة قبل أن نرسله.',
   accepted: 'تم قبول طلبك، ونحن نجهزه.',
   shipped: 'تم إرسال طلبك.',
   delivered: 'تم تسليم طلبك. يمكنك تقييم المتجر من صفحة التتبع.',

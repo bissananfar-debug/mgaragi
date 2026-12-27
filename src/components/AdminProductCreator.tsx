@@ -85,7 +85,7 @@ export function AdminProductCreator({ ar, vendors }: { ar: boolean; vendors: V[]
       <PhotoQueue ar={ar} vendorId={vendorId || undefined} />
       {(vendorId || store.name.trim().length >= 2) && <BulkImport key={vendorId || store.name.trim()} ar={ar}
         existing={async () => {
-          const query = supabase.from("products").select("name_fr, oem, vendors!inner(name)");
+          const query = supabase.from("products").select("name_fr, oem, price, vendors!inner(name)");
           const { data, error } = await (vendorId ? query.eq("vendor_id", vendorId) : query.eq("vendors.name", store.name.trim()));
           if (error) throw error;
           return data;
