@@ -1,3 +1,4 @@
+import { useRole } from "@/hooks/use-role";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -28,7 +29,7 @@ export function Header() {
   const { t, lang, setLang, cart } = useStore();
   const [q, setQ] = useState("");
   const nav = useNavigate();
-  const { user } = useAuth();
+  const { user, showSeller, isAdmin } = useRole();
   const queryClient = useQueryClient();
   const count = cart.reduce((s, c) => s + c.qty, 0);
   return (
@@ -45,8 +46,8 @@ export function Header() {
         <Button variant="ghost" size="sm" onClick={() => setLang(lang === "fr" ? "ar" : "fr")} className="ms-auto px-3 text-sm md:ms-0 md:px-2 md:text-xs">{lang === "fr" ? "العربية" : "FR"}</Button>
         <ThemeToggle ar={lang === "ar"} />
         <Button asChild variant="ghost" size="icon" className="hidden md:inline-flex"><Link to={user ? "/account" : "/auth"} title={user ? t("account") : lang === "ar" ? "الدخول" : "Connexion"} aria-label={user ? t("account") : lang === "ar" ? "الدخول" : "Connexion"}><User className="size-5" /></Link></Button>
-        <Button asChild variant="ghost" size="icon" className="hidden md:inline-flex"><Link to="/vendor" title={t("vendor")} aria-label={t("vendor")}><Store className="size-5" /></Link></Button>
-        {user && <Button asChild variant="ghost" size="icon"><Link to="/admin" title={lang === "ar" ? "الإدارة" : "Administration"} aria-label={lang === "ar" ? "الإدارة" : "Administration"}><ShieldCheck className="size-5" /></Link></Button>}
+        {showSeller && <Button asChild variant="ghost" size="icon" className="hidden md:inline-flex"><Link to="/vendor" title={t("vendor")} aria-label={t("vendor")}><Store className="size-5" /></Link></Button>}
+        {isAdmin && <Button asChild variant="ghost" size="icon"><Link to="/admin" title={lang === "ar" ? "الإدارة" : "Administration"} aria-label={lang === "ar" ? "الإدارة" : "Administration"}><ShieldCheck className="size-5" /></Link></Button>}
         {user && <Button variant="ghost" size="sm" onClick={async () => { await queryClient.cancelQueries(); queryClient.clear(); await supabase.auth.signOut(); await nav({ to: "/auth", replace: true }); }}>{lang === "ar" ? "خروج" : "Sortir"}</Button>}
         <Link to="/cart" className="relative hidden md:block" aria-label={t("cart")}>
           <ShoppingCart className="size-5" />
@@ -188,6 +189,7 @@ export function Footer() {
   const ar = lang === "ar";
   // The home page already has its own share block.
   const home = useRouterState({ select: (state) => state.location.pathname === "/" });
+  const { showSeller } = useRole();
   const tiles = [
     { to: "/catalog", label: ar ? "كل القطع" : "Catalogue", icon: Wrench, color: "bg-primary" },
     { to: "/requests", search: {}, label: ar ? "اطلب قطعة" : "Demander", icon: Megaphone, color: "bg-rose-600" },
@@ -212,7 +214,7 @@ export function Footer() {
         <p className="mt-1">{ar ? "الدار البيضاء · الرباط · مراكش · فاس · طنجة · أكادير" : "Casablanca · Rabat · Marrakech · Fès · Tanger · Agadir"}</p>
 
         <nav aria-label={ar ? "روابط سريعة" : "Liens rapides"} className="mt-6 grid grid-cols-4 gap-2 sm:gap-3">
-          {tiles.map(({ icon: Icon, label, color, ...link }) => (
+          {tiles.filter((tile) => showSeller || tile.to !== "/guide").map(({ icon: Icon, label, color, ...link }) => (
             <Link key={label} {...link} className="group flex flex-col items-center gap-2 rounded-2xl border bg-background p-2 font-semibold sm:p-3 text-foreground transition hover:-translate-y-1 hover:shadow-lg">
               <span className={`grid size-12 place-items-center rounded-full text-white transition group-hover:scale-110 ${color}`}><Icon className="size-6" /></span>
               <span className="text-xs leading-tight">{label}</span>

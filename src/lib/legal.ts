@@ -1,8 +1,11 @@
-export type LegalPage = 'terms' | 'privacy' | 'returns';
+import { CHARTER } from './charter';
+
+export type LegalPage = 'terms' | 'privacy' | 'returns' | 'charter';
 export const LEGAL_LINKS: { page: LegalPage; ar: string; fr: string }[] = [
   { page: 'terms', ar: 'شروط الاستعمال', fr: "Conditions d'utilisation" },
   { page: 'privacy', ar: 'سياسة الخصوصية', fr: 'Confidentialité' },
   { page: 'returns', ar: 'الإرجاع والاسترداد', fr: 'Retours et remboursement' },
+  { page: 'charter', ar: 'ميثاق الاستعمال', fr: 'Charte' },
 ];
 
 type Section = { title: string; text: string };
@@ -45,6 +48,7 @@ export const LEGAL_TEXT: Record<LegalPage, { ar: Section[]; fr: Section[] }> = {
       { title: 'Vos droits', text: "Conformément à la loi 09-08, vous pouvez accéder à vos données, les rectifier, les faire supprimer ou vous opposer à leur traitement via le support du site." },
     ],
   },
+  charter: CHARTER,
   returns: {
     ar: [
       { title: 'مهلة التراجع', text: 'عند الشراء عن بعد من بائع محترف، لك 7 أيام من استلام القطعة للتراجع دون تبرير، طبقا للقانون 31-08. قد تتحمل مصاريف الإرجاع. تطبق الاستثناءات التي ينص عليها القانون.' },

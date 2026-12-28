@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { CharterGate } from "@/components/Charter";
 import {
   Outlet,
   Link,
@@ -146,6 +147,7 @@ function RootComponent() {
           <main><Outlet /></main>
           <Footer />
           <SupportWidget />
+          <CharterGate />
           <MobileNav />
           <ImageGuard />
           <VisitTracker />

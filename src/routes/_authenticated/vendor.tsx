@@ -119,7 +119,7 @@ function Vendor() {
       setBusy(true);
       const { error } = await supabase.from('vendors').insert({ owner_id: data.userId, name: String(form.get('name')), city: String(form.get('city')), phone: phone || null, whatsapp: whatsapp || null });
       setBusy(false);
-      if (error) setMessage(ar ? 'تعذر فتح المتجر.' : 'Création impossible.'); else await refresh();
+      if (error) setMessage(ar ? 'تعذر فتح المتجر.' : 'Création impossible.'); else { await qc.invalidateQueries({ queryKey: ['role'] }); await refresh(); }
     }}>
       <input name="name" aria-label="Nom de la boutique" placeholder={ar ? 'اسم المتجر' : 'Nom de la boutique'} required minLength={2} maxLength={80} className={inp} />
       <select name="city" aria-label="Ville du magasin" required className={inp}><option value="">{t('city')}</option>{Object.values(CITIES).flat().map(city => <option key={city}>{city}</option>)}</select>
