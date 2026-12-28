@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Share2 } from "lucide-react";
+import { whatsappShare } from "@/lib/share";
 import { useQuery } from "@tanstack/react-query";
 import { RequestForm } from "@/components/RequestForm";
 import { publicRequestsOptions } from "@/lib/part-requests";
@@ -37,6 +39,7 @@ function Requests() {
             <li key={r.id} className="rounded-xl border bg-card p-3">
               <p className="font-bold" dir="auto">{r.part}</p>
               <p className="text-sm text-muted-foreground" dir="auto">{[r.vehicle, r.city, new Date(r.created_at).toLocaleDateString(ar ? "ar-MA" : "fr-MA")].filter(Boolean).join(" · ")}</p>
+              <a href={whatsappShare(ar ? `مطلوب: ${r.part}${r.vehicle ? ` · ${r.vehicle}` : ""} — ${r.city}. عندك القطعة أو تعرف من يبيعها؟` : `Recherché : ${r.part}${r.vehicle ? ` · ${r.vehicle}` : ""} — ${r.city}. Vous l’avez ?`, "/requests")} target="_blank" rel="noreferrer" className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-green-700 md:min-h-0"><Share2 className="size-4" />{ar ? "تعرف من عنده؟ أرسل الطلب" : "Transférer la demande"}</a>
             </li>
           ))}
         </ul>

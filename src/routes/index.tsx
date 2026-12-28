@@ -12,6 +12,7 @@ import { ProductCard } from "@/components/Shell";
 import { useMarketProducts } from "@/lib/market";
 import { RequestsStrip } from "@/components/RequestsStrip";
 import { RentalRoad } from "@/components/RentalRoad";
+import { SpreadTheWord } from "@/components/SpreadTheWord";
 import { MarketCounters } from "@/components/MarketCounters";
 import { FeaturedStores } from "@/components/FeaturedStores";
 
@@ -52,7 +53,7 @@ function Home() {
         <div className="relative mx-auto flex min-h-[290px] max-w-7xl flex-col justify-center px-5 py-6 text-background sm:min-h-[430px] sm:px-8 sm:py-10">
           <p className="mb-3 text-xs font-bold uppercase text-accent">Auto & Moto · Maroc</p>
           <h1 className="font-display text-4xl font-extrabold sm:text-6xl">Garagi <span className="block text-2xl sm:text-3xl text-accent">كراجي</span></h1>
-          <p className="mt-3 max-w-xl font-display text-xl font-extrabold leading-snug sm:text-3xl">{lang === 'ar' ? 'انضم إلى أكبر سوق قطع غيار جديد ومستعمل في المغرب' : 'Rejoignez le plus grand marché de pièces neuves et d’occasion au Maroc'}</p>
+          <p className="mt-3 max-w-xl font-display text-xl font-extrabold leading-snug sm:text-3xl">{lang === 'ar' ? 'انضم إلى سوق المغرب لقطع الغيار الجديدة والمستعملة' : 'Rejoignez le marché marocain des pièces neuves et d’occasion'}</p>
           <div className="mt-4 flex flex-wrap gap-3">
             {user ? <Button asChild size="lg" className="h-12 bg-accent px-7 text-base font-extrabold text-accent-foreground shadow-lg hover:bg-accent/90"><Link to="/account"><User className="size-5" />{lang === 'ar' ? 'حسابي' : 'Mon compte'}</Link></Button> : <>
               <Button asChild size="lg" className="h-12 bg-accent px-7 text-base font-extrabold text-accent-foreground shadow-lg hover:bg-accent/90"><Link to="/auth"><LogIn className="size-5" />{lang === 'ar' ? 'الدخول' : 'Connexion'}</Link></Button>
@@ -121,6 +122,8 @@ function Home() {
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           {BRANDS.map((b) => <Link key={b} to="/catalog" search={{ q: b }} className="rounded-full border bg-card px-5 py-2 font-display font-bold text-muted-foreground hover:text-primary">{b}</Link>)}
         </div>
+
+        <SpreadTheWord />
 
         <RentalRoad />
       </div>

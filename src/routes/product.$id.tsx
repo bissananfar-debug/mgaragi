@@ -1,4 +1,6 @@
+import noPhoto from "@/assets/no-photo.svg";
 import { createFileRoute, notFound, Link } from "@tanstack/react-router";
+import { ShareBar } from "@/components/ShareBar";
 import { useEffect, useState } from "react";
 import { logOnce, ratingOptions } from "@/lib/shop-extras";
 import { warrantyLabel } from "@/lib/warranty";
@@ -107,6 +109,7 @@ function ProductPage() {
           <Button disabled={p.stock < 1} onClick={() => addToCart(p.id)} className="mt-2 w-full bg-accent text-accent-foreground">{t("addCart")}</Button>
           {sellerPhone && <Button asChild variant="outline" className="mt-2 w-full"><a href={`tel:${sellerPhone}`}>{lang === "ar" ? "اتصل بالبائع" : "Appeler le vendeur"} · <span dir="ltr">{sellerPhone}</span></a></Button>}
           <WhatsAppButton name={p.name.fr} oem={p.oem} />
+          <ShareBar path={`/product/${p.id}`} text={`${p.name[lang]} — ${mad(p.price)} — ${v.name}`} photo={p.image === noPhoto ? undefined : gallery[active] ?? p.image} title={lang === "ar" ? "شارك هذه القطعة" : "Partager cette pièce"} className="mt-4 rounded-xl border bg-card p-3" />
           <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
             <div className="flex items-center gap-2 rounded-lg bg-secondary p-2"><Truck className="size-4 text-primary" />{t("cod")}</div>
             <div className="flex items-center gap-2 rounded-lg bg-secondary p-2"><Wrench className="size-4 text-primary" />{t("install")}</div>

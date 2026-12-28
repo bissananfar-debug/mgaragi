@@ -1,4 +1,5 @@
 import { createFileRoute, notFound, Link } from "@tanstack/react-router";
+import { ShareBar } from "@/components/ShareBar";
 import { BadgeCheck, MapPin, Star, Package, ShieldCheck, Truck, Phone, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { whatsappHref } from "@/lib/contact";
@@ -77,6 +78,7 @@ function StorePage() {
         <Stat icon={v.verified ? <BadgeCheck className="size-5 fill-amber-400 text-amber-900" /> : <ShieldCheck className="size-5 text-muted-foreground" />} label={ar ? "التوثيق" : "Vérification"} value={v.verified ? (ar ? "موثق" : "Vérifié") : (ar ? "غير موثق بعد" : "Non vérifié")} />
       </div>
       {(v.phone || wa) && <div className="mt-4 flex flex-wrap gap-3">{v.phone && <Button asChild variant="outline"><a href={`tel:${v.phone}`}><Phone />{ar ? "اتصل بالمتجر" : "Appeler la boutique"} · <span dir="ltr">{v.phone}</span></a></Button>}{wa && <Button asChild><a href={wa} target="_blank" rel="noreferrer"><MessageCircle />{ar ? "تواصل عبر واتساب" : "Contacter sur WhatsApp"}</a></Button>}</div>}
+      <ShareBar path={`/store/${id}`} text={ar ? `متجر ${v.name} لقطع الغيار في كراجي` : `Boutique ${v.name} sur Garagi`} photo={v.coverUrl || undefined} title={ar ? "شارك المتجر" : "Partager la boutique"} className="mt-4 rounded-xl border bg-card p-3" />
       <h2 className="mt-8 font-display text-xl font-bold">{ar ? "قطع المتجر" : "Pièces de la boutique"}</h2>
       {items.length ? <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">{items.map(product => <ProductCard key={product.id} p={product} />)}</div> : <p className="mt-3 text-muted-foreground">{ar ? "لا توجد قطع حالياً." : "Aucune pièce pour le moment."}</p>}
       <Link to="/catalog" className="mt-6 inline-block text-sm font-semibold text-primary">← Catalogue</Link>

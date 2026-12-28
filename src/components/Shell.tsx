@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { decodeVin } from "@/lib/vin";
 import { useServerFn } from "@tanstack/react-start";
 import { lookupVehicleVin } from "@/lib/vin-lookup.functions";
-import { Car, Search, ShoppingCart, User, Store, X, CheckCircle2, XCircle, Star, BadgeCheck, CircleHelp, ShieldCheck, ChevronDown, Facebook, Instagram, Youtube, Music2 } from "lucide-react";
+import { Car, Search, ShoppingCart, User, Store, X, CheckCircle2, XCircle, Star, BadgeCheck, CircleHelp, ShieldCheck, ChevronDown, Facebook, Instagram, Youtube, Music2, Wrench, Megaphone, Globe, PackageSearch, Heart, Info, Banknote, Bike, Truck } from "lucide-react";
 import { settingsOptions, SOCIAL_NETWORKS } from "@/lib/platform-settings";
 import { Button } from "@/components/ui/button";
 import { useStore } from "@/lib/store";
@@ -18,6 +18,7 @@ import { VEHICLE_CATALOG } from "@/lib/vehicles";
 import logoUrl from "@/assets/garagi-official-logo.jpg";
 import markUrl from "@/assets/garagi-mark.png";
 import { AppInstall } from "@/components/AppInstall";
+import { ShareBar, ShareIcon } from "@/components/ShareBar";
 import { FavoriteButton } from "@/components/FavoriteButton";
 const logo = logoUrl;
 const mark = markUrl;
@@ -158,6 +159,7 @@ export function ProductCard({ p }: { p: Product }) {
         {off > 0 && <span className="absolute end-2 top-2 rounded bg-destructive px-1.5 py-0.5 text-xs font-bold text-destructive-foreground">-{off}%</span>}
       </Link>
       <FavoriteButton id={p.id} className="absolute bottom-2 end-2 grid size-11 place-content-center rounded-full bg-card/90 shadow md:size-8" />
+      <ShareIcon path={`/product/${p.id}`} text={`${p.name[lang]} — ${mad(p.price)}`} className="absolute bottom-2 start-2 grid size-11 place-content-center rounded-full bg-card/90 shadow md:size-8" />
       </div>
       <div className="flex flex-1 flex-col gap-1.5 p-2.5 sm:p-3">
         <div className="text-[11px] font-semibold uppercase text-muted-foreground">{p.brand}{isValidOem(p.oem) && ` · OEM ${p.oem}`}</div>
@@ -181,21 +183,52 @@ export function Footer() {
   const { data } = useQuery(settingsOptions);
   const icons = { facebook: Facebook, instagram: Instagram, tiktok: Music2, youtube: Youtube };
   const social = SOCIAL_NETWORKS.filter((network) => data?.social[network.id]);
+  const ar = lang === "ar";
+  // The home page already has its own share block.
+  const home = useRouterState({ select: (state) => state.location.pathname === "/" });
+  const tiles = [
+    { to: "/catalog", label: ar ? "كل القطع" : "Catalogue", icon: Wrench, color: "bg-primary" },
+    { to: "/requests", search: {}, label: ar ? "اطلب قطعة" : "Demander", icon: Megaphone, color: "bg-rose-600" },
+    { to: "/import", label: ar ? "من الخارج" : "Import", icon: Globe, color: "bg-sky-600" },
+    { to: "/track", search: {}, label: ar ? "تتبع طلبك" : "Suivi", icon: PackageSearch, color: "bg-emerald-600" },
+    { to: "/favorites", label: ar ? "المفضلة" : "Favoris", icon: Heart, color: "bg-fuchsia-600" },
+    { to: "/about", label: ar ? "من نحن" : "À propos", icon: Info, color: "bg-amber-600" },
+  ] as const;
+  const promises = [
+    { icon: Banknote, label: ar ? "الدفع عند الاستلام" : "Paiement à la livraison" },
+    { icon: Car, label: ar ? "سيارات" : "Auto" },
+    { icon: Bike, label: ar ? "دراجات" : "Moto" },
+    { icon: Truck, label: ar ? "التوصيل داخل المغرب" : "Livraison au Maroc" },
+  ];
   return (
-    <footer className="mt-16 border-t bg-card pb-20 md:pb-0">
-      <div className="mx-auto max-w-7xl px-4 py-8 text-sm text-muted-foreground">
-        <div className="flex items-center gap-2 font-display text-lg font-bold text-foreground"><img src={logo} alt="Garagi · كراجي" loading="lazy" className="h-24 w-auto rounded-lg bg-card object-contain" /></div>
-        <p>Marketplace de pièces auto & moto · Casablanca · Rabat · Marrakech · Fès · Tanger · Agadir</p>
-        <Link to="/favorites" className="mt-3 me-4 inline-block py-2.5 font-semibold text-primary underline md:py-0">{lang === "ar" ? "المفضلة" : "Mes favoris"}</Link>
-        <Link to="/requests" search={{}} className="mt-3 inline-block py-2.5 font-semibold text-primary underline md:py-0">{lang === "ar" ? "اطلب قطعة" : "Demander une pièce"}</Link>
-        <nav className="mt-4 flex flex-wrap gap-x-5 gap-y-2 font-semibold text-foreground max-md:[&_a]:inline-flex max-md:[&_a]:min-h-11 max-md:[&_a]:items-center">
-          <Link to="/track" search={{}} className="underline">{lang === "ar" ? "تتبع طلبك" : "Suivre ma commande"}</Link>
-          <Link to="/about" className="underline">{lang === "ar" ? "من نحن" : "À propos"}</Link>
+    <footer className="mt-16 border-t-4 border-accent bg-card pb-20 text-center md:pb-0">
+      <div className="mx-auto max-w-4xl px-4 py-10 text-sm text-muted-foreground">
+        <img src={logo} alt="Garagi · كراجي" loading="lazy" className="mx-auto h-24 w-auto rounded-lg bg-card object-contain" />
+        <p className="mt-2 font-display text-base font-bold text-foreground">{ar ? "سوق قطع غيار السيارات والدراجات في المغرب" : "Le marché des pièces auto & moto au Maroc"}</p>
+        <p className="mt-1">{ar ? "الدار البيضاء · الرباط · مراكش · فاس · طنجة · أكادير" : "Casablanca · Rabat · Marrakech · Fès · Tanger · Agadir"}</p>
+
+        <nav aria-label={ar ? "روابط سريعة" : "Liens rapides"} className="mt-6 grid grid-cols-3 gap-3 sm:grid-cols-6">
+          {tiles.map(({ icon: Icon, label, color, ...link }) => (
+            <Link key={label} {...link} className="group flex flex-col items-center gap-2 rounded-2xl border bg-background p-3 font-semibold text-foreground transition hover:-translate-y-1 hover:shadow-lg">
+              <span className={`grid size-12 place-items-center rounded-full text-white transition group-hover:scale-110 ${color}`}><Icon className="size-6" /></span>
+              <span className="text-xs leading-tight">{label}</span>
+            </Link>
+          ))}
+        </nav>
+
+        <ul className="mt-6 flex flex-wrap justify-center gap-2 text-xs font-semibold text-foreground">
+          {promises.map(({ icon: Icon, label }) => <li key={label} className="flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1.5"><Icon className="size-4 text-primary" />{label}</li>)}
+        </ul>
+
+        {!home && <ShareBar path="/" text={ar ? "كراجي: قطع غيار السيارات والدراجات في المغرب، جديدة ومستعملة." : "Garagi : pièces auto et moto au Maroc, neuves et d’occasion."} title={ar ? "شارك الموقع" : "Partager le site"} className="mt-6 [&>div]:justify-center" />}
+
+        <div className="[&_div]:justify-center"><AppInstall /></div>
+        {social.length > 0 && <div className="mt-5"><p className="mb-2 font-semibold text-foreground">{ar ? "تابعنا على" : "Suivez-nous"}</p><div className="flex flex-wrap justify-center gap-3">{social.map((network) => { const Icon = icons[network.id]; return <Button key={network.id} asChild variant="outline" size="icon" className="size-11 rounded-full"><a href={data?.social[network.id]} target="_blank" rel="noreferrer" aria-label={network.label} title={network.label}><Icon className="size-5" /></a></Button>; })}</div></div>}
+
+        <nav className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 border-t pt-5 font-semibold max-md:[&_a]:inline-flex max-md:[&_a]:min-h-11 max-md:[&_a]:items-center">
           {LEGAL_LINKS.map((l) => <Link key={l.page} to="/legal/$page" params={{ page: l.page }} className="underline">{l[lang]}</Link>)}
         </nav>
-        <AppInstall />
-        {social.length > 0 && <div className="mt-5"><p className="mb-2 font-semibold text-foreground">{lang === "ar" ? "تابعنا على" : "Suivez-nous"}</p><div className="flex flex-wrap gap-2">{social.map((network) => { const Icon = icons[network.id]; return <Button key={network.id} asChild variant="outline" size="icon"><a href={data?.social[network.id]} target="_blank" rel="noreferrer" aria-label={network.label} title={network.label}><Icon className="size-5" /></a></Button>; })}</div></div>}
-        <p className="mt-2">Paiement à la livraison · الدفع عند الاستلام — © 2026</p>
+        <p className="mt-3">© 2026 Garagi · كراجي</p>
       </div>
     </footer>
   );

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ShareBar } from "@/components/ShareBar";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { PartEditor } from "@/components/PartEditor";
@@ -82,6 +83,7 @@ export function AdminProductCreator({ ar, vendors }: { ar: boolean; vendors: V[]
       {indexing && <p role="status" className="mt-2 text-sm">{indexing}</p>}
       {moving && <p role="status" className="mt-2 text-sm">{moving}</p>}
       {msg && <p role="status" className="mt-3 text-sm font-semibold">{msg}</p>}
+      {msg && vendorId && <ShareBar path={`/store/${vendorId}`} text={ar ? "أضفنا قطعاً جديدة في متجرنا على كراجي:" : "Nouvelles pièces dans notre boutique sur Garagi :"} title={ar ? "أخبر زبائنك: شارك متجرك" : "Prévenez vos clients : partagez la boutique"} className="mt-2" />}
       <PhotoQueue ar={ar} vendorId={vendorId || undefined} />
       {(vendorId || store.name.trim().length >= 2) && <BulkImport key={vendorId || store.name.trim()} ar={ar}
         existing={async () => {
