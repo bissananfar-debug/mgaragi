@@ -3,8 +3,11 @@ import { useServerFn } from '@tanstack/react-start';
 import { ChevronUp, Images, Send, Sparkles, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { AiHints } from '@/components/AiHints';
-import { MAX_BATCH, mergeUp, missingFields, newPart, readPart, type BatchPart } from '@/lib/batch-parts';
+import { BatchFitment } from '@/components/BatchFitment';
+import { MAX_BATCH, editDraft, mergeUp, missingFields, newPart, readPart, type BatchPart } from '@/lib/batch-parts';
 import { CATEGORIES } from '@/lib/data';
+import { suggestFitments } from '@/lib/fitment-suggest.functions';
+import { saveExtras } from '@/lib/part-fitment';
 import { storeImages } from '@/lib/image-storage';
 import { analyzePartPhoto } from '@/lib/photo-analysis.functions';
 import { prepareProductImage } from '@/lib/product-images';
@@ -14,8 +17,8 @@ import { shareRecentProducts } from '@/lib/social.functions';
 import { useStore } from '@/lib/store';
 
 type Props = {
-  /** Saves one part, with its uploaded photos, in the chosen store. */
-  save: (draft: ProductDraft, images: string[]) => Promise<unknown>;
+  /** Saves one part, with its uploaded photos, in the chosen store, and returns its id. */
+  save: (draft: ProductDraft, images: string[]) => Promise<string>;
   onDone: () => Promise<void>;
 };
 
@@ -26,6 +29,7 @@ export function BatchAdd({ save, onDone }: Props) {
   const { lang, t, vehicleType } = useStore();
   const ar = lang === 'ar';
   const analyze = useServerFn(analyzePartPhoto);
+  const suggest = useServerFn(suggestFitments);
   const [parts, setParts] = useState<BatchPart[]>([]);
   const [busy, setBusy] = useState('');
   const [message, setMessage] = useState('');
@@ -41,7 +45,7 @@ export function BatchAdd({ save, onDone }: Props) {
   useEffect(() => () => { stop.current = true; }, []);
 
   const change = (key: string, next: (p: BatchPart) => BatchPart) => { setParts((all) => all.map((p) => (p.key === key ? next(p) : p))); setConfirmed(false); };
-  const field = <K extends keyof ProductDraft>(key: string, name: K, value: ProductDraft[K]) => change(key, (p) => ({ ...p, draft: { ...p.draft, [name]: value } }));
+  const field = <K extends keyof ProductDraft>(key: string, name: K, value: ProductDraft[K]) => change(key, (p) => editDraft(p, name, value));
 
   async function choose(files: File[]) {
     if (!files.length) return;
@@ -59,6 +63,29 @@ export function BatchAdd({ save, onDone }: Props) {
     setBusy('');
   }
 
+  async function findVehicles({ key, draft: d }: BatchPart) {
+    if (!d.oem.trim()) return;
+    change(key, (p) => ({ ...p, suggestions: [], suggestNote: '' }));
+    // The reference may have been changed while waiting for the answer.
+    const still = (next: (p: BatchPart) => BatchPart) => change(key, (p) => (p.draft.oem === d.oem ? next(p) : p));
+    try {
+      const r = await suggest({ data: { oem: d.oem, brand: d.brand, name: d.name_fr, category: d.category, vehicleType: d.vehicle_type } });
+      if (r.error) { still((p) => ({ ...p, suggestNote: r.error! })); return; }
+      still((p) => ({
+        ...p, suggestions: r.vehicles,
+        suggestNote: r.vehicles.length ? '' : ar ? 'لا توجد اقتراحات موثوقة لهذا الرقم. اختر السيارات يدوياً إن كنت متأكداً.' : 'Aucune suggestion fiable pour cette référence.',
+        // Only fill what the seller left empty.
+        extras: { ...p.extras, partType: p.extras.partType || r.partType, position: p.extras.position || r.position },
+      }));
+    } catch { still((p) => ({ ...p, suggestNote: ar ? 'تعذر البحث عن السيارات.' : 'Recherche des véhicules impossible.' })); }
+  }
+
+  async function suggestFor(part: BatchPart) {
+    setBusy(ar ? 'جاري البحث عن السيارات المتوافقة…' : 'Recherche des véhicules compatibles…');
+    await findVehicles(part);
+    setBusy('');
+  }
+
   async function readAll() {
     const waiting = parts.filter((p) => p.status !== 'read');
     stop.current = false;
@@ -71,8 +98,11 @@ export function BatchAdd({ save, onDone }: Props) {
       let error = '';
       try {
         const result = await analyze({ data: { images: part.images.slice(0, 4) } });
-        if (result.suggestions) change(part.key, (p) => readPart(p, result.suggestions!));
-        else error = result.error ?? '';
+        if (result.suggestions) {
+          const read = readPart(part, result.suggestions);
+          change(part.key, (p) => readPart(p, result.suggestions!));
+          await findVehicles(read);
+        } else error = result.error ?? '';
       } catch { error = ar ? 'تعذر تحليل الصور' : 'Analyse impossible'; }
       if (error) {
         change(part.key, (p) => ({ ...p, status: 'failed', note: error }));
@@ -83,27 +113,32 @@ export function BatchAdd({ save, onDone }: Props) {
   }
 
   async function publish() {
-    const ready = parts.filter((p) => !missingFields(p.draft, ar).length);
+    const ready = parts.filter((p) => !p.pending && !missingFields(p.draft, ar).length);
     let done = 0;
     let failed = 0;
+    let partly = 0;
     setMessage('');
     for (const part of ready) {
       setBusy(ar ? `نشر ${done + failed + 1} من ${ready.length}…` : `Publication ${done + failed + 1} sur ${ready.length}…`);
       try {
-        await save(productDraftSchema.parse(part.draft), await storeImages(part.images));
+        const id = await save(productDraftSchema.parse(part.draft), await storeImages(part.images));
         done += 1;
+        const { partType, position, fitments } = part.extras;
+        // The part is already saved: a failure here must not lead to publishing it again.
+        if (partType || position || fitments.length) await saveExtras(id, part.extras).catch(() => { partly += 1; });
         // Removed as soon as it is saved, so a second press never publishes it twice.
         setParts((all) => all.filter((p) => p.key !== part.key));
       } catch { failed += 1; }
     }
     if (done) { void syncSearchIndex().catch(() => undefined); void shareRecentProducts().catch(() => undefined); await onDone(); }
-    setMessage(ar ? `نشرت ${done} قطعة${failed ? `، وتعذر نشر ${failed} (بقيت في القائمة)` : ''}.` : `${done} pièce(s) publiée(s)${failed ? `, ${failed} en échec (toujours dans la liste)` : ''}.`);
+    setMessage((ar ? `نشرت ${done} قطعة${failed ? `، وتعذر نشر ${failed} (بقيت في القائمة)` : ''}.` : `${done} pièce(s) publiée(s)${failed ? `, ${failed} en échec (toujours dans la liste)` : ''}.`) + (partly ? (ar ? ` لم يُحفظ النوع أو التوافق لـ${partly} قطعة: افتحها بالتعديل وأعد المحاولة.` : ` Type ou compatibilité non enregistré pour ${partly} pièce(s) : modifiez-les.`) : ''));
     setConfirmed(false);
     setBusy('');
   }
 
   const unread = parts.filter((p) => p.status !== 'read').length;
-  const readyCount = parts.filter((p) => !missingFields(p.draft, ar).length).length;
+  const readyCount = parts.filter((p) => !p.pending && !missingFields(p.draft, ar).length).length;
+  const fitted = parts.some((p) => p.extras.fitments.length);
 
   return (
     <section className="my-4 rounded-xl border-2 border-primary bg-card p-3 sm:p-4">
@@ -122,7 +157,7 @@ export function BatchAdd({ save, onDone }: Props) {
           const d = part.draft;
           const missing = missingFields(d, ar);
           return (
-            <li key={part.key} className={`rounded-xl border-2 p-3 ${missing.length ? '' : 'border-green-600'}`}>
+            <li key={part.key} className={`rounded-xl border-2 p-3 ${missing.length || part.pending ? '' : 'border-green-600'}`}>
               <div className="flex flex-wrap items-center gap-2">
                 <strong>{ar ? 'قطعة' : 'Pièce'} <bdi>{index + 1}</bdi></strong>
                 <span className="text-xs text-muted-foreground">{part.status === 'reading' ? (ar ? 'جاري التعرف…' : 'Lecture…') : part.status === 'read' ? (ar ? 'قرأها الذكاء الاصطناعي' : 'Lue par l’IA') : part.status === 'failed' ? (ar ? 'لم تُقرأ' : 'Non lue') : ''}</span>
@@ -133,7 +168,7 @@ export function BatchAdd({ save, onDone }: Props) {
               </div>
               <div className="mt-2 flex gap-2 overflow-x-auto">{part.images.map((src, i) => <img key={i} src={src} alt={`${ar ? 'صورة' : 'Photo'} ${i + 1}`} className="size-24 shrink-0 rounded-md border object-contain" />)}</div>
               {part.note && <p className="mt-2 text-xs text-muted-foreground">{part.note}</p>}
-              <AiHints hints={part.hints} currentOem={d.oem} ar={ar} onOem={(v) => change(part.key, (p) => ({ ...p, guessedOem: v, draft: { ...p.draft, oem: v } }))} onPrice={(v) => field(part.key, 'price', v)} />
+              <AiHints hints={part.hints} currentOem={d.oem} ar={ar} onOem={(v) => change(part.key, (p) => ({ ...editDraft(p, 'oem', v), guessedOem: v }))} onPrice={(v) => field(part.key, 'price', v)} />
               <fieldset disabled={Boolean(busy)} className="mt-2 grid gap-2 sm:grid-cols-3">
                 {([['name_fr', ar ? 'اسم القطعة بالفرنسية' : 'Nom de la pièce'], ['name_ar', 'اسم القطعة'], ['brand', ar ? 'الماركة' : 'Marque'], ['oem', ar ? 'رقم OEM (اختياري)' : 'Référence OEM']] as const).map(([name, label]) => <label key={name} className="grid gap-1 text-sm">{label}<input className={inp} value={d[name]} onChange={(e) => field(part.key, name, e.target.value)} /></label>)}
                 <label className="grid gap-1 text-sm">{ar ? 'الثمن (MAD)' : 'Prix (MAD)'}<input className={inp} type="number" inputMode="decimal" min="0" step="0.01" value={d.price || ''} onChange={(e) => field(part.key, 'price', Number(e.target.value))} /></label>
@@ -143,7 +178,9 @@ export function BatchAdd({ save, onDone }: Props) {
                 <label className="grid gap-1 text-sm">{ar ? 'نوع المركبة' : 'Véhicule'}<select className={inp} value={d.vehicle_type} onChange={(e) => field(part.key, 'vehicle_type', e.target.value as ProductDraft['vehicle_type'])}><option value="car">{ar ? 'سيارات' : 'Voitures'}</option><option value="moto">{ar ? 'دراجات نارية' : 'Motos'}</option></select></label>
                 <label className="grid gap-1 text-sm sm:col-span-3">{ar ? 'الوصف' : 'Description'}<textarea className={inp} rows={2} maxLength={3000} value={d.description} onChange={(e) => field(part.key, 'description', e.target.value)} /></label>
               </fieldset>
+              <BatchFitment part={part} ar={ar} busy={Boolean(busy)} onSuggest={() => void suggestFor(part)} onExtras={(extras) => change(part.key, (p) => ({ ...p, extras: { ...p.extras, ...extras } }))} onPending={(pending) => setParts((all) => all.map((p) => (p.key === part.key ? { ...p, pending } : p)))} />
               {part.guessedOem && d.oem === part.guessedOem && <p role="alert" className="mt-2 text-sm font-semibold text-destructive">{ar ? 'رقم OEM من اقتراح الذكاء الاصطناعي، قارنه بالقطعة قبل النشر.' : 'Référence suggérée par l’IA : comparez avec la pièce.'}</p>}
+              {part.pending && <p className="mt-2 text-sm font-semibold text-amber-800">{ar ? 'اضغط «إضافة هذه السيارة» أو امسح اختيار الماركة.' : 'Ajoutez le véhicule en cours ou effacez la marque.'}</p>}
               {missing.length > 0 && <p className="mt-2 text-sm font-semibold text-amber-800">{ar ? 'ينقص: ' : 'Manque : '}{missing.join('، ')}</p>}
             </li>
           );
@@ -151,7 +188,7 @@ export function BatchAdd({ save, onDone }: Props) {
       </ol>
 
       {parts.length > 0 && <div className="mt-4">
-        <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1 size-5" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />{ar ? 'راجعت كل قطعة: الاسم ورقم OEM والحالة والثمن والكمية.' : 'J’ai vérifié chaque pièce : nom, référence, état, prix et stock.'}</label>
+        <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1 size-5" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />{fitted ? (ar ? 'راجعت كل قطعة: الاسم ورقم OEM والحالة والثمن والكمية، وأؤكد أنها تناسب السيارات المذكورة.' : 'J’ai vérifié chaque pièce : nom, référence, état, prix, stock et véhicules compatibles.') : (ar ? 'راجعت كل قطعة: الاسم ورقم OEM والحالة والثمن والكمية.' : 'J’ai vérifié chaque pièce : nom, référence, état, prix et stock.')}</label>
         <Button type="button" size="lg" className="mt-3 w-full bg-green-600 text-white hover:bg-green-700" disabled={!confirmed || !readyCount || Boolean(busy)} onClick={() => void publish()}><Send />{ar ? `نشر القطع الجاهزة (${readyCount} من ${parts.length})` : `Publier les pièces prêtes (${readyCount}/${parts.length})`}</Button>
       </div>}
     </section>

@@ -147,8 +147,9 @@ function Vendor() {
       {tab === 'stock' && <>
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-bold">{ar ? 'المخزون' : 'Inventaire'}</h2><Button className="bg-green-600 text-white hover:bg-green-700" onClick={() => { setOpen(!open); setEditingId(null); }}><Plus />{ar ? 'إضافة قطعة' : 'Ajouter une pièce'}</Button></div>
       <BatchAdd save={async ({ description, warranty: _warranty, ...fields }, images) => {
-        const { error } = await supabase.from('products').insert({ vendor_id: data.vendor!.id, ...fields, old_price: null, fits: fields.fits.split(',').map(s => s.trim()).filter(Boolean), image_url: images[0] ?? null, specs: { gallery: images, ...(description ? { description } : {}) }, active: true });
+        const { data: saved, error } = await supabase.from('products').insert({ vendor_id: data.vendor!.id, ...fields, old_price: null, fits: fields.fits.split(',').map(s => s.trim()).filter(Boolean), image_url: images[0] ?? null, specs: { gallery: images, ...(description ? { description } : {}) }, active: true }).select('id').single();
         if (error) throw error;
+        return saved.id;
       }} onDone={refresh} />
       {open && <PartEditor vendorId={data.vendor.id} onPublished={async warning => { setOpen(false); setMessage(warning ?? (ar ? 'تم نشر القطعة.' : 'Pièce publiée.')); await refresh(); }} />}
       {editingProduct && <div id="part-edit" className="relative scroll-mt-52"><Button variant="ghost" size="sm" className="absolute end-3 top-3 z-10" onClick={() => setEditingId(null)}><X />{ar ? 'إلغاء' : 'Annuler'}</Button><PartEditor key={editingProduct.id} productId={editingProduct.id} vendorId={data.vendor.id} editing initialDraft={productToDraft(editingProduct)} initialImages={galleryFromSpecs(editingProduct.specs, editingProduct.image_url)} submit={saveFullProduct} onPublished={async warning => { setEditingId(null); setMessage(warning ?? (ar ? 'تم حفظ تعديلات القطعة ✓' : 'Modifications enregistrées ✓')); await refresh(); }} /></div>}
