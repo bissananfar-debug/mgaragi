@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { PartEditor } from "@/components/PartEditor";
 import { migrateImages } from "@/lib/image-storage";
+import { BatchAdd } from "@/components/BatchAdd";
 import { BulkImport } from "@/components/BulkImport";
 import { PhotoQueue } from "@/components/PhotoQueue";
 import { syncSearchIndex } from "@/lib/search-sync.functions";
@@ -94,6 +95,7 @@ export function AdminProductCreator({ ar, vendors }: { ar: boolean; vendors: V[]
         }}
         add={async (d, images) => { await submit(d, images); }}
         onDone={async () => { await qc.invalidateQueries({ queryKey: ["photo-queue"] }); await qc.invalidateQueries({ queryKey: ["admin-content"] }); await qc.invalidateQueries({ queryKey: ["market-products"] }); }} />}
+      {(vendorId || store.name.trim().length >= 2) && <BatchAdd key={`batch-${vendorId || store.name.trim()}`} save={submit} onDone={async () => { await qc.invalidateQueries({ queryKey: ["admin-content"] }); await qc.invalidateQueries({ queryKey: ["market-products"] }); }} />}
       <PartEditor key={key} vendorId={vendorId} submit={submit} onPublished={async (warning) => { setMsg(warning ?? (ar ? "تم نشر القطعة ✓" : "Pièce publiée ✓")); setKey((k) => k + 1); await qc.invalidateQueries({ queryKey: ["admin-content"] }); await qc.invalidateQueries({ queryKey: ["market-products"] }); }} />
     </section>
   );

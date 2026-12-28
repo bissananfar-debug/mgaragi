@@ -37,6 +37,7 @@ function steps(ar: boolean, phone: boolean) {
     ] },
     { I: Camera, title: t('صوّر القطعة', 'Photographiez la pièce'), lines: [
       t('في تبويب «المخزون» اضغط «إضافة قطعة».', 'Dans l’onglet du stock, ajoutez une pièce.'),
+      t('لعدة قطع دفعة واحدة: استعمل «إضافة عدة قطع من الصور»، واختر صورة لكل قطعة، ثم «تعرف على الكل»، وراجع كل قطعة وانشرها.', 'Plusieurs pièces à la fois : « Ajouter plusieurs pièces par photos », puis « Reconnaître tout », vérifiez et publiez.'),
       phone ? t('اضغط «صوّر القطعة الآن» لفتح الكاميرا، أو أضف صوراً من هاتفك (حتى 6).', 'Prenez la photo avec la caméra ou choisissez-la (6 au maximum).') : t('اضغط «إضافة الصور» واختر صور القطعة من حاسوبك (حتى 6).', 'Choisissez les photos sur votre ordinateur (6 au maximum).'),
       t('صوّر القطعة كاملة على خلفية واضحة، ثم صورة قريبة للرقم المطبوع عليها.', 'Une photo entière sur fond clair, puis une photo du numéro imprimé.'),
     ] },
