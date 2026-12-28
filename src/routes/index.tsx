@@ -47,10 +47,10 @@ function Home() {
   
   return (
     <div>
-      <section className="relative isolate overflow-hidden bg-foreground">
+      <section className="relative isolate overflow-hidden bg-slate-900">
         <img key={vehicleType} src={vehicleType === 'car' ? carPhoto : motoPhoto} alt={vehicleType === 'car' ? 'Voiture dans un garage marocain' : 'Motos dans un atelier marocain'} fetchPriority="high" width={1774} height={887} className="garagi-scene absolute inset-0 h-full w-full object-cover" />
         <div className="garagi-shade absolute inset-0" />
-        <div className="relative mx-auto flex min-h-[290px] max-w-7xl flex-col justify-center px-5 py-6 text-background sm:min-h-[430px] sm:px-8 sm:py-10">
+        <div className="relative mx-auto flex min-h-[290px] max-w-7xl flex-col justify-center px-5 py-6 text-white sm:min-h-[430px] sm:px-8 sm:py-10">
           <p className="mb-3 text-xs font-bold uppercase text-accent">Auto & Moto · Maroc</p>
           <h1 className="font-display text-4xl font-extrabold sm:text-6xl">Garagi <span className="block text-2xl sm:text-3xl text-accent">كراجي</span></h1>
           <p className="mt-3 max-w-xl font-display text-xl font-extrabold leading-snug sm:text-3xl">{lang === 'ar' ? 'انضم إلى سوق المغرب لقطع الغيار الجديدة والمستعملة' : 'Rejoignez le marché marocain des pièces neuves et d’occasion'}</p>
@@ -64,7 +64,7 @@ function Home() {
             <Button size="lg" variant={vehicleType === 'car' ? 'default' : 'outline'} className={vehicleType === 'car' ? 'bg-accent text-accent-foreground' : 'bg-background text-foreground'} onClick={() => setVehicleType('car')} aria-pressed={vehicleType === 'car'}><Car />{lang === 'ar' ? 'سيارات' : 'Voitures'}</Button>
             <Button size="lg" variant={vehicleType === 'moto' ? 'default' : 'outline'} className={vehicleType === 'moto' ? 'bg-accent text-accent-foreground' : 'bg-background text-foreground'} onClick={() => setVehicleType('moto')} aria-pressed={vehicleType === 'moto'}><Bike />{lang === 'ar' ? 'دراجات نارية' : 'Motos'}</Button>
           </div>
-          <Button asChild variant="link" className="mt-4 w-fit p-0 text-background"><Link to="/catalog" search={{ cat: vehicleType === 'moto' ? 'moto' : undefined }}>{t('findParts')}<ArrowUpRight /></Link></Button>
+          <Button asChild variant="link" className="mt-4 w-fit p-0 text-white"><Link to="/catalog" search={{ cat: vehicleType === 'moto' ? 'moto' : undefined }}>{t('findParts')}<ArrowUpRight /></Link></Button>
         </div>
       </section>
       
@@ -96,7 +96,7 @@ function Home() {
 
         <div className="mt-8 grid gap-3 sm:grid-cols-3">
           {(["oem", "adaptable", "used"] as const).map((c) => (
-            <Link key={c} to="/catalog" search={{ cond: c }} className={`rounded-xl p-5 font-display text-lg font-bold ${c === "oem" ? "bg-primary text-primary-foreground" : c === "used" ? "bg-foreground text-background" : "bg-accent text-accent-foreground"}`}>
+            <Link key={c} to="/catalog" search={{ cond: c }} className={`rounded-xl p-5 font-display text-lg font-bold ${c === "oem" ? "bg-primary text-primary-foreground" : c === "used" ? "bg-slate-900 text-white" : "bg-accent text-accent-foreground"}`}>
               {c === "used" ? `${t("lasCasse")} · ` : ""}{t(c)} →
             </Link>
           ))}

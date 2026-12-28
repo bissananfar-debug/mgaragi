@@ -105,6 +105,7 @@ function Vendor() {
       <div><p className="text-xs font-bold uppercase opacity-85">{ar ? 'لوحة البائع' : 'Espace vendeur'}</p><h1 className="font-display text-2xl font-extrabold">{data.vendor?.name ?? (ar ? 'فتح متجر بائع' : 'Ouvrir ma boutique')}</h1></div>
       {data.vendor && <Button asChild variant="secondary"><Link to="/store/$id" params={{ id: data.vendor.id }}><Store />{ar ? 'شاهد متجرك' : 'Voir ma boutique'}</Link></Button>}
     </div>
+    <p className="mt-3 text-sm"><Link to="/guide" className="inline-flex min-h-11 items-center font-bold text-primary underline">{ar ? 'دليل البائع: كيف تضيف القطع بالذكاء الاصطناعي' : 'Guide : ajouter des pièces avec l’IA'}</Link></p>
     {message && <p role="status" className="my-3 rounded-lg bg-secondary p-3 text-sm font-semibold">{message}</p>}
     {!data.vendor ? <form className="mt-6 grid max-w-lg gap-3" onSubmit={async e => {
       e.preventDefault();

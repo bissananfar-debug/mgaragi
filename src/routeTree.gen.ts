@@ -15,7 +15,9 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as CatalogRouteImport } from './routes/catalog'
+import { Route as FaqRouteImport } from './routes/faq'
 import { Route as FavoritesRouteImport } from './routes/favorites'
+import { Route as GuideRouteImport } from './routes/guide'
 import { Route as ImportRouteImport } from './routes/import'
 import { Route as PartsRouteImport } from './routes/parts'
 import { Route as RequestsRouteImport } from './routes/requests'
@@ -59,9 +61,19 @@ const CatalogRoute = CatalogRouteImport.update({
   path: '/catalog',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FaqRoute = FaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FavoritesRoute = FavoritesRouteImport.update({
   id: '/favorites',
   path: '/favorites',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuideRoute = GuideRouteImport.update({
+  id: '/guide',
+  path: '/guide',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ImportRoute = ImportRouteImport.update({
@@ -136,7 +148,9 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/cart': typeof CartRoute
   '/catalog': typeof CatalogRoute
+  '/faq': typeof FaqRoute
   '/favorites': typeof FavoritesRoute
+  '/guide': typeof GuideRoute
   '/import': typeof ImportRoute
   '/parts': typeof PartsRoute
   '/requests': typeof RequestsRoute
@@ -157,7 +171,9 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/cart': typeof CartRoute
   '/catalog': typeof CatalogRoute
+  '/faq': typeof FaqRoute
   '/favorites': typeof FavoritesRoute
+  '/guide': typeof GuideRoute
   '/import': typeof ImportRoute
   '/parts': typeof PartsRoute
   '/requests': typeof RequestsRoute
@@ -180,7 +196,9 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/cart': typeof CartRoute
   '/catalog': typeof CatalogRoute
+  '/faq': typeof FaqRoute
   '/favorites': typeof FavoritesRoute
+  '/guide': typeof GuideRoute
   '/import': typeof ImportRoute
   '/parts': typeof PartsRoute
   '/requests': typeof RequestsRoute
@@ -203,7 +221,9 @@ export interface FileRouteTypes {
     | '/auth'
     | '/cart'
     | '/catalog'
+    | '/faq'
     | '/favorites'
+    | '/guide'
     | '/import'
     | '/parts'
     | '/requests'
@@ -224,7 +244,9 @@ export interface FileRouteTypes {
     | '/auth'
     | '/cart'
     | '/catalog'
+    | '/faq'
     | '/favorites'
+    | '/guide'
     | '/import'
     | '/parts'
     | '/requests'
@@ -246,7 +268,9 @@ export interface FileRouteTypes {
     | '/auth'
     | '/cart'
     | '/catalog'
+    | '/faq'
     | '/favorites'
+    | '/guide'
     | '/import'
     | '/parts'
     | '/requests'
@@ -269,7 +293,9 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   CartRoute: typeof CartRoute
   CatalogRoute: typeof CatalogRoute
+  FaqRoute: typeof FaqRoute
   FavoritesRoute: typeof FavoritesRoute
+  GuideRoute: typeof GuideRoute
   ImportRoute: typeof ImportRoute
   PartsRoute: typeof PartsRoute
   RequestsRoute: typeof RequestsRoute
@@ -326,11 +352,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CatalogRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/faq': {
+      id: '/faq'
+      path: '/faq'
+      fullPath: '/faq'
+      preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/favorites': {
       id: '/favorites'
       path: '/favorites'
       fullPath: '/favorites'
       preLoaderRoute: typeof FavoritesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guide': {
+      id: '/guide'
+      path: '/guide'
+      fullPath: '/guide'
+      preLoaderRoute: typeof GuideRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/import': {
@@ -449,7 +489,9 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   CartRoute: CartRoute,
   CatalogRoute: CatalogRoute,
+  FaqRoute: FaqRoute,
   FavoritesRoute: FavoritesRoute,
+  GuideRoute: GuideRoute,
   ImportRoute: ImportRoute,
   PartsRoute: PartsRoute,
   RequestsRoute: RequestsRoute,

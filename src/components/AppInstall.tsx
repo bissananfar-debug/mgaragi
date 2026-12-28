@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Smartphone, Apple } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { useStore } from "@/lib/store";
 
 type InstallEvent = Event & { prompt: () => Promise<void> };
@@ -32,15 +31,24 @@ export function AppInstall() {
     setPrompt(null);
   };
 
+  const tile = "flex min-h-14 flex-1 items-center justify-center gap-3 rounded-2xl bg-white px-4 text-slate-900 shadow-md transition hover:-translate-y-0.5 hover:shadow-lg";
   return (
-    <div className="mt-5">
-      <p className="mb-2 font-semibold text-foreground">{ar ? "ثبّت تطبيق Garagi على هاتفك" : "Installez l’application Garagi"}</p>
-      <div className="flex flex-wrap gap-2">
-        <Button type="button" className="bg-foreground text-background" onClick={android}><Smartphone />Android</Button>
-        <Button type="button" className="bg-foreground text-background" onClick={() => setHelp("ios")}><Apple />iPhone</Button>
+    <div className="mx-auto mt-6 max-w-sm rounded-3xl bg-gradient-to-br from-[#244c82] to-[#0e1e3a] p-5 text-white shadow-xl">
+      <img src="/icons/icon-192.png" alt="كراجي المغرب · Garagima" width={128} height={128} loading="lazy" className="mx-auto size-32 rounded-3xl shadow-lg ring-2 ring-white/30" />
+      <p className="mt-3 font-display text-lg font-extrabold">{ar ? "كراجي على هاتفك" : "Garagi sur votre téléphone"}</p>
+      <p className="mt-1 text-xs text-white/80">{ar ? "تثبيت مجاني ومباشر من الموقع" : "Installation gratuite, directement depuis le site"}</p>
+      <div className="mt-4 flex gap-3" dir="ltr">
+        <button type="button" className={tile} onClick={android}>
+          <Smartphone className="size-7 text-emerald-600" />
+          <span className="text-start leading-tight"><span className="block text-[11px] text-slate-500">{ar ? "تثبيت على" : "Installer sur"}</span><span className="block text-base font-extrabold">Android</span></span>
+        </button>
+        <button type="button" className={tile} onClick={() => setHelp("ios")}>
+          <Apple className="size-7" />
+          <span className="text-start leading-tight"><span className="block text-[11px] text-slate-500">{ar ? "تثبيت على" : "Installer sur"}</span><span className="block text-base font-extrabold">iPhone</span></span>
+        </button>
       </div>
       {help && (
-        <p role="status" className="mt-2 text-sm text-foreground">
+        <p role="status" className="mt-3 rounded-xl bg-white/10 p-3 text-sm">
           {help === "ios"
             ? ar ? "في iPhone: افتح الموقع في Safari، اضغط زر المشاركة، ثم «إضافة إلى الشاشة الرئيسية»." : "Sur iPhone : dans Safari, touchez Partager puis « Sur l’écran d’accueil »."
             : ar ? "في Android: افتح الموقع في Chrome، اضغط القائمة ⋮ ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»." : "Sur Android : dans Chrome, menu ⋮ puis « Installer l’application »."}

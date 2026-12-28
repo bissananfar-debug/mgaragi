@@ -14,6 +14,8 @@ export const LEGAL_TEXT: Record<LegalPage, { ar: Section[]; fr: Section[] }> = {
       { title: 'شارة التوثيق', text: 'شارة «متجر موثوق» تعني أن وثائق التاجر التجارية تمت مراجعتها. وهي لا تعني أن كل قطعة تم فحصها.' },
       { title: 'الطلب والأداء', text: 'الأداء عند الاستلام. يمكن للبائع قبول الطلب أو رفضه، ويمكنك متابعة حالته من صفحة «تتبع طلبك».' },
       { title: 'الاستعمال الممنوع', text: 'يمنع عرض قطع مسروقة أو مقلدة أو معلومات مضللة. يحق للإدارة إخفاء أي إعلان أو متجر مخالف.' },
+      { title: 'الملكية الفكرية', text: '© 2026 كراجي Garagi. جميع الحقوق محفوظة. اسم الموقع وشعاره وتصميمه ونصوصه وبرمجته محمية. وصور القطع ملك لأصحابها من البائعين. يمنع نسخها أو إعادة نشرها دون إذن مكتوب، ويسمح بمشاركة روابط الصفحات.' },
+      { title: 'سحب البيانات', text: 'يمنع جمع محتوى الموقع أو أرقام البائعين بالبرامج والروبوتات، أو استعماله لبناء قاعدة بيانات أو موقع آخر أو لتدريب أنظمة الذكاء الاصطناعي. محركات البحث مسموح لها بفهرسة الصفحات.' },
       { title: 'القانون المطبق', text: 'تخضع هذه الشروط للقانون المغربي، ومنه القانون 31-08 المتعلق بحماية المستهلك.' },
     ],
     fr: [
@@ -22,6 +24,8 @@ export const LEGAL_TEXT: Record<LegalPage, { ar: Section[]; fr: Section[] }> = {
       { title: 'Boutique vérifiée', text: 'Ce badge signifie que les documents commerciaux du vendeur ont été contrôlés. Il ne signifie pas que chaque pièce a été inspectée.' },
       { title: 'Commande et paiement', text: 'Paiement à la livraison. Le vendeur peut accepter ou refuser la commande ; suivez son état sur la page de suivi.' },
       { title: 'Usages interdits', text: 'Pièces volées, contrefaites ou informations trompeuses sont interdites. Les annonces et boutiques en infraction peuvent être retirées.' },
+      { title: 'Propriété intellectuelle', text: '© 2026 Garagi. Tous droits réservés. Le nom, le logo, le design, les textes et le code du site sont protégés. Les photos des pièces appartiennent à leurs vendeurs. Toute copie ou republication sans autorisation écrite est interdite ; le partage des liens est autorisé.' },
+      { title: 'Extraction de données', text: "La collecte du contenu ou des numéros des vendeurs par des programmes ou robots est interdite, de même que leur usage pour créer une base de données, un autre site ou entraîner des systèmes d'intelligence artificielle. Les moteurs de recherche peuvent indexer les pages." },
       { title: 'Droit applicable', text: 'Ces conditions relèvent du droit marocain, notamment la loi 31-08 sur la protection du consommateur.' },
     ],
   },

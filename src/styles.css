@@ -102,40 +102,43 @@
 }
 
 .dark {
-  --success: oklch(0.7 0.15 150);
-  --background: oklch(0.129 0.042 264.695);
-  --foreground: oklch(0.984 0.003 247.858);
-  --card: oklch(0.208 0.042 265.755);
-  --card-foreground: oklch(0.984 0.003 247.858);
-  --popover: oklch(0.208 0.042 265.755);
-  --popover-foreground: oklch(0.984 0.003 247.858);
-  --primary: oklch(0.929 0.013 255.508);
-  --primary-foreground: oklch(0.208 0.042 265.755);
-  --secondary: oklch(0.279 0.041 260.031);
-  --secondary-foreground: oklch(0.984 0.003 247.858);
-  --muted: oklch(0.279 0.041 260.031);
-  --muted-foreground: oklch(0.704 0.04 256.788);
-  --accent: oklch(0.279 0.041 260.031);
-  --accent-foreground: oklch(0.984 0.003 247.858);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.551 0.027 264.364);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.208 0.042 265.755);
-  --sidebar-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.279 0.041 260.031);
-  --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.551 0.027 264.364);
+  color-scheme: dark;
+  --background: oklch(0.17 0.025 255);
+  --foreground: oklch(0.95 0.008 250);
+  --card: oklch(0.22 0.03 255);
+  --card-foreground: oklch(0.95 0.008 250);
+  --popover: oklch(0.22 0.03 255);
+  --popover-foreground: oklch(0.95 0.008 250);
+  --primary: oklch(0.43 0.1 255);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.28 0.035 255);
+  --secondary-foreground: oklch(0.95 0.008 250);
+  --muted: oklch(0.27 0.03 255);
+  --muted-foreground: oklch(0.74 0.025 250);
+  --accent: oklch(0.58 0.22 27);
+  --accent-foreground: oklch(0.99 0 0);
+  --success: oklch(0.72 0.16 150);
+  --destructive: oklch(0.62 0.21 27);
+  --destructive-foreground: oklch(0.99 0 0);
+  --border: oklch(0.33 0.035 255);
+  --input: oklch(0.36 0.035 255);
+  --ring: oklch(0.7 0.1 250);
 }
+
+/* The brand blue is a background colour in the dark; as text it needs to be lighter. */
+.dark .text-primary, .dark nav [aria-current="page"] { color: oklch(0.78 0.1 250); }
+.dark [class~="bg-primary"] .text-primary-foreground, .dark [class~="bg-primary"][class~="text-primary-foreground"] { color: var(--primary-foreground); }
+/* Fixed pale boxes and dark coloured words used across the pages. */
+.dark :is(.bg-green-50, .bg-emerald-50) { background-color: oklch(0.27 0.05 155); }
+.dark :is(.bg-amber-50, .bg-amber-100, .bg-yellow-50, .bg-orange-50) { background-color: oklch(0.28 0.05 75); }
+.dark :is(.bg-red-50, .bg-rose-50) { background-color: oklch(0.27 0.06 20); }
+.dark :is(.bg-blue-50, .bg-sky-50) { background-color: oklch(0.27 0.05 245); }
+.dark :is(.text-green-700, .text-green-800, .text-green-900, .text-emerald-700, .text-emerald-800) { color: oklch(0.85 0.13 155); }
+.dark :is(.text-amber-800, .text-amber-900, .text-amber-950) { color: oklch(0.87 0.11 85); }
+.dark :is(.text-red-700, .text-red-800, .text-rose-700) { color: oklch(0.8 0.13 20); }
+.dark :is(.text-blue-700, .text-blue-800, .text-blue-900) { color: oklch(0.83 0.09 245); }
+/* Gold badges keep their dark lettering. */
+.dark .from-amber-300.text-amber-950 { color: #451a03; }
 
 @layer base {
   img {
@@ -165,8 +168,8 @@ label, th, dt { font-weight: 600; }
 .font-display { font-family: var(--font-display); }
 
 .garagi-scene { animation: garagi-pan 16s ease-in-out infinite alternate; }
-.garagi-shade { background: linear-gradient(90deg, color-mix(in oklab, var(--foreground) 88%, transparent), color-mix(in oklab, var(--foreground) 38%, transparent) 55%, transparent); }
-[dir="rtl"] .garagi-shade { background: linear-gradient(270deg, color-mix(in oklab, var(--foreground) 88%, transparent), color-mix(in oklab, var(--foreground) 38%, transparent) 55%, transparent); }
+.garagi-shade { --shade: oklch(0.22 0.04 255); background: linear-gradient(90deg, color-mix(in oklab, var(--shade) 88%, transparent), color-mix(in oklab, var(--shade) 38%, transparent) 55%, transparent); }
+[dir="rtl"] .garagi-shade { background: linear-gradient(270deg, color-mix(in oklab, var(--shade) 88%, transparent), color-mix(in oklab, var(--shade) 38%, transparent) 55%, transparent); }
 @keyframes garagi-pan { from { transform: scale(1); } to { transform: scale(1.055); } }
 @media (prefers-reduced-motion: reduce) { .garagi-scene { animation: none; } * { scroll-behavior: auto; } }
 

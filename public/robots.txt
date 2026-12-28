@@ -13,4 +13,24 @@ Allow: /
 User-agent: *
 Allow: /
 
+# Bulk collectors and AI-training crawlers. Search engines and social previews stay welcome.
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: anthropic-ai
+User-agent: CCBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Bytespider
+User-agent: Amazonbot
+User-agent: meta-externalagent
+User-agent: AhrefsBot
+User-agent: SemrushBot
+User-agent: MJ12bot
+User-agent: DotBot
+User-agent: DataForSeoBot
+User-agent: PetalBot
+User-agent: Scrapy
+User-agent: HTTrack
+Disallow: /
+
 Sitemap: https://www.garagima.com/sitemap.xml

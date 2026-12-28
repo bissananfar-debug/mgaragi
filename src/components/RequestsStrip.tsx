@@ -42,7 +42,7 @@ export function RequestsStrip() {
 
   return (
     <section className={`mt-4 overflow-hidden rounded-2xl bg-gradient-to-br from-rose-600 via-orange-500 to-amber-400 p-[2px] ${paused ? "garagi-paused" : ""}`} aria-label={ar ? "طلبات الزبائن" : "Demandes des clients"}>
-      <div className="overflow-hidden rounded-[0.9rem] bg-foreground text-background">
+      <div className="overflow-hidden rounded-[0.9rem] bg-slate-900 text-white">
         <div className="flex items-center gap-2 bg-gradient-to-r from-rose-600/90 via-orange-500/80 to-amber-400/70 px-3 py-2 text-white">
           <span className="garagi-wiggle grid size-7 shrink-0 place-items-center rounded-full bg-white text-rose-600"><Megaphone className="size-4" /></span>
           <h2 className="font-display min-w-0 truncate text-base font-extrabold">{ar ? "طلبات القطع" : "Pièces recherchées"}</h2>

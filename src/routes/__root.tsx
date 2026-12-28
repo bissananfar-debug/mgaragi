@@ -15,6 +15,7 @@ import { AuthProvider } from "@/hooks/use-auth";
 import { Header, Footer } from "@/components/Shell";
 import { SupportWidget } from "@/components/SupportWidget";
 import { ImageGuard } from "@/components/ImageGuard";
+import { THEME_SCRIPT } from "@/lib/theme";
 import { MobileNav } from "@/components/MobileNav";
 import { VisitTracker } from "@/components/VisitTracker";
 import { SearchTracker } from '@/components/SearchTracker';
@@ -120,8 +121,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <HeadContent />
       </head>
       <body>

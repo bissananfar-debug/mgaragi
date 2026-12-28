@@ -61,5 +61,6 @@ function Auth() {
     <Button variant="link" onClick={() => { setMode("forgot"); setMessage(""); }}>{ar ? "نسيت كلمة المرور؟" : "Mot de passe oublié ?"}</Button>
     <div className="mt-4 grid gap-2"><Button disabled={busy} variant="outline" onClick={() => void google()}>{ar ? "المتابعة باستخدام Google" : "Continuer avec Google"}</Button>{onLovableHost && <Button disabled={busy} variant="outline" onClick={() => social("lovable")}>Lovable</Button>}</div>
     <Link to="/vendor" className="mt-6 block text-sm text-primary">{ar ? "فتح متجر بائع ←" : "Ouvrir ma boutique →"}</Link>
+    <Link to="/guide" className="mt-3 block text-sm text-primary underline">{ar ? "كيف أسجل وأضيف القطع؟ دليل البائع" : "Comment m’inscrire et ajouter mes pièces ?"}</Link>
   </div>;
 }
