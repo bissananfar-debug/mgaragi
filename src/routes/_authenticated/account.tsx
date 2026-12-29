@@ -4,7 +4,7 @@ import { queryOptions, useSuspenseQuery, useQueryClient } from '@tanstack/react-
 import { Car, Heart, Megaphone, Package, PackageSearch, RotateCcw, Store, Trash2, UserRound } from 'lucide-react';
 import { OrderTracker } from '@/components/OrderTracker';
 import { ChangePassword } from '@/components/ChangePassword';
-import { VehicleArt } from '@/components/VehicleArt';
+import { VehiclePhoto } from '@/components/VehiclePhoto';
 import { Button } from '@/components/ui/button';
 import { useRole } from '@/hooks/use-role';
 import { supabase } from '@/integrations/supabase/client';
@@ -159,7 +159,7 @@ function Account() {
           <div className="grid gap-3 sm:grid-cols-2">
             {data.vehicles.map((v) => (
               <article key={v.id} className="rounded-2xl border bg-card p-4">
-                <VehicleArt make={v.make} model={v.model} className="mx-auto h-28 w-full" />
+                <VehiclePhoto make={v.make} model={v.model} ar={ar} className="h-40" />
                 <b className="mt-2 block text-lg">{v.make} {v.model}</b>
                 <p className="text-sm text-muted-foreground">{v.year} · {v.engine}</p>
                 <div className="mt-3 flex gap-2">
@@ -169,7 +169,7 @@ function Account() {
               </article>
             ))}
           </div>
-          {vehicle && !data.vehicles.length && <VehicleArt make={vehicle.make} model={vehicle.model} className="mx-auto h-32 w-full max-w-sm" />}
+          {vehicle && !data.vehicles.length && <div className="mx-auto max-w-sm"><VehiclePhoto make={vehicle.make} model={vehicle.model} ar={ar} className="h-44" /></div>}
           {!data.vehicles.length && <p className="my-3 text-center text-muted-foreground">{ar ? 'اختر سيارتك من الشريط أعلى الصفحة، ثم احفظها هنا.' : 'Choisissez votre véhicule en haut de page, puis enregistrez-le ici.'}</p>}
           <Button className="mt-4" variant="outline" disabled={busy || !garage.length} onClick={() => void saveVehicles()}><Car />{ar ? 'حفظ السيارة المختارة' : 'Enregistrer mon véhicule'}</Button>
         </section>

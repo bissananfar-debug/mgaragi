@@ -1,3 +1,4 @@
+import { useRole } from "@/hooks/use-role";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -6,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { decodeVin } from "@/lib/vin";
 import { useServerFn } from "@tanstack/react-start";
 import { lookupVehicleVin } from "@/lib/vin-lookup.functions";
-import { Car, Search, ShoppingCart, User, Store, X, CheckCircle2, XCircle, Star, BadgeCheck, CircleHelp, ShieldCheck, ChevronDown, Facebook, Instagram, Youtube, Music2, Wrench, Megaphone, Globe, PackageSearch, Heart, Info, Banknote, Bike, Truck } from "lucide-react";
+import { Car, Search, ShoppingCart, User, Store, X, CheckCircle2, XCircle, Star, BadgeCheck, CircleHelp, ShieldCheck, ChevronDown, Facebook, Instagram, Youtube, Music2, Wrench, Megaphone, Globe, PackageSearch, Heart, Info, CircleHelp as Question, BookOpen, Banknote, Bike, Truck } from "lucide-react";
 import { settingsOptions, SOCIAL_NETWORKS } from "@/lib/platform-settings";
 import { Button } from "@/components/ui/button";
 import { useStore } from "@/lib/store";
@@ -18,6 +19,8 @@ import { VEHICLE_CATALOG } from "@/lib/vehicles";
 import logoUrl from "@/assets/garagi-official-logo.jpg";
 import markUrl from "@/assets/garagi-mark.png";
 import { AppInstall } from "@/components/AppInstall";
+import { VehiclePhoto } from "@/components/VehiclePhoto";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { ShareBar, ShareIcon } from "@/components/ShareBar";
 import { FavoriteButton } from "@/components/FavoriteButton";
 const logo = logoUrl;
@@ -27,7 +30,7 @@ export function Header() {
   const { t, lang, setLang, cart } = useStore();
   const [q, setQ] = useState("");
   const nav = useNavigate();
-  const { user } = useAuth();
+  const { user, showSeller, isAdmin } = useRole();
   const queryClient = useQueryClient();
   const count = cart.reduce((s, c) => s + c.qty, 0);
   return (
@@ -35,16 +38,17 @@ export function Header() {
     <header className="contents text-primary-foreground md:sticky md:top-0 md:z-40 md:block md:shadow-md">
       <div className="sticky top-0 z-40 bg-primary shadow-md md:static md:shadow-none">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-2 gap-y-2 px-3 py-2 md:flex-nowrap md:gap-3 md:px-4 md:py-3">
-        <Link to="/" className="flex shrink-0 items-center gap-2 font-display text-xl font-extrabold"><span className="block size-11 shrink-0 overflow-hidden rounded-lg bg-card p-1"><img src={mark} alt="Garagi" className="size-full object-contain" /></span><span className="leading-tight">Garagi<span className="block text-sm font-bold text-primary-foreground">كراجي</span></span></Link>
+        <Link to="/" className="flex shrink-0 items-center gap-2 font-display text-xl font-extrabold"><span className="block size-11 shrink-0 overflow-hidden rounded-lg bg-white p-1"><img src={mark} alt="Garagi" className="size-full object-contain" /></span><span className="leading-tight">Garagi<span className="block text-sm font-bold text-primary-foreground">كراجي</span></span></Link>
         <form className="order-last flex w-full items-center rounded-lg md:order-none md:w-auto md:flex-1 bg-background text-foreground" onSubmit={(e) => { e.preventDefault(); nav({ to: "/catalog", search: { q } }); }}>
           <Search className="mx-3 size-4 text-muted-foreground" />
           <input aria-label={t("search")} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search")} className="w-full min-w-0 bg-transparent py-2.5 text-sm outline-none" />
           <Button type="submit" size="icon" aria-label={t("search")} className="rounded-s-none bg-accent text-accent-foreground"><Search /></Button>
         </form>
         <Button variant="ghost" size="sm" onClick={() => setLang(lang === "fr" ? "ar" : "fr")} className="ms-auto px-3 text-sm md:ms-0 md:px-2 md:text-xs">{lang === "fr" ? "العربية" : "FR"}</Button>
+        <ThemeToggle ar={lang === "ar"} />
         <Button asChild variant="ghost" size="icon" className="hidden md:inline-flex"><Link to={user ? "/account" : "/auth"} title={user ? t("account") : lang === "ar" ? "الدخول" : "Connexion"} aria-label={user ? t("account") : lang === "ar" ? "الدخول" : "Connexion"}><User className="size-5" /></Link></Button>
-        <Button asChild variant="ghost" size="icon" className="hidden md:inline-flex"><Link to="/vendor" title={t("vendor")} aria-label={t("vendor")}><Store className="size-5" /></Link></Button>
-        {user && <Button asChild variant="ghost" size="icon"><Link to="/admin" title={lang === "ar" ? "الإدارة" : "Administration"} aria-label={lang === "ar" ? "الإدارة" : "Administration"}><ShieldCheck className="size-5" /></Link></Button>}
+        {showSeller && <Button asChild variant="ghost" size="icon" className="hidden md:inline-flex"><Link to="/vendor" title={t("vendor")} aria-label={t("vendor")}><Store className="size-5" /></Link></Button>}
+        {isAdmin && <Button asChild variant="ghost" size="icon"><Link to="/admin" title={lang === "ar" ? "الإدارة" : "Administration"} aria-label={lang === "ar" ? "الإدارة" : "Administration"}><ShieldCheck className="size-5" /></Link></Button>}
         {user && <Button variant="ghost" size="sm" onClick={async () => { await queryClient.cancelQueries(); queryClient.clear(); await supabase.auth.signOut(); await nav({ to: "/auth", replace: true }); }}>{lang === "ar" ? "خروج" : "Sortir"}</Button>}
         <Link to="/cart" className="relative hidden md:block" aria-label={t("cart")}>
           <ShoppingCart className="size-5" />
@@ -77,7 +81,7 @@ export function FitmentBar() {
     return (
       <div className="bg-secondary text-secondary-foreground">
         <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-2 text-sm">
-          <Car className="size-4 text-primary" />
+          <span className="block w-20 shrink-0"><VehiclePhoto make={vehicle.make} model={vehicle.model} ar={lang === "ar"} className="h-12" credit={false} /></span>
           <span className="font-semibold">{t("myVehicle")}:</span>
           <span>{vehicle.year} {vehicle.make} {vehicle.model} · {vehicle.engine}</span>
           <button onClick={() => { setVehicle(null); if (onParts) nav({ to: "/parts", search: {} }); }} className="ms-auto flex min-h-11 shrink-0 items-center gap-1 px-2 text-sm font-semibold text-primary md:min-h-0 md:px-0 md:text-xs"><X className="size-4 md:size-3" />{t("change")}</button>
@@ -120,6 +124,7 @@ export function FitmentBar() {
         <select aria-label={t("engine")} className={sel} disabled={!model} value={engine} onChange={(e) => setEngine(e.target.value)}><option value="">{t("engine")}</option>{(catalog[make]?.[model] ?? []).map((m) => <option key={m}>{m}</option>)}</select>
         <Button disabled={!isValidVehicle({ year: Number(year), make, model, engine })} onClick={() => { const next = { year: Number(year), make, model, engine }; if (!isValidVehicle(next)) return; setVehicle(next); nav({ to: "/parts", search: { year: next.year, make, model, engine } }); }} className="col-span-2 bg-accent text-accent-foreground sm:col-span-1">{t("findParts")}</Button>
       </div>
+      {make && model && <div className="mx-auto max-w-xs px-4 pb-3"><VehiclePhoto key={`${make}|${model}`} make={make} model={model} ar={lang === "ar"} className="h-32" /></div>}
       </div>
     </div>
   );
@@ -141,7 +146,7 @@ export function FitBadge({ p }: { p: Product }) {
 export function ConditionTag({ c, verified }: { c: Product["condition"]; verified?: boolean }) {
   const { t, lang } = useStore();
   const label = c === "used" && verified ? (lang === "ar" ? "مستعمل موثوق" : "Occasion vérifiée") : t(c);
-  const cls = c === "oem" ? "bg-primary text-primary-foreground" : c === "used" ? "bg-foreground text-background" : "bg-accent text-accent-foreground";
+  const cls = c === "oem" ? "bg-primary text-primary-foreground" : c === "used" ? "bg-slate-900 text-white" : "bg-accent text-accent-foreground";
   return <span className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${cls}`}>{label}</span>;
 }
 
@@ -193,6 +198,8 @@ export function Footer() {
     { to: "/track", search: {}, label: ar ? "تتبع طلبك" : "Suivi", icon: PackageSearch, color: "bg-emerald-600" },
     { to: "/favorites", label: ar ? "المفضلة" : "Favoris", icon: Heart, color: "bg-fuchsia-600" },
     { to: "/about", label: ar ? "من نحن" : "À propos", icon: Info, color: "bg-amber-600" },
+    { to: "/faq", label: ar ? "أسئلة شائعة" : "FAQ", icon: Question, color: "bg-violet-600" },
+    { to: "/guide", label: ar ? "دليل البائع" : "Guide vendeur", icon: BookOpen, color: "bg-orange-600" },
   ] as const;
   const promises = [
     { icon: Banknote, label: ar ? "الدفع عند الاستلام" : "Paiement à la livraison" },
@@ -207,9 +214,9 @@ export function Footer() {
         <p className="mt-2 font-display text-base font-bold text-foreground">{ar ? "سوق قطع غيار السيارات والدراجات في المغرب" : "Le marché des pièces auto & moto au Maroc"}</p>
         <p className="mt-1">{ar ? "الدار البيضاء · الرباط · مراكش · فاس · طنجة · أكادير" : "Casablanca · Rabat · Marrakech · Fès · Tanger · Agadir"}</p>
 
-        <nav aria-label={ar ? "روابط سريعة" : "Liens rapides"} className="mt-6 grid grid-cols-3 gap-3 sm:grid-cols-6">
+        <nav aria-label={ar ? "روابط سريعة" : "Liens rapides"} className="mt-6 grid grid-cols-4 gap-2 sm:gap-3">
           {tiles.map(({ icon: Icon, label, color, ...link }) => (
-            <Link key={label} {...link} className="group flex flex-col items-center gap-2 rounded-2xl border bg-background p-3 font-semibold text-foreground transition hover:-translate-y-1 hover:shadow-lg">
+            <Link key={label} {...link} className="group flex flex-col items-center gap-2 rounded-2xl border bg-background p-2 font-semibold sm:p-3 text-foreground transition hover:-translate-y-1 hover:shadow-lg">
               <span className={`grid size-12 place-items-center rounded-full text-white transition group-hover:scale-110 ${color}`}><Icon className="size-6" /></span>
               <span className="text-xs leading-tight">{label}</span>
             </Link>
