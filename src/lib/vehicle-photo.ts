@@ -39,7 +39,8 @@ export function readPhoto(answer: Answer, make: string): VehiclePhoto | null {
   const page = Object.values(answer.query?.pages ?? {})[0];
   const src = page?.thumbnail?.source;
   const file = page?.pageimage;
-  if (!src?.startsWith('https://upload.wikimedia.org/') || !file || /\.svg$|logo|emblem|badge/i.test(file)) return null;
+  // Thumbnails come from thumb.wikimedia.org, originals from upload.wikimedia.org.
+  if (!src || !/^https:\/\/(thumb|upload)\.wikimedia\.org\//.test(src) || !file || /\.svg$|logo|emblem|badge/i.test(file)) return null;
   // A redirect to an unrelated article (a town, a person) must not be shown as the car.
   if (!plain(page?.title ?? '').includes(plain(make.split(/[ -]/)[0] ?? make))) return null;
   return { src, page: `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(file)}` };

@@ -14,6 +14,10 @@ describe('vehicle photo', () => {
   it('accepts a photo from the right article', () => {
     expect(readPhoto(answer('Citroën C4', 'C4 2012.jpg'), 'Citroën')?.page).toBe('https://commons.wikimedia.org/wiki/File:C4%202012.jpg');
   });
+  it('accepts the thumbnail address Wikipedia really sends', () => {
+    const src = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Dacia_Logan_2023_Front_2_%28cropped%29.jpg/500px-Dacia_Logan_2023_Front_2_%28cropped%29.jpg?utm_source=en.wikipedia.org';
+    expect(readPhoto(answer('Dacia Logan', 'Dacia_Logan_2023_Front_2_(cropped).jpg', src), 'Dacia')?.src).toBe(src);
+  });
   it('rejects logos, other hosts, unrelated articles and missing pages', () => {
     expect(readPhoto(answer('Dacia Logan', 'Dacia logo.png'), 'Dacia')).toBeNull();
     expect(readPhoto(answer('Dacia Logan', 'x.jpg', 'https://evil.example/x.jpg'), 'Dacia')).toBeNull();
