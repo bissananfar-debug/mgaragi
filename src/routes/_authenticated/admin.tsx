@@ -14,6 +14,7 @@ import { AdminFbImporter } from '@/components/AdminFbImporter';
 import { AdminProductCreator } from '@/components/AdminProductCreator';
 import { AdminStats } from '@/components/AdminStats';
 import { AdminSupport } from '@/components/AdminSupport';
+import { AdminBackup } from '@/components/AdminBackup';
 import { AdminOverview } from '@/components/AdminOverview';
 import { AdminVisits } from '@/components/AdminVisits';
 import { AdminSocial } from '@/components/AdminSocial';
@@ -42,6 +43,7 @@ function Admin() {
   <PushToggle ar={ar}/>
   <AdminOverview data={data} ar={ar}/>
   <AdminVisits ar={ar}/>
+  <AdminBackup ar={ar}/>
   <div className="flex flex-wrap gap-2" role="tablist">{([
     ['add',ar?'➕ إضافة قطعة':'➕ Ajouter',Plus,'bg-emerald-600','text-emerald-600'],
     ['products',ar?'القطع':'Pièces',Package,'bg-blue-600','text-blue-600'],
