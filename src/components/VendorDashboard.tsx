@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { AlertTriangle, Ban, Banknote, CheckCircle2, ClipboardList, Eye, EyeOff, Megaphone, Package, PackageCheck, Pencil, RotateCcw, Save, Search, ShoppingBag, TrendingUp, Wallet, Settings } from 'lucide-react';
+import { AlertTriangle, Ban, Banknote, CheckCircle2, ClipboardList, Eye, EyeOff, Megaphone, Package, PackageCheck, Pencil, RotateCcw, Save, Search, ShoppingBag, TrendingUp, Wallet, Settings, ChevronDown, ChevronUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { mad, type Product } from '@/lib/data';
 import { marketPosition } from '@/lib/price-compare';
@@ -71,6 +71,7 @@ export function VendorStock(props: Props) {
 
 function StockCard({ item, costs, market, busy, ar, onUpdate, onCost, onEdit }: Props & { item: StockItem }) {
   const [restock, setRestock] = useState(false);
+  const [open, setOpen] = useState(false);
   const state = stockState(item.stock);
   const badge = state === 'out' ? { c: 'bg-red-600 text-white', t: ar ? 'غير متوفر' : 'Indisponible' } : state === 'low' ? { c: 'bg-amber-400 text-amber-950', t: ar ? `بقي ${item.stock}` : `Plus que ${item.stock}` } : { c: 'bg-emerald-600 text-white', t: ar ? 'متوفر' : 'Disponible' };
   const pos = marketPosition(market, { id: item.id, oem: item.oem, vendorId: item.vendor_id, price: Number(item.price) });
@@ -79,7 +80,7 @@ function StockCard({ item, costs, market, busy, ar, onUpdate, onCost, onEdit }: 
   const name = ar ? item.name_ar || item.name_fr : item.name_fr;
   return <article className={`rounded-2xl border-2 bg-card p-3 shadow-sm ${state === 'out' ? 'border-red-300 bg-red-50/60' : state === 'low' ? 'border-amber-300' : 'border-emerald-200'}`}>
     <div className="flex gap-3">
-      {item.image_url ? <img src={thumbUrl(item.image_url)} alt="" loading="lazy" width={80} height={80} onError={e => { if (e.currentTarget.getAttribute('src') !== item.image_url) e.currentTarget.src = item.image_url!; }} className="size-20 shrink-0 rounded-xl object-cover" /> : <span className="grid size-20 shrink-0 place-items-center rounded-xl bg-muted"><Package /></span>}
+      {item.image_url ? <img src={thumbUrl(item.image_url)} alt="" loading="lazy" width={64} height={64} onError={e => { if (e.currentTarget.getAttribute('src') !== item.image_url) e.currentTarget.src = item.image_url!; }} className="size-16 shrink-0 rounded-xl object-cover" /> : <span className="grid size-16 shrink-0 place-items-center rounded-xl bg-muted"><Package /></span>}
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-start justify-between gap-2"><h3 className="font-bold leading-snug">{name}</h3><span className={`rounded-full px-3 py-0.5 text-xs font-bold ${badge.c}`}>{badge.t}</span></div>
         {!item.oem?.trim() ? <p className="mt-1 text-xs text-muted-foreground">{ar ? 'بدون رقم OEM' : 'Sans référence OEM'}</p> : isValidOem(item.oem) ? <p className="mt-1 font-mono text-xs text-muted-foreground">OEM {item.oem}</p> : <button type="button" onClick={() => onEdit(item.id)} className="mt-1 inline-flex items-center gap-1 rounded bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-900"><AlertTriangle className="size-3" />{ar ? 'رقم OEM غير صحيح — صححه' : 'Référence OEM à corriger'}</button>}
@@ -87,6 +88,12 @@ function StockCard({ item, costs, market, busy, ar, onUpdate, onCost, onEdit }: 
       </div>
     </div>
 
+    <p className="mt-2 flex flex-wrap items-baseline gap-x-3 text-sm">
+      <strong className="text-base">{mad(Number(item.price))}</strong>
+      {Number(item.old_price) > Number(item.price) && <s className="text-muted-foreground">{mad(Number(item.old_price))}</s>}
+      <span className="text-muted-foreground">{ar ? 'الكمية' : 'Quantité'}: <b className="text-foreground">{item.stock}</b></span>
+    </p>
+    {open && <>
     <form className="mt-3 flex items-end gap-2" onSubmit={async e => { e.preventDefault(); const form = new FormData(e.currentTarget); const price = Number(form.get('price')); const old = Number(form.get('old')); if (!(price > 0)) return; await onUpdate(item.id, { price, old_price: old > price ? old : null }); }}>
       <label className="flex-1 text-xs font-semibold">{ar ? 'الثمن' : 'Prix'}<input key={`price-${item.price}`} name="price" aria-label={`Prix ${item.name_fr}`} type="number" min="0.01" step="0.01" required defaultValue={Number(item.price)} className={`${field} font-bold`} /></label>
       <label className="flex-1 text-xs font-semibold">{ar ? 'قبل التخفيض' : 'Avant remise'}<input key={`old-${item.old_price}`} name="old" aria-label={`Prix avant remise ${item.name_fr}`} type="number" min="0" step="0.01" defaultValue={item.old_price ?? ''} className={field} /></label>
@@ -102,6 +109,9 @@ function StockCard({ item, costs, market, busy, ar, onUpdate, onCost, onEdit }: 
         <Button disabled={busy} size="icon" variant="outline" aria-label={`Enregistrer prix d'achat ${item.name_fr}`}><Save /></Button>
       </form>
     </div>
+    <Button type="button" size="sm" variant="outline" className="mt-2" disabled={busy} aria-pressed={item.active} onClick={() => void onUpdate(item.id, { active: !item.active })}>{item.active ? <Eye className="text-emerald-600" /> : <EyeOff className="text-muted-foreground" />}{item.active ? (ar ? 'ظاهرة للزبائن' : 'Visible') : (ar ? 'مخفية' : 'Masquée')}</Button>
+    </>}
+    {!item.active && !open && <p className="mt-2 flex items-center gap-1 text-xs font-bold text-muted-foreground"><EyeOff className="size-4" />{ar ? 'مخفية عن الزبائن' : 'Masquée aux clients'}</p>}
 
     {restock && <form className="mt-3 flex items-end gap-2 rounded-xl bg-emerald-50 p-2 text-emerald-950" onSubmit={async e => { e.preventDefault(); const n = Number(new FormData(e.currentTarget).get('qty')); if (!(n > 0)) return; await onUpdate(item.id, { stock: n }); setRestock(false); }}>
       <label className="flex-1 text-xs font-semibold">{ar ? 'كم قطعة وصلتك؟' : 'Quantité reçue ?'}<input name="qty" type="number" min="1" step="1" required defaultValue={1} autoFocus className={`${field} text-foreground`} /></label>
@@ -111,8 +121,8 @@ function StockCard({ item, costs, market, busy, ar, onUpdate, onCost, onEdit }: 
       {item.stock > 0
         ? <Button size="sm" disabled={busy} className="bg-red-600 text-white hover:bg-red-700" onClick={() => { if (window.confirm(ar ? `تأكيد: «${name}» نفدت الكمية؟` : `Confirmer : « ${name} » est épuisée ?`)) void onUpdate(item.id, { stock: 0 }); }}><Ban />{ar ? 'نفدت الكمية' : 'Stock épuisé'}</Button>
         : <Button size="sm" disabled={busy} className="bg-emerald-600 text-white hover:bg-emerald-700" onClick={() => setRestock(v => !v)}><RotateCcw />{ar ? 'متوفر من جديد' : 'De nouveau en stock'}</Button>}
-      <Button size="sm" variant="outline" disabled={busy} aria-pressed={item.active} onClick={() => void onUpdate(item.id, { active: !item.active })}>{item.active ? <Eye className="text-emerald-600" /> : <EyeOff className="text-muted-foreground" />}{item.active ? (ar ? 'ظاهرة للزبائن' : 'Visible') : (ar ? 'مخفية' : 'Masquée')}</Button>
-      <Button size="sm" variant="outline" className="ms-auto" onClick={() => onEdit(item.id)}><Pencil className="text-blue-600" />{ar ? 'تعديل كامل' : 'Modifier'}</Button>
+      <Button type="button" size="sm" variant="outline" aria-expanded={open} onClick={() => setOpen(v => !v)}>{open ? <ChevronUp /> : <ChevronDown />}{ar ? 'الثمن والكمية' : 'Prix et stock'}</Button>
+      <Button size="sm" variant="outline" className="ms-auto" onClick={() => onEdit(item.id)}><Pencil className="text-blue-600" />{ar ? 'تعديل' : 'Modifier'}</Button>
     </div>
   </article>;
 }
