@@ -1,6 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { getRequest } from '@tanstack/react-start/server';
 import { z } from 'zod';
+import { isSellerOrAdmin } from './seller-only';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { buildCaption, isPublicJpeg, postToFacebook, postToInstagram, redact, resolveAccount, type SocialConfig } from './social-post';
 
@@ -92,7 +93,8 @@ export const shareProduct = createServerFn({ method: 'POST' }).middleware([requi
   });
 
 // Called after a part is published: when automatic sharing is on, posts the newest parts that were not shared yet.
-export const shareRecentProducts = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async () => {
+export const shareRecentProducts = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  if (!(await isSellerOrAdmin(context))) return { ok: false as const, reason: 'forbidden' as const };
   const cfg = config();
   if (!cfg.pageToken) return { ok: false as const, reason: 'not-configured' as const };
   const { supabaseAdmin: admin } = await import('@/integrations/supabase/client.server');

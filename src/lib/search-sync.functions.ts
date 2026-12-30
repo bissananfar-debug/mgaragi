@@ -1,4 +1,5 @@
 import { createServerFn } from '@tanstack/react-start';
+import { isSellerOrAdmin } from './seller-only';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { publicClient } from './public-client';
 import { loadMarket } from './market-query';
@@ -9,7 +10,8 @@ let lastSync = 0;
 // Sends the searchable text of every published part to Algolia. Safe to call often: it only uses public data.
 export const syncSearchIndex = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
-  .handler(async () => {
+  .handler(async ({ context }) => {
+    if (!(await isSellerOrAdmin(context))) return { ok: false as const, reason: 'forbidden' as const };
     const appId = process.env['ALGOLIA_APP_ID'];
     const adminKey = process.env['ALGOLIA_ADMIN_KEY'];
     if (!appId || !adminKey) return { ok: false as const, reason: 'not-configured' as const };
