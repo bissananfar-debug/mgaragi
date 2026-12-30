@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { mad } from '@/lib/data';
+import { matchesOrder } from '@/lib/order-search';
 import { NEXT, STATUS_LABEL, type VendorStatus } from '@/lib/vendor-orders';
 import { buyerNotice, orderNotices } from '@/lib/order-notice';
 
@@ -12,6 +13,7 @@ export function AdminOrders({ ar }: { ar: boolean }) {
   const qc = useQueryClient();
   const [busy, setBusy] = useState('');
   const [message, setMessage] = useState('');
+  const [q, setQ] = useState('');
   const { data, isLoading, error } = useQuery({ queryKey: ['admin-orders'], queryFn: async () => {
     const { data, error } = await supabase.from('orders').select('id,code,total,city,buyer_name,phone,created_at,order_items(id,vendor_id,name,qty,vendor_status)').order('created_at', { ascending: false }).limit(200);
     if (error) throw error;
@@ -25,8 +27,12 @@ export function AdminOrders({ ar }: { ar: boolean }) {
   if (isLoading) return <p className="py-4">…</p>;
   if (error || !data) return <p role="alert" className="py-4">{ar ? 'تعذر تحميل الطلبات.' : 'Commandes indisponibles.'}</p>;
   if (!data.length) return <p className="py-6 text-center text-muted-foreground">{ar ? 'لا توجد طلبات بعد.' : 'Aucune commande.'}</p>;
-  return <>{data.map(o => <article key={o.id} className="py-4">
-    <div className="flex flex-wrap justify-between gap-2"><strong dir="ltr">{o.code}</strong><span>{o.buyer_name} · {o.city} · <a dir="ltr" className="underline" href={`tel:${o.phone}`}>{o.phone}</a></span><span>{mad(Number(o.total))}</span></div>
+  const shown = data.filter(o => matchesOrder(o, q));
+  return <>
+  <input type="search" aria-label={ar ? 'بحث في الطلبات' : 'Rechercher une commande'} placeholder={ar ? 'رقم الطلب أو الهاتف أو اسم الزبون…' : 'Code, téléphone ou nom du client…'} value={q} onChange={e => setQ(e.target.value)} className="mb-2 w-full rounded-md border bg-background px-3 py-2 text-sm" />
+  <p className="py-2 text-xs text-muted-foreground">{ar ? `${shown.length} طلب (البحث في آخر 200 طلب)` : `${shown.length} commande(s), parmi les 200 dernières`}</p>
+  {shown.map(o => <article key={o.id} className="py-4">
+    <div className="flex flex-wrap justify-between gap-2"><strong dir="ltr">{o.code}</strong><time className="text-sm text-muted-foreground" dateTime={o.created_at}>{new Date(o.created_at).toLocaleString('fr-MA', { dateStyle: 'short', timeStyle: 'short' })}</time><span>{o.buyer_name} · {o.city} · <a dir="ltr" className="underline" href={`tel:${o.phone}`}>{o.phone}</a></span><span>{mad(Number(o.total))}</span></div>
     {o.order_items.map(line => <div key={line.id} className="mt-2 flex flex-wrap items-center gap-2 text-sm">
       <span className="flex-1">{line.qty} × {line.name}</span>
       <span className="rounded-full bg-secondary px-3 py-1 text-xs font-bold">{STATUS_LABEL[line.vendor_status][ar ? 'ar' : 'fr']}</span>

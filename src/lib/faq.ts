@@ -21,7 +21,7 @@ export const FAQ: { ar: Faq; fr: Faq } = {
       { q: 'عندي قطع كثيرة، هل أضيفها دفعة واحدة؟', a: 'نعم، من «إضافة قطع كثيرة من ملف Excel» في صفحة متجرك. يمكن وضع الصور داخل الملف، أو تصويرها بعد ذلك من قائمة «قطع تنتظر الصور».' },
       { q: 'كيف أحصل على شارة «متجر موثوق»؟', a: 'أرسل من صفحة متجرك رقم ICE ورقم السجل التجاري ووثيقة تثبتهما، وتراجعها الإدارة. التجار الموثقون يرون أيضاً طلبات الزبائن.' },
       { q: 'كيف أعرف أن عندي طلباً جديداً؟', a: 'فعّل التنبيهات من صفحة متجرك، وراجع تبويب «الطلبات».' },
-      { q: 'هل لي رابط خاص بمتجري؟', a: 'نعم، من «رابط متجري و QR وبطاقة العمل»: رابط دائم ورمز QR وبطاقة عمل تطبعها أو ترسلها لزبائنك.' },
+      { q: 'هل لي رابط خاص بمتجري؟', a: 'نعم، من تبويب «إعدادات المتجر» ثم «رابط متجري و QR وبطاقة العمل»: رابط دائم ورمز QR وبطاقة عمل تطبعها أو ترسلها لزبائنك.' },
     ],
   },
   fr: {
@@ -43,7 +43,7 @@ export const FAQ: { ar: Faq; fr: Faq } = {
       { q: 'Puis-je ajouter beaucoup de pièces à la fois ?', a: 'Oui, avec un fichier Excel. Les photos peuvent être dans le fichier ou ajoutées ensuite.' },
       { q: 'Comment obtenir le badge « vérifiée » ?', a: 'Envoyez ICE, numéro du registre de commerce et un justificatif. Les vendeurs vérifiés voient aussi les demandes des clients.' },
       { q: 'Comment être averti d’une commande ?', a: 'Activez les notifications sur la page de votre boutique et consultez l’onglet des commandes.' },
-      { q: 'Ai-je un lien pour ma boutique ?', a: 'Oui : lien permanent, code QR et carte de visite à imprimer ou partager.' },
+      { q: 'Ai-je un lien pour ma boutique ?', a: 'Oui, dans l’onglet « Ma boutique » : lien permanent, code QR et carte de visite à imprimer ou partager.' },
     ],
   },
 };

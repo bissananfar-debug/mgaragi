@@ -127,34 +127,37 @@ function Vendor() {
       <input name="whatsapp" aria-label={ar ? 'واتساب المتجر' : 'WhatsApp de la boutique'} placeholder={ar ? 'رقم واتساب (اختياري)' : 'WhatsApp (optionnel)'} type="tel" dir="ltr" maxLength={30} className={inp} />
       <Button disabled={busy}>{ar ? 'فتح المتجر' : 'Créer ma boutique'}</Button>
     </form> : <>
-      <div className="mt-4"><StoreAvatar vendorId={data.vendor.id} name={data.vendor.name} avatarUrl={data.vendor.avatar_url} ar={ar} onSaved={refresh} /></div>
-      <PushToggle ar={ar} />
-      <PhotoQueue ar={ar} vendorId={data.vendor.id} />
-      <BulkImport ar={ar} existing={async () => data.items} onDone={async () => { await refresh(); await qc.invalidateQueries({ queryKey: ['photo-queue'] }); }} add={async ({ description, warranty: _warranty, ...fields }, images) => {
-        const { error } = await supabase.from('products').insert({ vendor_id: data.vendor!.id, ...fields, old_price: null, fits: fields.fits.split(',').map(s => s.trim()).filter(Boolean), image_url: images[0] ?? null, specs: { ...(description ? { description } : {}), ...(images.length ? { gallery: images } : {}) }, active: true });
-        if (error) throw error;
-      }} />
-      <VendorVerification vendor={data.vendor} ar={ar} />
-      <VendorContact vendor={data.vendor} ar={ar} onSaved={refresh} />
-      <StoreCard store={data.vendor} ar={ar} />
-      <VendorStats items={data.items} sales={data.sales} vendorId={data.vendor.id} ar={ar} />
-      {!data.vendor.whatsapp && <p className="mt-4 rounded-xl border-2 border-green-600 bg-green-50 p-3 text-sm font-semibold text-green-900">{ar ? 'أضف رقم واتساب المتجر أعلاه: الزبائن المغاربة يراسلون قبل الشراء.' : 'Ajoutez le WhatsApp de la boutique : vos clients écrivent avant d’acheter.'}</p>}
+      {!data.vendor.whatsapp && <p className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border-2 border-green-600 bg-green-50 p-3 text-sm font-semibold text-green-900">{ar ? 'أضف رقم واتساب المتجر: الزبائن المغاربة يراسلون قبل الشراء.' : 'Ajoutez le WhatsApp de la boutique : vos clients écrivent avant d’acheter.'}<Button type="button" size="sm" variant="outline" onClick={() => setTab('settings')}>{ar ? 'أضفه الآن' : 'Ajouter'}</Button></p>}
       <VendorTabs tab={tab} onChange={setTab} vendorId={data.vendor.id} ar={ar} />
+      {tab === 'settings' && <>
+        <div className="mt-4"><StoreAvatar vendorId={data.vendor.id} name={data.vendor.name} avatarUrl={data.vendor.avatar_url} ar={ar} onSaved={refresh} /></div>
+        <PushToggle ar={ar} />
+        <VendorContact vendor={data.vendor} ar={ar} onSaved={refresh} />
+        <StoreCard store={data.vendor} ar={ar} />
+        <VendorVerification vendor={data.vendor} ar={ar} />
+      </>}
+      {tab === 'finance' && <VendorStats items={data.items} sales={data.sales} vendorId={data.vendor.id} ar={ar} />}
+      {tab === 'orders' && <PushToggle ar={ar} />}
       {tab === 'orders' && <VendorOrders vendorId={data.vendor.id} storeName={data.vendor.name} ar={ar} />}
       {tab === 'requests' && <RequestsInbox ar={ar} verified={Boolean(data.vendor.verified)} />}
       {tab === 'insights' && <VendorInsights ar={ar} />}
       {tab === 'finance' && <VendorFinance vendorId={data.vendor.id} costs={costs} ar={ar} />}
-      {tab === 'stock' && <>
+      <div hidden={tab !== 'stock'}>
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-bold">{ar ? 'المخزون' : 'Inventaire'}</h2><Button className="bg-green-600 text-white hover:bg-green-700" onClick={() => { setOpen(!open); setEditingId(null); }}><Plus />{ar ? 'إضافة قطعة' : 'Ajouter une pièce'}</Button></div>
+      {open && <PartEditor vendorId={data.vendor.id} onPublished={async warning => { setOpen(false); setMessage(warning ?? (ar ? 'تم نشر القطعة.' : 'Pièce publiée.')); await refresh(); }} />}
+      {editingProduct && <div id="part-edit" className="relative scroll-mt-52"><Button variant="ghost" size="sm" className="absolute end-3 top-3 z-10" onClick={() => setEditingId(null)}><X />{ar ? 'إلغاء' : 'Annuler'}</Button><PartEditor key={editingProduct.id} productId={editingProduct.id} vendorId={data.vendor.id} editing initialDraft={productToDraft(editingProduct)} initialImages={galleryFromSpecs(editingProduct.specs, editingProduct.image_url)} submit={saveFullProduct} onPublished={async warning => { setEditingId(null); setMessage(warning ?? (ar ? 'تم حفظ تعديلات القطعة ✓' : 'Modifications enregistrées ✓')); await refresh(); }} /></div>}
+      <PhotoQueue ar={ar} vendorId={data.vendor.id} />
       <BatchAdd save={async ({ description, warranty: _warranty, ...fields }, images) => {
         const { data: saved, error } = await supabase.from('products').insert({ vendor_id: data.vendor!.id, ...fields, old_price: null, fits: fields.fits.split(',').map(s => s.trim()).filter(Boolean), image_url: images[0] ?? null, specs: { gallery: images, ...(description ? { description } : {}) }, active: true }).select('id').single();
         if (error) throw error;
         return saved.id;
       }} onDone={refresh} />
-      {open && <PartEditor vendorId={data.vendor.id} onPublished={async warning => { setOpen(false); setMessage(warning ?? (ar ? 'تم نشر القطعة.' : 'Pièce publiée.')); await refresh(); }} />}
-      {editingProduct && <div id="part-edit" className="relative scroll-mt-52"><Button variant="ghost" size="sm" className="absolute end-3 top-3 z-10" onClick={() => setEditingId(null)}><X />{ar ? 'إلغاء' : 'Annuler'}</Button><PartEditor key={editingProduct.id} productId={editingProduct.id} vendorId={data.vendor.id} editing initialDraft={productToDraft(editingProduct)} initialImages={galleryFromSpecs(editingProduct.specs, editingProduct.image_url)} submit={saveFullProduct} onPublished={async warning => { setEditingId(null); setMessage(warning ?? (ar ? 'تم حفظ تعديلات القطعة ✓' : 'Modifications enregistrées ✓')); await refresh(); }} /></div>}
+      <BulkImport ar={ar} existing={async () => data.items} onDone={async () => { await refresh(); await qc.invalidateQueries({ queryKey: ['photo-queue'] }); }} add={async ({ description, warranty: _warranty, ...fields }, images) => {
+        const { error } = await supabase.from('products').insert({ vendor_id: data.vendor!.id, ...fields, old_price: null, fits: fields.fits.split(',').map(s => s.trim()).filter(Boolean), image_url: images[0] ?? null, specs: { ...(description ? { description } : {}), ...(images.length ? { gallery: images } : {}) }, active: true });
+        if (error) throw error;
+      }} />
       <VendorStock items={data.items} costs={costs} market={marketProducts} busy={busy} ar={ar} onUpdate={updateProduct} onCost={saveCost} onEdit={id => { setEditingId(id); setOpen(false); requestAnimationFrame(() => document.getElementById('part-edit')?.scrollIntoView({ behavior: 'smooth' })); }} />
-      </>}
+      </div>
     </>}
   </div>;
 }

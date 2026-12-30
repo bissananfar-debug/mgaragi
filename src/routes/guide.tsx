@@ -32,7 +32,7 @@ function steps(ar: boolean, phone: boolean) {
       t('بعدها أضف صورة المتجر وصورة الغلاف والوصف، واحفظ.', 'Ajoutez ensuite photo, couverture et description, puis enregistrez.'),
     ] },
     { I: IdCard, title: t('رابطك وبطاقة عملك (اختياري)', 'Lien et carte de visite (facultatif)'), lines: [
-      t('في «رابط متجري و QR وبطاقة العمل» اكتب اسم الرابط بحروف لاتينية، واختر تخصصك وشكل البطاقة، ثم «حفظ».', 'Choisissez le nom du lien (lettres latines), la spécialité et le style, puis enregistrez.'),
+      t('في تبويب «إعدادات المتجر» افتح «رابط متجري و QR وبطاقة العمل»، واكتب اسم الرابط بحروف لاتينية، واختر تخصصك وشكل البطاقة، ثم «حفظ».', 'Dans l’onglet « Ma boutique », choisissez le nom du lien (lettres latines), la spécialité et le style, puis enregistrez.'),
       t('حمّل البطاقة أو رمز QR أو شارك الرابط مع زبائنك.', 'Téléchargez la carte ou le QR, ou partagez le lien.'),
     ] },
     { I: Camera, title: t('صوّر القطعة', 'Photographiez la pièce'), lines: [

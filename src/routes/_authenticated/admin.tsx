@@ -2,7 +2,7 @@ import { PushToggle } from '@/components/PushToggle';
 import { AdminOrders } from '@/components/AdminOrders';
 import { createFileRoute } from '@tanstack/react-router';
 import { queryOptions, useSuspenseQuery, useQueryClient } from '@tanstack/react-query';
-import { Suspense, useState } from 'react';
+import { Suspense, useRef, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useStore } from '@/lib/store';
 import { mad } from '@/lib/data';
@@ -36,7 +36,9 @@ export const Route = createFileRoute('/_authenticated/admin')({
  errorComponent: () => <p role="alert" className="p-6">Administration indisponible · تعذر تحميل الإدارة</p>,
 });
 function Admin() {
- const {data} = useSuspenseQuery(adminOptions); const {lang} = useStore(); const ar = lang === 'ar'; const qc = useQueryClient(); const [tab,setTab] = useState('products'); const [badOnly,setBadOnly] = useState(false); const [message,setMessage] = useState(''); const [busy,setBusy] = useState(false); const [q,setQ] = useState('');
+ const {data} = useSuspenseQuery(adminOptions); const {lang} = useStore(); const ar = lang === 'ar'; const qc = useQueryClient(); const [tab,setTab] = useState('products'); const tabsRef = useRef<HTMLDivElement>(null);
+ // The content opens under the tabs, so bring them to the top of the screen.
+ const openTab = (value: string) => { setTab(value); requestAnimationFrame(() => tabsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }; const [badOnly,setBadOnly] = useState(false); const [message,setMessage] = useState(''); const [busy,setBusy] = useState(false); const [q,setQ] = useState('');
  async function update(work: PromiseLike<{error: {message:string}|null}>) { setBusy(true); try { const {error} = await work; if (error) throw error; setMessage(ar?'تم الحفظ':'Enregistré'); await qc.invalidateQueries({queryKey:['admin-content']}); await qc.invalidateQueries({queryKey:['market-products']}); } catch {setMessage(ar?'تعذر الحفظ':'Enregistrement impossible');} finally {setBusy(false);} }
  if (!data.allowed) return <div className="mx-auto max-w-4xl px-4 py-12"><ShieldCheck className="size-10 text-primary"/><h1 className="mt-4 text-2xl font-bold">{ar?'الإدارة':'Administration'}</h1><p className="mt-3">{ar?'هاد الصفحة مخصصة لحسابات الإدارة فقط.':'Cette page est réservée aux comptes administrateurs.'}</p></div>;
  return <div className="mx-auto max-w-6xl px-4 py-8"><h1 className="font-display text-2xl font-bold">{ar?'إدارة كراجي':'Administration Garagi'}</h1>
@@ -44,7 +46,7 @@ function Admin() {
   <AdminOverview data={data} ar={ar}/>
   <AdminVisits ar={ar}/>
   <AdminBackup ar={ar}/>
-  <div className="flex flex-wrap gap-2" role="tablist">{([
+  <div ref={tabsRef} className="flex scroll-mt-32 gap-2 overflow-x-auto pb-2 md:scroll-mt-52 md:flex-wrap" role="tablist">{([
     ['add',ar?'➕ إضافة قطعة':'➕ Ajouter',Plus,'bg-emerald-600','text-emerald-600'],
     ['products',ar?'القطع':'Pièces',Package,'bg-blue-600','text-blue-600'],
     ['vendors',ar?'البائعون':'Vendeurs',Store,'bg-violet-600','text-violet-600'],
@@ -56,9 +58,9 @@ function Admin() {
     ['fb',ar?'مستورد فيسبوك':'Import FB',Download,'bg-indigo-600','text-indigo-600'],
     ['stats',ar?'الإحصائيات':'Statistiques',Eye,'bg-teal-600','text-teal-600'],
     ['settings',ar?'الإعدادات':'Réglages',Settings,'bg-slate-700','text-slate-600'],
-  ] as const).map(([value,label,Icon,on,tone])=><button key={value} role="tab" aria-selected={tab===value} onClick={()=>setTab(value)} className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold transition hover:-translate-y-0.5 ${tab===value?`${on} text-white shadow-md`:'border bg-card shadow-sm hover:bg-secondary'}`}><Icon aria-hidden className={`size-4 ${tab===value?'':tone}`}/>{label}</button>)}</div>
+  ] as const).map(([value,label,Icon,on,tone])=><button key={value} role="tab" aria-selected={tab===value} onClick={()=>openTab(value)} className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-bold transition hover:-translate-y-0.5 ${tab===value?`${on} text-white shadow-md`:'border bg-card shadow-sm hover:bg-secondary'}`}><Icon aria-hidden className={`size-4 ${tab===value?'':tone}`}/>{label}</button>)}</div>
  {message && <p role="status" className="my-3">{message}</p>}
- <div className="mt-5 divide-y">
+ <div className="mt-5 min-h-[70vh] divide-y">
  {tab==='add' && <AdminProductCreator ar={ar} vendors={data.vendors}/>}
  {tab==='products' && <input aria-label={ar?'بحث في القطع':'Rechercher une pièce'} placeholder={ar?'بحث بالاسم أو OEM…':'Rechercher nom ou OEM…'} value={q} onChange={e=>setQ(e.target.value)} className="mb-2 w-full rounded-md border bg-background p-2.5 text-sm"/>}
  {tab==='products' && data.products.some(p=>!isAcceptableOem(p.oem)) && <div className="py-3"><Button variant={badOnly?'default':'outline'} aria-pressed={badOnly} onClick={()=>setBadOnly(!badOnly)}>{ar?'أرقام OEM غير صحيحة':'Références douteuses'} ({data.products.filter(p=>!isAcceptableOem(p.oem)).length})</Button></div>}
