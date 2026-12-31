@@ -7,7 +7,7 @@ const SOURCE_KEY = 'garagi-source';
 // Private areas are not counted. Detail pages are grouped by section so the statistics stay readable.
 const PRIVATE = /^\/(admin|vendor|account|invoice|auth|reset-password)(\/|$)/;
 
-export const visitPage = (pathname: string) => (PRIVATE.test(pathname) ? null : `/${pathname.split('/')[1] ?? ''}`);
+export const visitPage = (pathname: string) => (PRIVATE.test(pathname) ? null : `/${pathname.split('/')[1] ?? ''}`.replace(/^\/s$/, '/store'));
 
 function visitorId() {
   try {

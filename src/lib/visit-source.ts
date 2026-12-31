@@ -31,6 +31,7 @@ export function visitSource(href: string, referrer: string): Source {
   if (url.searchParams.has('fbclid')) return 'facebook';
   let host = '';
   try { host = referrer ? new URL(referrer).hostname : ''; } catch { /* not an address */ }
-  if (!host || host === url.hostname) return 'direct';
+  // A store's own address with no other trace comes from its card or a shared link.
+  if (!host || host === url.hostname) return url.pathname.startsWith('/s/') ? 'card' : 'direct';
   return HOSTS.find(([pattern]) => pattern.test(host))?.[1] ?? 'other';
 }

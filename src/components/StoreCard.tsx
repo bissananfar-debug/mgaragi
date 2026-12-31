@@ -4,6 +4,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { Copy, Download, IdCard, Printer, QrCode, Share2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
+import { SITE_URL } from '@/lib/site';
 import { CARD_HEIGHT, CARD_WIDTH, DESIGNS, SPECIALTIES, drawCard, drawQr, drawSheet, isValidSlug, loadCardFonts, loadCardPhotos, toSlug, type CardData, type Design, type Specialty } from '@/lib/store-card';
 
 // The generated types do not include migration 0023 yet.
@@ -48,7 +49,7 @@ export function StoreCard({ store, ar }: { store: Store; ar: boolean }) {
   }, [data, store.name]);
 
   const saved = data?.slug ?? '';
-  const link = saved ? `${typeof window === 'undefined' ? '' : window.location.origin}/s/${saved}` : '';
+  const link = saved ? `${SITE_URL}/s/${saved}` : '';
   const phone = store.phone || store.whatsapp || '';
 
   useEffect(() => {

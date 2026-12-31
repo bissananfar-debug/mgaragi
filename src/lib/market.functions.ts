@@ -20,7 +20,10 @@ export const fetchStore = createServerFn({ method: 'GET' })
     if (!client) return null;
     const { data: store, error } = await client.from('vendors').select('id, name, city, verified, verified_at, phone, whatsapp, cover_url, description, avatar_url').eq('id', data.id).maybeSingle();
     if (error) { console.error('fetchStore failed', error.message); return null; }
-    return store;
+    if (!store) return null;
+    // Asked apart: the page must still open where migration 0023 (the slug column) was not run.
+    const { data: link } = await (client as unknown as SupabaseClient).from('vendors').select('slug').eq('id', data.id).maybeSingle();
+    return { ...store, slug: (link?.['slug'] as string | null | undefined) ?? null };
   });
 
 export const fetchStoreId = createServerFn({ method: 'GET' })
