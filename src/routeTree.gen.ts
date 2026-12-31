@@ -28,9 +28,12 @@ import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedVendorRouteImport } from './routes/_authenticated/vendor'
 import { Route as InvoiceTokenRouteImport } from './routes/invoice.$token'
 import { Route as LegalPageRouteImport } from './routes/legal.$page'
+import { Route as PiecesIndexRouteImport } from './routes/pieces.index'
 import { Route as ProductIdRouteImport } from './routes/product.$id'
 import { Route as SSlugRouteImport } from './routes/s.$slug'
 import { Route as StoreIdRouteImport } from './routes/store.$id'
+import { Route as PiecesCarIndexRouteImport } from './routes/pieces.$car.index'
+import { Route as PiecesCarCityRouteImport } from './routes/pieces.$car.$city'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -126,6 +129,11 @@ const LegalPageRoute = LegalPageRouteImport.update({
   path: '/legal/$page',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PiecesIndexRoute = PiecesIndexRouteImport.update({
+  id: '/pieces/',
+  path: '/pieces/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProductIdRoute = ProductIdRouteImport.update({
   id: '/product/$id',
   path: '/product/$id',
@@ -139,6 +147,16 @@ const SSlugRoute = SSlugRouteImport.update({
 const StoreIdRoute = StoreIdRouteImport.update({
   id: '/store/$id',
   path: '/store/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PiecesCarIndexRoute = PiecesCarIndexRouteImport.update({
+  id: '/pieces/$car/',
+  path: '/pieces/$car/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PiecesCarCityRoute = PiecesCarCityRouteImport.update({
+  id: '/pieces/$car/$city',
+  path: '/pieces/$car/$city',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -164,6 +182,9 @@ export interface FileRoutesByFullPath {
   '/product/$id': typeof ProductIdRoute
   '/s/$slug': typeof SSlugRoute
   '/store/$id': typeof StoreIdRoute
+  '/pieces/': typeof PiecesIndexRoute
+  '/pieces/$car/$city': typeof PiecesCarCityRoute
+  '/pieces/$car/': typeof PiecesCarIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -187,6 +208,9 @@ export interface FileRoutesByTo {
   '/product/$id': typeof ProductIdRoute
   '/s/$slug': typeof SSlugRoute
   '/store/$id': typeof StoreIdRoute
+  '/pieces': typeof PiecesIndexRoute
+  '/pieces/$car/$city': typeof PiecesCarCityRoute
+  '/pieces/$car': typeof PiecesCarIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -212,6 +236,9 @@ export interface FileRoutesById {
   '/product/$id': typeof ProductIdRoute
   '/s/$slug': typeof SSlugRoute
   '/store/$id': typeof StoreIdRoute
+  '/pieces/': typeof PiecesIndexRoute
+  '/pieces/$car/$city': typeof PiecesCarCityRoute
+  '/pieces/$car/': typeof PiecesCarIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -237,6 +264,9 @@ export interface FileRouteTypes {
     | '/product/$id'
     | '/s/$slug'
     | '/store/$id'
+    | '/pieces/'
+    | '/pieces/$car/$city'
+    | '/pieces/$car/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -260,6 +290,9 @@ export interface FileRouteTypes {
     | '/product/$id'
     | '/s/$slug'
     | '/store/$id'
+    | '/pieces'
+    | '/pieces/$car/$city'
+    | '/pieces/$car'
   id:
     | '__root__'
     | '/'
@@ -284,6 +317,9 @@ export interface FileRouteTypes {
     | '/product/$id'
     | '/s/$slug'
     | '/store/$id'
+    | '/pieces/'
+    | '/pieces/$car/$city'
+    | '/pieces/$car/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -306,6 +342,9 @@ export interface RootRouteChildren {
   ProductIdRoute: typeof ProductIdRoute
   SSlugRoute: typeof SSlugRoute
   StoreIdRoute: typeof StoreIdRoute
+  PiecesIndexRoute: typeof PiecesIndexRoute
+  PiecesCarCityRoute: typeof PiecesCarCityRoute
+  PiecesCarIndexRoute: typeof PiecesCarIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -443,6 +482,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LegalPageRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/pieces/': {
+      id: '/pieces/'
+      path: '/pieces'
+      fullPath: '/pieces/'
+      preLoaderRoute: typeof PiecesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/product/$id': {
       id: '/product/$id'
       path: '/product/$id'
@@ -462,6 +508,20 @@ declare module '@tanstack/react-router' {
       path: '/store/$id'
       fullPath: '/store/$id'
       preLoaderRoute: typeof StoreIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pieces/$car/': {
+      id: '/pieces/$car/'
+      path: '/pieces/$car'
+      fullPath: '/pieces/$car/'
+      preLoaderRoute: typeof PiecesCarIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pieces/$car/$city': {
+      id: '/pieces/$car/$city'
+      path: '/pieces/$car/$city'
+      fullPath: '/pieces/$car/$city'
+      preLoaderRoute: typeof PiecesCarCityRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -502,6 +562,9 @@ const rootRouteChildren: RootRouteChildren = {
   ProductIdRoute: ProductIdRoute,
   SSlugRoute: SSlugRoute,
   StoreIdRoute: StoreIdRoute,
+  PiecesIndexRoute: PiecesIndexRoute,
+  PiecesCarCityRoute: PiecesCarCityRoute,
+  PiecesCarIndexRoute: PiecesCarIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

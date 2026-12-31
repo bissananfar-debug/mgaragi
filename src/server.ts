@@ -77,7 +77,7 @@ export default {
       });
       if (image) return image;
       const sitemap = await serveSitemap(request, async () => {
-        const { data, error } = await publicClient()!.from("products").select("id, vendor_id").eq("active", true).order("created_at", { ascending: false }).limit(5000);
+        const { data, error } = await publicClient()!.from("products").select("id, vendor_id, name_fr, fits, stock, vendors(city)").eq("active", true).order("created_at", { ascending: false }).limit(5000);
         if (error) throw error;
         return data;
       });

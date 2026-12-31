@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { decodeVin } from "@/lib/vin";
 import { useServerFn } from "@tanstack/react-start";
 import { lookupVehicleVin } from "@/lib/vin-lookup.functions";
-import { Car, Search, ShoppingCart, User, Store, X, CheckCircle2, XCircle, Star, BadgeCheck, CircleHelp, ShieldCheck, ChevronDown, Facebook, Instagram, Youtube, Music2, Wrench, Megaphone, Globe, PackageSearch, Heart, Info, CircleHelp as Question, BookOpen, Banknote, Bike, Truck } from "lucide-react";
+import { Camera, Car, Search, ShoppingCart, User, Store, X, CheckCircle2, XCircle, Star, BadgeCheck, CircleHelp, ShieldCheck, ChevronDown, Facebook, Instagram, Youtube, Music2, Wrench, Megaphone, Globe, PackageSearch, Heart, Info, CircleHelp as Question, BookOpen, Banknote, Bike, Truck } from "lucide-react";
 import { settingsOptions, SOCIAL_NETWORKS } from "@/lib/platform-settings";
 import { Button } from "@/components/ui/button";
 import { useStore } from "@/lib/store";
@@ -42,6 +42,7 @@ export function Header() {
         <form className="order-last flex w-full items-center rounded-lg md:order-none md:w-auto md:flex-1 bg-background text-foreground" onSubmit={(e) => { e.preventDefault(); nav({ to: "/catalog", search: { q } }); }}>
           <Search className="mx-3 size-4 text-muted-foreground" />
           <input aria-label={t("search")} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search")} className="w-full min-w-0 bg-transparent py-2.5 text-sm outline-none" />
+          <Link to="/catalog" aria-label={lang === "ar" ? "البحث بصورة القطعة" : "Chercher par photo"} title={lang === "ar" ? "البحث بصورة القطعة" : "Chercher par photo"} className="grid size-10 shrink-0 place-content-center text-primary"><Camera className="size-5" /></Link>
           <Button type="submit" size="icon" aria-label={t("search")} className="rounded-s-none bg-accent text-accent-foreground"><Search /></Button>
         </form>
         <Button variant="ghost" size="sm" onClick={() => setLang(lang === "fr" ? "ar" : "fr")} className="ms-auto px-3 text-sm md:ms-0 md:px-2 md:text-xs">{lang === "fr" ? "العربية" : "FR"}</Button>
@@ -195,6 +196,7 @@ export function Footer() {
     { to: "/catalog", label: ar ? "كل القطع" : "Catalogue", icon: Wrench, color: "bg-primary" },
     { to: "/requests", search: {}, label: ar ? "اطلب قطعة" : "Demander", icon: Megaphone, color: "bg-rose-600" },
     { to: "/import", label: ar ? "من الخارج" : "Import", icon: Globe, color: "bg-sky-600" },
+    { to: "/pieces", label: ar ? "حسب السيارة" : "Par modèle", icon: Car, color: "bg-indigo-600" },
     { to: "/track", search: {}, label: ar ? "تتبع طلبك" : "Suivi", icon: PackageSearch, color: "bg-emerald-600" },
     { to: "/favorites", label: ar ? "المفضلة" : "Favoris", icon: Heart, color: "bg-fuchsia-600" },
     { to: "/about", label: ar ? "من نحن" : "À propos", icon: Info, color: "bg-amber-600" },

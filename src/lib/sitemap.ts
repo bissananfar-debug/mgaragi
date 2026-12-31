@@ -1,11 +1,13 @@
+import { carPaths } from './car-pages';
 import { LEGAL_LINKS } from './legal';
 import { SITE_URL } from './site';
 
-type Row = { id: string; vendor_id: string };
+type Row = { id: string; vendor_id: string; name_fr?: string; fits?: string[] | null; stock?: number; vendors?: { city: string | null } | null };
 
 export function buildSitemap(rows: Row[]): string {
   const paths = [
-    '/', '/about', '/faq', '/guide', '/catalog', '/parts', '/requests',
+    '/', '/about', '/faq', '/guide', '/catalog', '/parts', '/requests', '/pieces',
+    ...carPaths(rows.filter((r) => r.stock !== 0).map((r) => ({ name: r.name_fr ?? '', fits: r.fits ?? [], city: r.vendors?.city ?? '' }))),
     ...LEGAL_LINKS.map((l) => `/legal/${l.page}`),
     ...rows.map((r) => `/product/${r.id}`),
     ...[...new Set(rows.map((r) => r.vendor_id))].map((id) => `/store/${id}`),

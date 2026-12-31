@@ -275,7 +275,7 @@ function Parts() {
                       vehicle: `${vehicle.make} ${vehicle.model} ${vehicle.year} ${vehicle.engine}`,
                     }}
                   >
-                    {ar ? "اطلبها من الباعة" : "Demander cette pièce"}
+                    {ar ? "أعلمني عند توفرها" : "Prévenez-moi"}
                   </Link>
                 </Button>
               </div>

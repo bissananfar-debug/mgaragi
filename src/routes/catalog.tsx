@@ -1,4 +1,5 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { Bell } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { CATEGORIES } from "@/lib/data";
 import { useQuery } from "@tanstack/react-query";
@@ -10,6 +11,7 @@ import { mergeResults, rankByIds } from "@/lib/search-index";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/Shell";
 import { marketOptions, useMarketProducts } from "@/lib/market";
+import { PhotoSearch } from "@/components/PhotoSearch";
 
 type S = { q?: string | undefined; cat?: string | undefined; cond?: string | undefined; fit?: boolean | undefined };
 export const Route = createFileRoute("/catalog")({
@@ -54,6 +56,7 @@ function Catalog() {
   const chip = (on: boolean) => `rounded-full border px-3 py-1 text-sm ${on ? "border-primary bg-primary text-primary-foreground" : "bg-card"}`;
   return (
     <div className="mx-auto max-w-7xl px-4 py-6">
+      <PhotoSearch products={available} />
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" className={chip(!s.cat)} onClick={() => nav({ search: { ...s, cat: undefined } })}>{t("all")}</Button>
         {CATEGORIES.map((c) => <Button variant="outline" key={c.id} className={chip(s.cat === c.id)} onClick={() => nav({ search: { ...s, cat: c.id } })}>{c[lang]}</Button>)}
@@ -63,7 +66,7 @@ function Catalog() {
         {vehicle && <Button variant="outline" className={chip(!!s.fit)} onClick={() => nav({ search: { ...s, fit: s.fit ? undefined : true } })}>✓ {t("fits")}</Button>}
       </div>
       <p className="mt-4 text-sm text-muted-foreground">{list.length} {t("results")}{s.q ? ` · “${s.q}”` : ""}</p>
-      {list.length === 0 && <div className="py-8 text-center"><p>{s.fit ? vehicle ? t("fitUnknown") : t("selectVehicle") : t("noResults")}</p><Button variant="link" onClick={() => nav({ search: { q: undefined, cat: undefined, cond: undefined, fit: undefined } })}>{t("resetFilters")}</Button></div>}
+      {list.length === 0 && <div className="py-8 text-center"><p>{s.fit ? vehicle ? t("fitUnknown") : t("selectVehicle") : t("noResults")}</p><Button variant="link" onClick={() => nav({ search: { q: undefined, cat: undefined, cond: undefined, fit: undefined } })}>{t("resetFilters")}</Button><Button asChild className="bg-accent text-accent-foreground"><Link to="/requests" search={{ ...(s.q ? { part: s.q.slice(0, 120) } : {}), ...(vehicle ? { vehicle: `${vehicle.make} ${vehicle.model} ${vehicle.year} ${vehicle.engine}` } : {}) }}><Bell />{lang === "ar" ? "أعلمني عند توفرها" : "Prévenez-moi"}</Link></Button></div>}
       <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">{list.slice(0, shown).map((p) => <ProductCard key={p.id} p={p} />)}</div>
       {list.length > shown && <div className="mt-4 text-center"><Button variant="outline" onClick={() => setMore({ filters, count: shown + 60 })}>{lang === "ar" ? "عرض المزيد" : "Voir plus"}</Button></div>}
     </div>

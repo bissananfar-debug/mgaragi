@@ -38,7 +38,7 @@ export function RequestForm({ part = "", vehicle: initialVehicle = "", abroad = 
     return (
       <div role="status" className="rounded-xl border bg-card p-5 text-center">
         <p className="font-bold">{ar ? "وصل طلبك ✓" : "Demande reçue ✓"}</p>
-        <p className="mt-1 text-sm text-muted-foreground">{ar ? "سيظهر للباعة بعد مراجعة الإدارة." : "Elle sera visible après validation."}</p>
+        <p className="mt-1 text-sm text-muted-foreground">{ar ? "بعد المراجعة يراه الباعة، ومن عنده القطعة يتصل بك على هذا الرقم." : "Après validation, les vendeurs la voient ; celui qui a la pièce vous contacte."}</p>
         <Button variant="outline" className="mt-3" onClick={() => setSent(false)}>{ar ? "طلب آخر" : "Nouvelle demande"}</Button>
       </div>
     );

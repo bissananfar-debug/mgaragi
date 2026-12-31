@@ -139,7 +139,7 @@ function Vendor() {
       {tab === 'finance' && <VendorStats items={data.items} sales={data.sales} vendorId={data.vendor.id} ar={ar} />}
       {tab === 'orders' && <PushToggle ar={ar} />}
       {tab === 'orders' && <VendorOrders vendorId={data.vendor.id} storeName={data.vendor.name} ar={ar} />}
-      {tab === 'requests' && <RequestsInbox ar={ar} verified={Boolean(data.vendor.verified)} />}
+      {tab === 'requests' && <RequestsInbox ar={ar} verified={Boolean(data.vendor.verified)} vendorId={data.vendor.id} />}
       {tab === 'insights' && <VendorInsights ar={ar} />}
       {tab === 'finance' && <VendorFinance vendorId={data.vendor.id} costs={costs} ar={ar} />}
       <div hidden={tab !== 'stock'}>

@@ -21,3 +21,21 @@ export const analyzePartPhoto = createServerFn({ method: 'POST' })
       return { error: photoProviderMessage(error), suggestions: null };
     }
   });
+
+/** A buyer's photo of the part they need. Signed-in callers only: each call uses the site's AI key. */
+export const identifyPartPhoto = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((value: unknown) => z.object({ image: z.string().max(550000).regex(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/) }).parse(value))
+  .handler(async ({ data }) => {
+    try {
+      const { analyzeConfiguredPartImages } = await import('./photo-provider.server');
+      const s = await analyzeConfiguredPartImages(getRequest(), [data.image], '');
+      // Price guesses stay out: buyers see the real prices of the listings.
+      return { error: null, part: { name_fr: s.name_fr, name_ar: s.name_ar, oem: s.oem, candidates: (s.oem_suggestions ?? []).map((o) => o.oem), category: s.category, vehicleType: s.vehicle_type } };
+    } catch (error) {
+      const { photoProviderCode } = await import('./photo-provider.server');
+      const code = photoProviderCode(error);
+      console.error('Photo search failed', code);
+      return { error: code, part: null };
+    }
+  });

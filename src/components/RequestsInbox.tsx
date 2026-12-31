@@ -1,6 +1,10 @@
 import { useServerFn } from "@tanstack/react-start";
 import { announcePartRequest } from "@/lib/push.functions";
 import { useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { marketOptions } from "@/lib/market";
+import { matchParts } from "@/lib/part-match";
+import { SITE_URL } from "@/lib/site";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, MessageCircle, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,7 +12,7 @@ import { whatsappHref } from "@/lib/contact";
 import { requestsDb, type FullRequest } from "@/lib/part-requests";
 
 /** Admins moderate every request; verified stores see the published ones. */
-export function RequestsInbox({ ar, admin = false, verified = true }: { ar: boolean; admin?: boolean; verified?: boolean }) {
+export function RequestsInbox({ ar, admin = false, verified = true, vendorId }: { ar: boolean; admin?: boolean; verified?: boolean; vendorId?: string }) {
   const qc = useQueryClient();
   const [error, setError] = useState("");
   const announce = useServerFn(announcePartRequest);
@@ -27,6 +31,10 @@ export function RequestsInbox({ ar, admin = false, verified = true }: { ar: bool
       return (rows ?? []) as FullRequest[];
     },
   });
+
+  // Which waiting requests can be answered now: any listing for admins, their own for a store.
+  const market = useQuery({ ...marketOptions, enabled: admin || verified });
+  const stock = (market.data ?? []).filter((p) => admin || p.vendorId === vendorId);
 
   async function publish(id: string) {
     await act(requestsDb().from("part_requests").update({ status: "approved" }).eq("id", id));
@@ -53,12 +61,20 @@ export function RequestsInbox({ ar, admin = false, verified = true }: { ar: bool
   return (
     <div className="divide-y">
       {error && <p role="alert" className="py-2 text-sm text-destructive">{error}</p>}
-      {data.map((r) => (
+      {data.map((r) => ({ r, hits: r.status === "closed" ? [] : matchParts(stock, { names: [r.part.replace(/^استيراد:/, "")], vehicle: r.vehicle }, 3) }))
+        .sort((a, b) => Number(b.hits.length > 0) - Number(a.hits.length > 0))
+        .map(({ r, hits }) => (
         <div key={r.id} className="flex flex-wrap items-center gap-3 py-3">
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 basis-64">
             <p className="font-bold" dir="auto">{r.part}</p>
             <p className="text-sm" dir="auto">{[r.vehicle, r.city, r.note].filter(Boolean).join(" · ")}</p>
             <p className="text-sm text-muted-foreground">{r.name} · <a href={`tel:${r.phone}`} dir="ltr" className="underline">{r.phone}</a>{admin && ` · ${state(r.status)}`}</p>
+            {hits.map((p) => (
+              <p key={p.id} className="mt-1 flex flex-wrap items-center gap-2 rounded-md bg-success/15 px-2 py-1 text-sm">
+                <span className="min-w-0 flex-1">{ar ? "قطعة قد تناسب الطلب: " : "Pièce possible : "}<Link to="/product/$id" params={{ id: p.id }} className="font-semibold underline">{p.name[ar ? "ar" : "fr"]}</Link></span>
+                {whatsappHref(r.phone, "x") && <a target="_blank" rel="noreferrer" className="font-bold text-green-700 underline" href={whatsappHref(r.phone, `${ar ? "السلام، طلبت في كراجي" : "Bonjour, vous cherchiez sur Garagi"}: ${r.part}. ${ar ? "شوف هذه القطعة وتأكد أنها تناسبك" : "Voyez cette pièce et vérifiez qu’elle convient"}: ${SITE_URL}/product/${p.id}`)}>{ar ? "أعلمه" : "Prévenir"}</a>}
+              </p>
+            ))}
           </div>
           {whatsappHref(r.phone, "x") && <Button asChild size="sm" variant="outline"><a target="_blank" rel="noreferrer" href={whatsappHref(r.phone, `${ar ? "السلام، بخصوص طلبك في Garagi" : "Bonjour, à propos de votre demande Garagi"}: ${r.part}`)}><MessageCircle />WhatsApp</a></Button>}
           {admin && r.status !== "approved" && <Button size="sm" disabled={busy} onClick={() => void publish(r.id)}><Check />{ar ? "نشر" : "Publier"}</Button>}
