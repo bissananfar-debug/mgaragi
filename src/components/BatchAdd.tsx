@@ -9,6 +9,7 @@ import { CATEGORIES } from '@/lib/data';
 import { suggestFitments } from '@/lib/fitment-suggest.functions';
 import { saveExtras } from '@/lib/part-fitment';
 import { storeImages } from '@/lib/image-storage';
+import { claimPhotos, DuplicatePhotoError } from '@/lib/photo-hash';
 import { analyzePartPhoto } from '@/lib/photo-analysis.functions';
 import { prepareProductImage } from '@/lib/product-images';
 import { productDraftSchema, type ProductDraft } from '@/lib/product-draft';
@@ -117,21 +118,24 @@ export function BatchAdd({ save, onDone }: Props) {
     let done = 0;
     let failed = 0;
     let partly = 0;
+    let repeated = '';
     setMessage('');
     for (const part of ready) {
       setBusy(ar ? `نشر ${done + failed + 1} من ${ready.length}…` : `Publication ${done + failed + 1} sur ${ready.length}…`);
       try {
+        const remember = await claimPhotos(part.images);
         const id = await save(productDraftSchema.parse(part.draft), await storeImages(part.images));
+        await remember(id).catch(() => undefined);
         done += 1;
         const { partType, position, fitments } = part.extras;
         // The part is already saved: a failure here must not lead to publishing it again.
         if (partType || position || fitments.length) await saveExtras(id, part.extras).catch(() => { partly += 1; });
         // Removed as soon as it is saved, so a second press never publishes it twice.
         setParts((all) => all.filter((p) => p.key !== part.key));
-      } catch { failed += 1; }
+      } catch (e) { failed += 1; if (e instanceof DuplicatePhotoError) repeated = e.message; }
     }
     if (done) { void syncSearchIndex().catch(() => undefined); void shareRecentProducts().catch(() => undefined); await onDone(); }
-    setMessage((ar ? `نشرت ${done} قطعة${failed ? `، وتعذر نشر ${failed} (بقيت في القائمة)` : ''}.` : `${done} pièce(s) publiée(s)${failed ? `, ${failed} en échec (toujours dans la liste)` : ''}.`) + (partly ? (ar ? ` لم يُحفظ النوع أو التوافق لـ${partly} قطعة: افتحها بالتعديل وأعد المحاولة.` : ` Type ou compatibilité non enregistré pour ${partly} pièce(s) : modifiez-les.`) : ''));
+    setMessage((ar ? `نشرت ${done} قطعة${failed ? `، وتعذر نشر ${failed} (بقيت في القائمة)` : ''}.` : `${done} pièce(s) publiée(s)${failed ? `, ${failed} en échec (toujours dans la liste)` : ''}.`) + (partly ? (ar ? ` لم يُحفظ النوع أو التوافق لـ${partly} قطعة: افتحها بالتعديل وأعد المحاولة.` : ` Type ou compatibilité non enregistré pour ${partly} pièce(s) : modifiez-les.`) : '') + (repeated ? ` ${repeated}` : ''));
     setConfirmed(false);
     setBusy('');
   }

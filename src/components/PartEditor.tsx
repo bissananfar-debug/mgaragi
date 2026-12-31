@@ -1,4 +1,5 @@
 import { storeImages } from '@/lib/image-storage';
+import { claimPhotos, DuplicatePhotoError } from '@/lib/photo-hash';
 import { syncSearchIndex } from '@/lib/search-sync.functions';
 import { shareRecentProducts } from '@/lib/social.functions';
 import { useEffect, useState } from 'react';
@@ -60,8 +61,9 @@ export function PartEditor({ vendorId, onPublished, submit, initialDraft, initia
  async function publish() {
   if(!confirmed)return;setBusy(true);
   try {
-   const d=productDraftSchema.parse(draft); const urls=await storeImages(images);
+   const d=productDraftSchema.parse(draft); const remember=await claimPhotos(images,productId); const urls=await storeImages(images);
    const id=await (submit??create)(d,urls);
+   await remember(id).catch(()=>undefined);
    // The part is already saved here, so a failure below must not invite a second publish.
    let warning:string|undefined;
    const hasExtras=Boolean(extras.partType||extras.position||extras.fitments.length);
@@ -69,7 +71,7 @@ export function PartEditor({ vendorId, onPublished, submit, initialDraft, initia
    void syncSearchIndex().catch(()=>undefined);
    void shareRecentProducts().catch(()=>undefined);
    await onPublished(warning);
-  } catch {setMessage(ar?'تعذر حفظ القطعة، راجع المعلومات.':'Enregistrement impossible, vérifiez les informations.');}
+  } catch(e) {setMessage(e instanceof DuplicatePhotoError?e.message:ar?'تعذر حفظ القطعة، راجع المعلومات.':'Enregistrement impossible, vérifiez les informations.');}
   finally {setBusy(false);}
  }
  const addPhotos=async (e:React.ChangeEvent<HTMLInputElement>)=>{const files=Array.from(e.target.files??[]);e.target.value='';if(images.length+files.length>6){setMessage(ar?'حتى 6 صور للقطعة':'6 photos maximum');return;}setBusy(true);try{const next=await Promise.all(files.map(prepareProductImage));setImages(prev=>[...prev,...next]);setHints(null);setMessage('');}catch(err){setMessage(err instanceof Error?err.message:'Image indisponible');}finally{setBusy(false);}};

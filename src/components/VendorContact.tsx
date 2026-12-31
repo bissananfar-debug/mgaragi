@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { normalizeWhatsappNumber } from '@/lib/contact';
 import { CITIES } from '@/lib/data';
 import { prepareProductImage } from '@/lib/product-images';
+import { storeSaveError } from '@/lib/store-errors';
 import { storeImage } from '@/lib/image-storage';
 
 type EditableVendor = {
@@ -67,7 +68,7 @@ export function VendorContact({ vendor, ar, onSaved }: { vendor: EditableVendor;
     }).eq('id', vendor.id);
     setBusy(false);
     if (error) {
-      setMessage(ar ? 'تعذر حفظ معلومات المتجر.' : 'Impossible d’enregistrer la boutique.');
+      setMessage(storeSaveError(error, ar, ar ? 'تعذر حفظ معلومات المتجر.' : 'Impossible d’enregistrer la boutique.'));
       return;
     }
     setWhatsapp(normalized);

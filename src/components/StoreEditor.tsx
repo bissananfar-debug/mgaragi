@@ -1,3 +1,4 @@
+import { storeSaveError } from "@/lib/store-errors";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -25,7 +26,7 @@ export function StoreEditor({ ar, store, onDone }: { ar: boolean; store: Store; 
       .update({ name: form.name.trim().slice(0, 80), city: form.city, phone: form.phone.trim() || null, whatsapp: digits || null })
       .eq("id", store.id).select("id");
     setBusy(false);
-    if (failed || !data?.length) { setError(ar ? "تعذر الحفظ" : "Enregistrement impossible"); return; }
+    if (failed || !data?.length) { setError(storeSaveError(failed, ar, ar ? "تعذر الحفظ" : "Enregistrement impossible")); return; }
     await onDone(true);
   }
 

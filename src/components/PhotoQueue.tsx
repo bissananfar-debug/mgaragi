@@ -4,6 +4,7 @@ import { Camera, Images } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { prepareProductImage } from '@/lib/product-images';
 import { storeImages } from '@/lib/image-storage';
+import { claimPhotos } from '@/lib/photo-hash';
 
 /** Parts published without a photo: one tap opens the camera, no file names needed. */
 export function PhotoQueue({ ar, vendorId }: { ar: boolean; vendorId?: string | undefined }) {
@@ -27,12 +28,14 @@ export function PhotoQueue({ ar, vendorId }: { ar: boolean; vendorId?: string | 
     try {
       const prepared = [];
       for (const file of files.slice(0, 6)) prepared.push(await prepareProductImage(file));
+      const remember = await claimPhotos(prepared, id);
       const urls = await storeImages(prepared);
       const { data: row, error: readError } = await supabase.from('products').select('specs').eq('id', id).single();
       if (readError) throw readError;
       const specs = row.specs && typeof row.specs === 'object' && !Array.isArray(row.specs) ? row.specs : {};
       const { error } = await supabase.from('products').update({ image_url: urls[0]!, specs: { ...specs, gallery: urls } }).eq('id', id);
       if (error) throw error;
+      await remember(id).catch(() => undefined);
       await Promise.all(['photo-queue', 'own-vendor', 'admin-content', 'market-products'].map((key) => qc.invalidateQueries({ queryKey: [key] })));
     } catch (e) {
       setMessage(e instanceof Error && e.message.includes('·') ? e.message : ar ? 'تعذر حفظ الصورة، حاول من جديد.' : 'Photo non enregistrée, réessayez.');

@@ -5,12 +5,13 @@ import { MAX_ROWS, TEMPLATE_CSV, parseTable, partKey, readXlsx, tableFromText, t
 import type { ProductDraft } from '@/lib/product-draft';
 import { prepareProductImage } from '@/lib/product-images';
 import { storeImages } from '@/lib/image-storage';
+import { claimPhotos } from '@/lib/photo-hash';
 
 type Props = {
   ar: boolean;
   /** Parts the store already has, so sending the same file twice does not duplicate them. */
   existing: () => Promise<{ name_fr: string; oem: string; price?: number | string }[]>;
-  add: (draft: ProductDraft, images: string[]) => Promise<void>;
+  add: (draft: ProductDraft, images: string[]) => Promise<string | void>;
   onDone: () => Promise<void>;
 };
 
@@ -77,7 +78,10 @@ export function BulkImport({ ar, existing, add, onDone }: Props) {
           for (const image of (images.get(row.line) ?? []).slice(0, 6)) {
             try { prepared.push(await prepareProductImage(new File([image.bytes], 'photo', { type: image.type }))); } catch { /* skipped */ }
           }
-          await add(draft, await storeImages(prepared));
+          let remember: ((id: string) => Promise<void>) | undefined;
+          try { remember = await claimPhotos(prepared); } catch { prepared.length = 0; }
+          const id = await add(draft, await storeImages(prepared));
+          if (id) await remember?.(id).catch(() => undefined);
           added++; have.add(partKey(draft));
         } catch { failed.push(row.line); }
       }

@@ -4,6 +4,7 @@ import { BadgeCheck, FileText, ShieldOff, Check, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { matchesStore } from "@/lib/store-label";
+import { StoreMerge } from "@/components/StoreMerge";
 import { StoreEditor } from "@/components/StoreEditor";
 import { StoreHandover } from "@/components/StoreHandover";
 import { useServerFn } from "@tanstack/react-start";
@@ -84,6 +85,7 @@ export function AdminVendors({ ar }: { ar: boolean }) {
 
       <h2 className="mt-8 text-lg font-bold">{ar ? "التجار" : "Vendeurs"}</h2>
       <p className="mt-1 text-sm text-muted-foreground">{ar ? "زر «إضافة لأفضل التجار» يعرض المتجر في الصفحة الرئيسية (12 متجراً على الأكثر)." : "« Mettre en avant » affiche la boutique sur la page d’accueil (12 maximum)."}</p>
+      <StoreMerge stores={data.vendors} ar={ar} />
       <input type="search" className="mt-3 w-full rounded-md border bg-background px-3 py-2.5 text-sm" value={find} onChange={(e) => setFind(e.target.value)} aria-label={ar ? "بحث عن متجر" : "Rechercher une boutique"} placeholder={ar ? "ابحث بالاسم أو الهاتف أو المدينة" : "Nom, téléphone ou ville"} />
       <div className="divide-y">
         {data.vendors.filter((v) => matchesStore(v, find)).map((v) => (

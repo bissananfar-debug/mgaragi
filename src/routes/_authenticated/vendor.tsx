@@ -1,5 +1,6 @@
 import { BatchAdd } from '@/components/BatchAdd';
 import { RequestsInbox } from '@/components/RequestsInbox';
+import { storeSaveError } from '@/lib/store-errors';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
 import { queryOptions, useSuspenseQuery, useQueryClient } from '@tanstack/react-query';
@@ -119,7 +120,7 @@ function Vendor() {
       setBusy(true);
       const { error } = await supabase.from('vendors').insert({ owner_id: data.userId, name: String(form.get('name')), city: String(form.get('city')), phone: phone || null, whatsapp: whatsapp || null });
       setBusy(false);
-      if (error) setMessage(ar ? 'تعذر فتح المتجر.' : 'Création impossible.'); else { await qc.invalidateQueries({ queryKey: ['role'] }); await refresh(); }
+      if (error) setMessage(storeSaveError(error, ar, ar ? 'تعذر فتح المتجر.' : 'Création impossible.')); else { await qc.invalidateQueries({ queryKey: ['role'] }); await refresh(); }
     }}>
       <input name="name" aria-label="Nom de la boutique" placeholder={ar ? 'اسم المتجر' : 'Nom de la boutique'} required minLength={2} maxLength={80} className={inp} />
       <select name="city" aria-label="Ville du magasin" required className={inp}><option value="">{t('city')}</option>{Object.values(CITIES).flat().map(city => <option key={city}>{city}</option>)}</select>
@@ -153,8 +154,9 @@ function Vendor() {
         return saved.id;
       }} onDone={refresh} />
       <BulkImport ar={ar} existing={async () => data.items} onDone={async () => { await refresh(); await qc.invalidateQueries({ queryKey: ['photo-queue'] }); }} add={async ({ description, warranty: _warranty, ...fields }, images) => {
-        const { error } = await supabase.from('products').insert({ vendor_id: data.vendor!.id, ...fields, old_price: null, fits: fields.fits.split(',').map(s => s.trim()).filter(Boolean), image_url: images[0] ?? null, specs: { ...(description ? { description } : {}), ...(images.length ? { gallery: images } : {}) }, active: true });
+        const { data: saved, error } = await supabase.from('products').insert({ vendor_id: data.vendor!.id, ...fields, old_price: null, fits: fields.fits.split(',').map(s => s.trim()).filter(Boolean), image_url: images[0] ?? null, specs: { ...(description ? { description } : {}), ...(images.length ? { gallery: images } : {}) }, active: true }).select('id').single();
         if (error) throw error;
+        return saved.id;
       }} />
       <VendorStock items={data.items} costs={costs} market={marketProducts} busy={busy} ar={ar} onUpdate={updateProduct} onCost={saveCost} onEdit={id => { setEditingId(id); setOpen(false); requestAnimationFrame(() => document.getElementById('part-edit')?.scrollIntoView({ behavior: 'smooth' })); }} />
       </div>
