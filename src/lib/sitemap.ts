@@ -6,7 +6,7 @@ type Row = { id: string; vendor_id: string; name_fr?: string; fits?: string[] | 
 
 export function buildSitemap(rows: Row[]): string {
   const paths = [
-    '/', '/about', '/faq', '/guide', '/catalog', '/parts', '/requests', '/pieces',
+    '/', '/app', '/about', '/faq', '/guide', '/catalog', '/parts', '/requests', '/pieces',
     ...carPaths(rows.filter((r) => r.stock !== 0).map((r) => ({ name: r.name_fr ?? '', fits: r.fits ?? [], city: r.vendors?.city ?? '' }))),
     ...LEGAL_LINKS.map((l) => `/legal/${l.page}`),
     ...rows.map((r) => `/product/${r.id}`),

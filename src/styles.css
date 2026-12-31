@@ -160,7 +160,14 @@
 @media (max-width: 767px) {
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select { min-height: 44px; font-size: 16px; }
   textarea { font-size: 16px; }
+  /* Touch feel: no grey flash or double-tap delay, and a button answers the finger. */
+  a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  button:not(:disabled):active { transform: scale(0.97); }
 }
+
+/* Opened from the home screen. */
+.app-mode .web-only { display: none; }
+.app-mode header, .app-mode nav { user-select: none; }
 
 body { font-family: var(--font-sans); font-weight: 500; -webkit-font-smoothing: antialiased; }
 [dir="rtl"] body, [dir="rtl"] { font-family: "Cairo", var(--font-sans); }

@@ -1,5 +1,13 @@
-// Notifications only: no caching, so deployments are never held back.
-self.addEventListener('install', () => self.skipWaiting());
+// Pages always come from the network, so a new release is seen at once. Only the "no connection" page is kept.
+const OFFLINE = '/offline.html';
+self.addEventListener('install', (event) => {
+  event.waitUntil(caches.open('garagi-offline-v1').then((cache) => cache.add(OFFLINE)).catch(() => {}));
+  self.skipWaiting();
+});
+self.addEventListener('fetch', (event) => {
+  if (event.request.mode !== 'navigate') return;
+  event.respondWith(fetch(event.request).catch(async () => (await caches.match(OFFLINE)) || Response.error()));
+});
 self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
 
 self.addEventListener('push', (event) => {

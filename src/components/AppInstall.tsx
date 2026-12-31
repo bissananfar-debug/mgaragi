@@ -1,35 +1,18 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { useInstall } from "@/lib/install";
 import { Smartphone, Apple } from "lucide-react";
 import { useStore } from "@/lib/store";
-
-type InstallEvent = Event & { prompt: () => Promise<void> };
 
 /** Installs the site as a phone app (PWA). There is no App Store or Google Play listing. */
 export function AppInstall() {
   const { lang } = useStore();
   const ar = lang === "ar";
-  const [prompt, setPrompt] = useState<InstallEvent | null>(null);
+  const { installed, install } = useInstall();
   const [help, setHelp] = useState<"" | "android" | "ios">("");
-  const [installed, setInstalled] = useState(false);
-
-  useEffect(() => {
-    const save = (e: Event) => { e.preventDefault(); setPrompt(e as InstallEvent); };
-    const done = () => setInstalled(true);
-    window.addEventListener("beforeinstallprompt", save);
-    window.addEventListener("appinstalled", done);
-    if (window.matchMedia?.("(display-mode: standalone)").matches) setInstalled(true);
-    return () => {
-      window.removeEventListener("beforeinstallprompt", save);
-      window.removeEventListener("appinstalled", done);
-    };
-  }, []);
 
   if (installed) return null;
-  const android = async () => {
-    if (!prompt) { setHelp("android"); return; }
-    await prompt.prompt();
-    setPrompt(null);
-  };
+  const android = async () => { if (!(await install())) setHelp("android"); };
 
   const tile = "flex min-h-14 flex-1 items-center justify-center gap-3 rounded-2xl bg-white px-4 text-slate-900 shadow-md transition hover:-translate-y-0.5 hover:shadow-lg";
   return (
@@ -47,6 +30,7 @@ export function AppInstall() {
           <span className="text-start leading-tight"><span className="block text-[11px] text-slate-500">{ar ? "تثبيت على" : "Installer sur"}</span><span className="block text-base font-extrabold">iPhone</span></span>
         </button>
       </div>
+      <Link to="/app" className="mt-3 inline-block text-sm font-semibold underline">{ar ? "صفحة تحميل التطبيق ومشاركتها" : "Page de l’application"}</Link>
       {help && (
         <p role="status" className="mt-3 rounded-xl bg-white/10 p-3 text-sm">
           {help === "ios"

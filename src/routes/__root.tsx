@@ -17,6 +17,7 @@ import { Header, Footer } from "@/components/Shell";
 import { SupportWidget } from "@/components/SupportWidget";
 import { ImageGuard } from "@/components/ImageGuard";
 import { THEME_SCRIPT } from "@/lib/theme";
+import { AppShell } from "@/components/AppShell";
 import { MobileNav } from "@/components/MobileNav";
 import { VisitTracker } from "@/components/VisitTracker";
 import { SearchTracker } from '@/components/SearchTracker';
@@ -101,6 +102,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "theme-color", content: "#1b3a66" },
+      { name: "mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-title", content: "Garagi" },
     ],
     links: [
       {
@@ -149,6 +152,7 @@ function RootComponent() {
           <SupportWidget />
           <CharterGate />
           <MobileNav />
+          <AppShell />
           <ImageGuard />
           <VisitTracker />
         <SearchTracker />

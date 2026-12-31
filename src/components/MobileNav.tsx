@@ -9,7 +9,7 @@ export function MobileNav() {
   const { user, showSeller } = useRole();
   const ar = lang === 'ar';
   const count = cart.reduce((sum, item) => sum + item.qty, 0);
-  const item = 'relative flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-bold text-muted-foreground aria-[current=page]:text-primary aria-[current=page]:bg-secondary';
+  const item = 'relative flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-bold text-muted-foreground transition active:scale-90 aria-[current=page]:text-primary [&>svg]:box-content [&>svg]:rounded-full [&>svg]:px-3 [&>svg]:py-0.5 [&>span>svg]:box-content [&>span>svg]:rounded-full [&>span>svg]:px-3 [&>span>svg]:py-0.5 aria-[current=page]:[&>svg]:bg-secondary aria-[current=page]:[&>span>svg]:bg-secondary';
   return (
     <nav aria-label={ar ? 'التنقل' : 'Navigation'} className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t bg-card pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_12px_rgb(0_0_0/0.08)] print:hidden md:hidden">
       <Link to="/" activeOptions={{ exact: true }} className={item}><Home className="size-6" />{ar ? 'الرئيسية' : 'Accueil'}</Link>

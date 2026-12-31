@@ -1,4 +1,5 @@
 // A real photo of a model, taken from its Wikipedia article (free, no key, free-licence images only).
+import { generationFor, readGenerations, type Generation } from './vehicle-generation';
 
 const TITLES: Record<string, string> = {
   'Mercedes-Benz|190 (W201)': 'Mercedes-Benz W201',
@@ -28,7 +29,16 @@ export function photoTitle(make: string, model: string): string {
   return `${make} ${model}`;
 }
 
-export type VehiclePhoto = { src: string; page: string };
+export type VehiclePhoto = { src: string; page: string; generation?: Generation };
+
+const FROM_WIKIMEDIA = /^https:\/\/(thumb|upload)\.wikimedia\.org\//;
+
+async function ask<T>(params: Record<string, string>): Promise<T> {
+  const query = new URLSearchParams({ format: 'json', origin: '*', redirects: '1', ...params });
+  const response = await fetch(`https://en.wikipedia.org/w/api.php?${query}`);
+  if (!response.ok) throw new Error('photo unavailable');
+  return (await response.json()) as T;
+}
 
 type Answer = { query?: { pages?: Record<string, { title?: string; pageimage?: string; thumbnail?: { source?: string } }> } };
 
@@ -40,19 +50,36 @@ export function readPhoto(answer: Answer, make: string): VehiclePhoto | null {
   const src = page?.thumbnail?.source;
   const file = page?.pageimage;
   // Thumbnails come from thumb.wikimedia.org, originals from upload.wikimedia.org.
-  if (!src || !/^https:\/\/(thumb|upload)\.wikimedia\.org\//.test(src) || !file || /\.svg$|logo|emblem|badge/i.test(file)) return null;
+  if (!src || !FROM_WIKIMEDIA.test(src) || !file || /\.svg$|logo|emblem|badge/i.test(file)) return null;
   // A redirect to an unrelated article (a town, a person) must not be shown as the car.
-  if (!plain(page?.title ?? '').includes(plain(make.split(/[ -]/)[0] ?? make))) return null;
+  if (!isAbout(page?.title, make)) return null;
   return { src, page: `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(file)}` };
 }
 
-export async function fetchVehiclePhoto(make: string, model: string): Promise<VehiclePhoto | null> {
-  const params = new URLSearchParams({
-    action: 'query', format: 'json', origin: '*', redirects: '1',
-    prop: 'pageimages', piprop: 'thumbnail|name', pithumbsize: '500', pilicense: 'free',
-    titles: photoTitle(make, model),
-  });
-  const response = await fetch(`https://en.wikipedia.org/w/api.php?${params}`);
-  if (!response.ok) throw new Error('photo unavailable');
-  return readPhoto((await response.json()) as Answer, make);
+const isAbout = (title: string | undefined, make: string) => plain(title ?? '').includes(plain(make.split(/[ -]/)[0] ?? make));
+
+type Parsed = { parse?: { title?: string; wikitext?: { '*'?: string } } };
+type Info = { query?: { pages?: Record<string, { imagerepository?: string; imageinfo?: Array<{ thumburl?: string; descriptionurl?: string }> }> } };
+
+/** The photo of the generation built that year, or null when the article does not say. */
+async function generationPhoto(make: string, model: string, year: number): Promise<VehiclePhoto | null> {
+  const article = await ask<Parsed>({ action: 'parse', prop: 'wikitext', page: photoTitle(make, model) });
+  if (!isAbout(article.parse?.title, make)) return null;
+  const generation = generationFor(readGenerations(article.parse?.wikitext?.['*'] ?? ''), year);
+  if (!generation) return null;
+  const answer = await ask<Info>({ action: 'query', prop: 'imageinfo', iiprop: 'url', iiurlwidth: '500', titles: `File:${generation.file}` });
+  const file = Object.values(answer.query?.pages ?? {})[0];
+  const info = file?.imageinfo?.[0];
+  // "shared" means the file lives on Wikimedia Commons, where only free images are kept.
+  if (file?.imagerepository !== 'shared' || !info?.thumburl || !FROM_WIKIMEDIA.test(info.thumburl) || !info.descriptionurl) return null;
+  return { src: info.thumburl, page: info.descriptionurl, generation };
+}
+
+export async function fetchVehiclePhoto(make: string, model: string, year?: number | undefined): Promise<VehiclePhoto | null> {
+  if (year) {
+    const exact = await generationPhoto(make, model, year).catch(() => null);
+    if (exact) return exact;
+  }
+  const answer = await ask<Answer>({ action: 'query', prop: 'pageimages', piprop: 'thumbnail|name', pithumbsize: '500', pilicense: 'free', titles: photoTitle(make, model) });
+  return readPhoto(answer, make);
 }

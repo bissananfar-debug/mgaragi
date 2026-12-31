@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { decodeVin } from "@/lib/vin";
 import { useServerFn } from "@tanstack/react-start";
 import { lookupVehicleVin } from "@/lib/vin-lookup.functions";
-import { Camera, Car, Search, ShoppingCart, User, Store, X, CheckCircle2, XCircle, Star, BadgeCheck, CircleHelp, ShieldCheck, ChevronDown, Facebook, Instagram, Youtube, Music2, Wrench, Megaphone, Globe, PackageSearch, Heart, Info, CircleHelp as Question, BookOpen, Banknote, Bike, Truck } from "lucide-react";
+import { Camera, Car, Search, ShoppingCart, User, Store, X, CheckCircle2, XCircle, Star, BadgeCheck, CircleHelp, ShieldCheck, ChevronDown, Facebook, Instagram, Youtube, Music2, Wrench, Megaphone, Globe, PackageSearch, Heart, Info, CircleHelp as Question, BookOpen, Banknote, Bike, Truck, LogOut } from "lucide-react";
 import { settingsOptions, SOCIAL_NETWORKS } from "@/lib/platform-settings";
 import { Button } from "@/components/ui/button";
 import { useStore } from "@/lib/store";
@@ -36,21 +36,21 @@ export function Header() {
   return (
     // Phones: only the bar with the search stays on screen; the vehicle form scrolls away.
     <header className="contents text-primary-foreground md:sticky md:top-0 md:z-40 md:block md:shadow-md">
-      <div className="sticky top-0 z-40 bg-primary shadow-md md:static md:shadow-none">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-2 gap-y-2 px-3 py-2 md:flex-nowrap md:gap-3 md:px-4 md:py-3">
-        <Link to="/" className="flex shrink-0 items-center gap-2 font-display text-xl font-extrabold"><span className="block size-11 shrink-0 overflow-hidden rounded-lg bg-white p-1"><img src={mark} alt="Garagi" className="size-full object-contain" /></span><span className="leading-tight">Garagi<span className="block text-sm font-bold text-primary-foreground">كراجي</span></span></Link>
-        <form className="order-last flex w-full items-center rounded-lg md:order-none md:w-auto md:flex-1 bg-background text-foreground" onSubmit={(e) => { e.preventDefault(); nav({ to: "/catalog", search: { q } }); }}>
-          <Search className="mx-3 size-4 text-muted-foreground" />
-          <input aria-label={t("search")} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search")} className="w-full min-w-0 bg-transparent py-2.5 text-sm outline-none" />
+      <div className="sticky top-0 z-40 bg-primary pt-[env(safe-area-inset-top)] shadow-md md:static md:shadow-none">
+      <div className="mx-auto flex max-w-7xl items-center gap-x-1 px-2 py-2 md:flex-nowrap md:gap-3 md:px-4 md:py-3">
+        <Link to="/" className="flex shrink-0 items-center gap-2 font-display text-xl font-extrabold"><span className="block size-10 shrink-0 overflow-hidden md:size-11 rounded-lg bg-white p-1"><img src={mark} alt="Garagi" className="size-full object-contain" /></span><span className="hidden leading-tight md:block">Garagi<span className="block text-sm font-bold text-primary-foreground">كراجي</span></span></Link>
+        <form className="flex min-w-0 flex-1 items-center rounded-lg bg-background text-foreground" onSubmit={(e) => { e.preventDefault(); nav({ to: "/catalog", search: { q } }); }}>
+          <Search className="mx-3 hidden size-4 text-muted-foreground md:block" />
+          <input aria-label={t("search")} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search")} className="w-full min-w-0 bg-transparent py-2.5 ps-3 text-sm outline-none md:ps-0" />
           <Link to="/catalog" aria-label={lang === "ar" ? "البحث بصورة القطعة" : "Chercher par photo"} title={lang === "ar" ? "البحث بصورة القطعة" : "Chercher par photo"} className="grid size-10 shrink-0 place-content-center text-primary"><Camera className="size-5" /></Link>
           <Button type="submit" size="icon" aria-label={t("search")} className="rounded-s-none bg-accent text-accent-foreground"><Search /></Button>
         </form>
-        <Button variant="ghost" size="sm" onClick={() => setLang(lang === "fr" ? "ar" : "fr")} className="ms-auto px-3 text-sm md:ms-0 md:px-2 md:text-xs">{lang === "fr" ? "العربية" : "FR"}</Button>
+        <Button variant="ghost" size="sm" onClick={() => setLang(lang === "fr" ? "ar" : "fr")} className="min-w-9 px-2 text-sm md:text-xs">{lang === "fr" ? "عربي" : "FR"}</Button>
         <ThemeToggle ar={lang === "ar"} />
         <Button asChild variant="ghost" size="icon" className="hidden md:inline-flex"><Link to={user ? "/account" : "/auth"} title={user ? t("account") : lang === "ar" ? "الدخول" : "Connexion"} aria-label={user ? t("account") : lang === "ar" ? "الدخول" : "Connexion"}><User className="size-5" /></Link></Button>
         {showSeller && <Button asChild variant="ghost" size="icon" className="hidden md:inline-flex"><Link to="/vendor" title={t("vendor")} aria-label={t("vendor")}><Store className="size-5" /></Link></Button>}
         {isAdmin && <Button asChild variant="ghost" size="icon"><Link to="/admin" title={lang === "ar" ? "الإدارة" : "Administration"} aria-label={lang === "ar" ? "الإدارة" : "Administration"}><ShieldCheck className="size-5" /></Link></Button>}
-        {user && <Button variant="ghost" size="sm" onClick={async () => { await queryClient.cancelQueries(); queryClient.clear(); await supabase.auth.signOut(); await nav({ to: "/auth", replace: true }); }}>{lang === "ar" ? "خروج" : "Sortir"}</Button>}
+        {user && <Button variant="ghost" size="sm" className="px-2" aria-label={lang === "ar" ? "خروج" : "Sortir"} onClick={async () => { await queryClient.cancelQueries(); queryClient.clear(); await supabase.auth.signOut(); await nav({ to: "/auth", replace: true }); }}><LogOut className="size-5 md:hidden" /><span className="hidden md:inline">{lang === "ar" ? "خروج" : "Sortir"}</span></Button>}
         <Link to="/cart" className="relative hidden md:block" aria-label={t("cart")}>
           <ShoppingCart className="size-5" />
           {count > 0 && <span className="absolute -end-2 -top-2 rounded-full bg-accent px-1.5 text-[10px] font-bold text-accent-foreground">{count}</span>}
@@ -82,7 +82,7 @@ export function FitmentBar() {
     return (
       <div className="bg-secondary text-secondary-foreground">
         <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-2 text-sm">
-          <span className="block w-20 shrink-0"><VehiclePhoto make={vehicle.make} model={vehicle.model} ar={lang === "ar"} className="h-12" credit={false} /></span>
+          <span className="block w-20 shrink-0"><VehiclePhoto make={vehicle.make} model={vehicle.model} year={vehicle.year} ar={lang === "ar"} className="h-12" credit={false} /></span>
           <span className="font-semibold">{t("myVehicle")}:</span>
           <span>{vehicle.year} {vehicle.make} {vehicle.model} · {vehicle.engine}</span>
           <button onClick={() => { setVehicle(null); if (onParts) nav({ to: "/parts", search: {} }); }} className="ms-auto flex min-h-11 shrink-0 items-center gap-1 px-2 text-sm font-semibold text-primary md:min-h-0 md:px-0 md:text-xs"><X className="size-4 md:size-3" />{t("change")}</button>
@@ -125,7 +125,7 @@ export function FitmentBar() {
         <select aria-label={t("engine")} className={sel} disabled={!model} value={engine} onChange={(e) => setEngine(e.target.value)}><option value="">{t("engine")}</option>{(catalog[make]?.[model] ?? []).map((m) => <option key={m}>{m}</option>)}</select>
         <Button disabled={!isValidVehicle({ year: Number(year), make, model, engine })} onClick={() => { const next = { year: Number(year), make, model, engine }; if (!isValidVehicle(next)) return; setVehicle(next); nav({ to: "/parts", search: { year: next.year, make, model, engine } }); }} className="col-span-2 bg-accent text-accent-foreground sm:col-span-1">{t("findParts")}</Button>
       </div>
-      {make && model && <div className="mx-auto max-w-xs px-4 pb-3"><VehiclePhoto key={`${make}|${model}`} make={make} model={model} ar={lang === "ar"} className="h-32" /></div>}
+      {make && model && <div className="mx-auto max-w-xs px-4 pb-3"><VehiclePhoto key={`${make}|${model}|${year}`} make={make} model={model} year={Number(year) || undefined} ar={lang === "ar"} className="h-32" /></div>}
       </div>
     </div>
   );
@@ -212,7 +212,7 @@ export function Footer() {
   return (
     <footer className="mt-16 border-t-4 border-accent bg-card pb-20 text-center md:pb-0">
       <div className="mx-auto max-w-4xl px-4 py-10 text-sm text-muted-foreground">
-        <img src={logo} alt="Garagi · كراجي" loading="lazy" className="mx-auto h-24 w-auto rounded-lg bg-card object-contain" />
+        <img src={logo} alt="Garagi · كراجي" loading="lazy" className="web-only mx-auto h-24 w-auto rounded-lg bg-card object-contain" />
         <p className="mt-2 font-display text-base font-bold text-foreground">{ar ? "سوق قطع غيار السيارات والدراجات في المغرب" : "Le marché des pièces auto & moto au Maroc"}</p>
         <p className="mt-1">{ar ? "الدار البيضاء · الرباط · مراكش · فاس · طنجة · أكادير" : "Casablanca · Rabat · Marrakech · Fès · Tanger · Agadir"}</p>
 
@@ -225,7 +225,7 @@ export function Footer() {
           ))}
         </nav>
 
-        <ul className="mt-6 flex flex-wrap justify-center gap-2 text-xs font-semibold text-foreground">
+        <ul className="web-only mt-6 flex flex-wrap justify-center gap-2 text-xs font-semibold text-foreground">
           {promises.map(({ icon: Icon, label }) => <li key={label} className="flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1.5"><Icon className="size-4 text-primary" />{label}</li>)}
         </ul>
 
