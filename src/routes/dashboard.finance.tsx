@@ -1,0 +1,1 @@
+import{createFileRoute}from'@tanstack/react-router';import{Workspace}from'@/components/mawaidok/workspace';import{pageHead}from'@/lib/queries';export const Route=createFileRoute('/dashboard/finance')({head:()=>pageHead('مالية العيادة'),component:()=><Workspace tab="finance"/>});

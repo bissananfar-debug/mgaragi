@@ -10,354 +10,271 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
-import { Route as AboutRouteImport } from './routes/about'
-import { Route as AppRouteImport } from './routes/app'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as CartRouteImport } from './routes/cart'
-import { Route as CatalogRouteImport } from './routes/catalog'
-import { Route as FaqRouteImport } from './routes/faq'
-import { Route as FavoritesRouteImport } from './routes/favorites'
-import { Route as GuideRouteImport } from './routes/guide'
-import { Route as ImportRouteImport } from './routes/import'
-import { Route as PartsRouteImport } from './routes/parts'
-import { Route as RequestsRouteImport } from './routes/requests'
-import { Route as ResetPasswordRouteImport } from './routes/reset-password'
-import { Route as TrackRouteImport } from './routes/track'
-import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
-import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
-import { Route as AuthenticatedVendorRouteImport } from './routes/_authenticated/vendor'
-import { Route as InvoiceTokenRouteImport } from './routes/invoice.$token'
-import { Route as LegalPageRouteImport } from './routes/legal.$page'
-import { Route as PiecesIndexRouteImport } from './routes/pieces.index'
-import { Route as ProductIdRouteImport } from './routes/product.$id'
-import { Route as SSlugRouteImport } from './routes/s.$slug'
-import { Route as StoreIdRouteImport } from './routes/store.$id'
-import { Route as PiecesCarIndexRouteImport } from './routes/pieces.$car.index'
-import { Route as PiecesCarCityRouteImport } from './routes/pieces.$car.$city'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as ForumRouteImport } from './routes/forum'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as SearchRouteImport } from './routes/search'
+import { Route as TermsRouteImport } from './routes/terms'
+import { Route as AppointmentTokenRouteImport } from './routes/appointment.$token'
+import { Route as AuthLoginRouteImport } from './routes/auth.login'
+import { Route as AuthRegisterRouteImport } from './routes/auth.register'
+import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
+import { Route as DashboardCalendarRouteImport } from './routes/dashboard.calendar'
+import { Route as DashboardFinanceRouteImport } from './routes/dashboard.finance'
+import { Route as DashboardQueueRouteImport } from './routes/dashboard.queue'
+import { Route as DashboardRequestsRouteImport } from './routes/dashboard.requests'
+import { Route as DashboardSettingsRouteImport } from './routes/dashboard.settings'
+import { Route as DashboardTeamRouteImport } from './routes/dashboard.team'
+import { Route as DrSlugRouteImport } from './routes/dr.$slug'
+import { Route as QueueTokenRouteImport } from './routes/queue.$token'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
-  id: '/_authenticated',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AboutRoute = AboutRouteImport.update({
-  id: '/about',
-  path: '/about',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AppRoute = AppRouteImport.update({
-  id: '/app',
-  path: '/app',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthRoute = AuthRouteImport.update({
-  id: '/auth',
-  path: '/auth',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CartRoute = CartRouteImport.update({
-  id: '/cart',
-  path: '/cart',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CatalogRoute = CatalogRouteImport.update({
-  id: '/catalog',
-  path: '/catalog',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FaqRoute = FaqRouteImport.update({
-  id: '/faq',
-  path: '/faq',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FavoritesRoute = FavoritesRouteImport.update({
-  id: '/favorites',
-  path: '/favorites',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GuideRoute = GuideRouteImport.update({
-  id: '/guide',
-  path: '/guide',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ImportRoute = ImportRouteImport.update({
-  id: '/import',
-  path: '/import',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PartsRoute = PartsRouteImport.update({
-  id: '/parts',
-  path: '/parts',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RequestsRoute = RequestsRouteImport.update({
-  id: '/requests',
-  path: '/requests',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ResetPasswordRoute = ResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TrackRoute = TrackRouteImport.update({
-  id: '/track',
-  path: '/track',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthenticatedAccountRoute = AuthenticatedAccountRouteImport.update({
-  id: '/account',
-  path: '/account',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedVendorRoute = AuthenticatedVendorRouteImport.update({
-  id: '/vendor',
-  path: '/vendor',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const InvoiceTokenRoute = InvoiceTokenRouteImport.update({
-  id: '/invoice/$token',
-  path: '/invoice/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LegalPageRoute = LegalPageRouteImport.update({
-  id: '/legal/$page',
-  path: '/legal/$page',
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PiecesIndexRoute = PiecesIndexRouteImport.update({
-  id: '/pieces/',
-  path: '/pieces/',
+const ForumRoute = ForumRouteImport.update({
+  id: '/forum',
+  path: '/forum',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ProductIdRoute = ProductIdRouteImport.update({
-  id: '/product/$id',
-  path: '/product/$id',
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SSlugRoute = SSlugRouteImport.update({
-  id: '/s/$slug',
-  path: '/s/$slug',
+const SearchRoute = SearchRouteImport.update({
+  id: '/search',
+  path: '/search',
   getParentRoute: () => rootRouteImport,
 } as any)
-const StoreIdRoute = StoreIdRouteImport.update({
-  id: '/store/$id',
-  path: '/store/$id',
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PiecesCarIndexRoute = PiecesCarIndexRouteImport.update({
-  id: '/pieces/$car/',
-  path: '/pieces/$car/',
+const AppointmentTokenRoute = AppointmentTokenRouteImport.update({
+  id: '/appointment/$token',
+  path: '/appointment/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PiecesCarCityRoute = PiecesCarCityRouteImport.update({
-  id: '/pieces/$car/$city',
-  path: '/pieces/$car/$city',
+const AuthLoginRoute = AuthLoginRouteImport.update({
+  id: '/auth/login',
+  path: '/auth/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRegisterRoute = AuthRegisterRouteImport.update({
+  id: '/auth/register',
+  path: '/auth/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardIndexRoute = DashboardIndexRouteImport.update({
+  id: '/dashboard/',
+  path: '/dashboard/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardCalendarRoute = DashboardCalendarRouteImport.update({
+  id: '/dashboard/calendar',
+  path: '/dashboard/calendar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardFinanceRoute = DashboardFinanceRouteImport.update({
+  id: '/dashboard/finance',
+  path: '/dashboard/finance',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardQueueRoute = DashboardQueueRouteImport.update({
+  id: '/dashboard/queue',
+  path: '/dashboard/queue',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRequestsRoute = DashboardRequestsRouteImport.update({
+  id: '/dashboard/requests',
+  path: '/dashboard/requests',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardSettingsRoute = DashboardSettingsRouteImport.update({
+  id: '/dashboard/settings',
+  path: '/dashboard/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardTeamRoute = DashboardTeamRouteImport.update({
+  id: '/dashboard/team',
+  path: '/dashboard/team',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DrSlugRoute = DrSlugRouteImport.update({
+  id: '/dr/$slug',
+  path: '/dr/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QueueTokenRoute = QueueTokenRouteImport.update({
+  id: '/queue/$token',
+  path: '/queue/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/about': typeof AboutRoute
-  '/app': typeof AppRoute
-  '/auth': typeof AuthRoute
-  '/cart': typeof CartRoute
-  '/catalog': typeof CatalogRoute
-  '/faq': typeof FaqRoute
-  '/favorites': typeof FavoritesRoute
-  '/guide': typeof GuideRoute
-  '/import': typeof ImportRoute
-  '/parts': typeof PartsRoute
-  '/requests': typeof RequestsRoute
-  '/reset-password': typeof ResetPasswordRoute
-  '/track': typeof TrackRoute
-  '/account': typeof AuthenticatedAccountRoute
-  '/admin': typeof AuthenticatedAdminRoute
-  '/vendor': typeof AuthenticatedVendorRoute
-  '/invoice/$token': typeof InvoiceTokenRoute
-  '/legal/$page': typeof LegalPageRoute
-  '/product/$id': typeof ProductIdRoute
-  '/s/$slug': typeof SSlugRoute
-  '/store/$id': typeof StoreIdRoute
-  '/pieces/': typeof PiecesIndexRoute
-  '/pieces/$car/$city': typeof PiecesCarCityRoute
-  '/pieces/$car/': typeof PiecesCarIndexRoute
+  '/admin': typeof AdminRoute
+  '/contact': typeof ContactRoute
+  '/forum': typeof ForumRoute
+  '/privacy': typeof PrivacyRoute
+  '/search': typeof SearchRoute
+  '/terms': typeof TermsRoute
+  '/appointment/$token': typeof AppointmentTokenRoute
+  '/auth/login': typeof AuthLoginRoute
+  '/auth/register': typeof AuthRegisterRoute
+  '/dashboard/calendar': typeof DashboardCalendarRoute
+  '/dashboard/finance': typeof DashboardFinanceRoute
+  '/dashboard/queue': typeof DashboardQueueRoute
+  '/dashboard/requests': typeof DashboardRequestsRoute
+  '/dashboard/settings': typeof DashboardSettingsRoute
+  '/dashboard/team': typeof DashboardTeamRoute
+  '/dr/$slug': typeof DrSlugRoute
+  '/queue/$token': typeof QueueTokenRoute
+  '/dashboard/': typeof DashboardIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/about': typeof AboutRoute
-  '/app': typeof AppRoute
-  '/auth': typeof AuthRoute
-  '/cart': typeof CartRoute
-  '/catalog': typeof CatalogRoute
-  '/faq': typeof FaqRoute
-  '/favorites': typeof FavoritesRoute
-  '/guide': typeof GuideRoute
-  '/import': typeof ImportRoute
-  '/parts': typeof PartsRoute
-  '/requests': typeof RequestsRoute
-  '/reset-password': typeof ResetPasswordRoute
-  '/track': typeof TrackRoute
-  '/account': typeof AuthenticatedAccountRoute
-  '/admin': typeof AuthenticatedAdminRoute
-  '/vendor': typeof AuthenticatedVendorRoute
-  '/invoice/$token': typeof InvoiceTokenRoute
-  '/legal/$page': typeof LegalPageRoute
-  '/product/$id': typeof ProductIdRoute
-  '/s/$slug': typeof SSlugRoute
-  '/store/$id': typeof StoreIdRoute
-  '/pieces': typeof PiecesIndexRoute
-  '/pieces/$car/$city': typeof PiecesCarCityRoute
-  '/pieces/$car': typeof PiecesCarIndexRoute
+  '/admin': typeof AdminRoute
+  '/contact': typeof ContactRoute
+  '/forum': typeof ForumRoute
+  '/privacy': typeof PrivacyRoute
+  '/search': typeof SearchRoute
+  '/terms': typeof TermsRoute
+  '/appointment/$token': typeof AppointmentTokenRoute
+  '/auth/login': typeof AuthLoginRoute
+  '/auth/register': typeof AuthRegisterRoute
+  '/dashboard/calendar': typeof DashboardCalendarRoute
+  '/dashboard/finance': typeof DashboardFinanceRoute
+  '/dashboard/queue': typeof DashboardQueueRoute
+  '/dashboard/requests': typeof DashboardRequestsRoute
+  '/dashboard/settings': typeof DashboardSettingsRoute
+  '/dashboard/team': typeof DashboardTeamRoute
+  '/dr/$slug': typeof DrSlugRoute
+  '/queue/$token': typeof QueueTokenRoute
+  '/dashboard': typeof DashboardIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
-  '/about': typeof AboutRoute
-  '/app': typeof AppRoute
-  '/auth': typeof AuthRoute
-  '/cart': typeof CartRoute
-  '/catalog': typeof CatalogRoute
-  '/faq': typeof FaqRoute
-  '/favorites': typeof FavoritesRoute
-  '/guide': typeof GuideRoute
-  '/import': typeof ImportRoute
-  '/parts': typeof PartsRoute
-  '/requests': typeof RequestsRoute
-  '/reset-password': typeof ResetPasswordRoute
-  '/track': typeof TrackRoute
-  '/_authenticated/account': typeof AuthenticatedAccountRoute
-  '/_authenticated/admin': typeof AuthenticatedAdminRoute
-  '/_authenticated/vendor': typeof AuthenticatedVendorRoute
-  '/invoice/$token': typeof InvoiceTokenRoute
-  '/legal/$page': typeof LegalPageRoute
-  '/product/$id': typeof ProductIdRoute
-  '/s/$slug': typeof SSlugRoute
-  '/store/$id': typeof StoreIdRoute
-  '/pieces/': typeof PiecesIndexRoute
-  '/pieces/$car/$city': typeof PiecesCarCityRoute
-  '/pieces/$car/': typeof PiecesCarIndexRoute
+  '/admin': typeof AdminRoute
+  '/contact': typeof ContactRoute
+  '/forum': typeof ForumRoute
+  '/privacy': typeof PrivacyRoute
+  '/search': typeof SearchRoute
+  '/terms': typeof TermsRoute
+  '/appointment/$token': typeof AppointmentTokenRoute
+  '/auth/login': typeof AuthLoginRoute
+  '/auth/register': typeof AuthRegisterRoute
+  '/dashboard/calendar': typeof DashboardCalendarRoute
+  '/dashboard/finance': typeof DashboardFinanceRoute
+  '/dashboard/queue': typeof DashboardQueueRoute
+  '/dashboard/requests': typeof DashboardRequestsRoute
+  '/dashboard/settings': typeof DashboardSettingsRoute
+  '/dashboard/team': typeof DashboardTeamRoute
+  '/dr/$slug': typeof DrSlugRoute
+  '/queue/$token': typeof QueueTokenRoute
+  '/dashboard/': typeof DashboardIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/about'
-    | '/app'
-    | '/auth'
-    | '/cart'
-    | '/catalog'
-    | '/faq'
-    | '/favorites'
-    | '/guide'
-    | '/import'
-    | '/parts'
-    | '/requests'
-    | '/reset-password'
-    | '/track'
-    | '/account'
     | '/admin'
-    | '/vendor'
-    | '/invoice/$token'
-    | '/legal/$page'
-    | '/product/$id'
-    | '/s/$slug'
-    | '/store/$id'
-    | '/pieces/'
-    | '/pieces/$car/$city'
-    | '/pieces/$car/'
+    | '/contact'
+    | '/forum'
+    | '/privacy'
+    | '/search'
+    | '/terms'
+    | '/appointment/$token'
+    | '/auth/login'
+    | '/auth/register'
+    | '/dashboard/calendar'
+    | '/dashboard/finance'
+    | '/dashboard/queue'
+    | '/dashboard/requests'
+    | '/dashboard/settings'
+    | '/dashboard/team'
+    | '/dr/$slug'
+    | '/queue/$token'
+    | '/dashboard/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/about'
-    | '/app'
-    | '/auth'
-    | '/cart'
-    | '/catalog'
-    | '/faq'
-    | '/favorites'
-    | '/guide'
-    | '/import'
-    | '/parts'
-    | '/requests'
-    | '/reset-password'
-    | '/track'
-    | '/account'
     | '/admin'
-    | '/vendor'
-    | '/invoice/$token'
-    | '/legal/$page'
-    | '/product/$id'
-    | '/s/$slug'
-    | '/store/$id'
-    | '/pieces'
-    | '/pieces/$car/$city'
-    | '/pieces/$car'
+    | '/contact'
+    | '/forum'
+    | '/privacy'
+    | '/search'
+    | '/terms'
+    | '/appointment/$token'
+    | '/auth/login'
+    | '/auth/register'
+    | '/dashboard/calendar'
+    | '/dashboard/finance'
+    | '/dashboard/queue'
+    | '/dashboard/requests'
+    | '/dashboard/settings'
+    | '/dashboard/team'
+    | '/dr/$slug'
+    | '/queue/$token'
+    | '/dashboard'
   id:
     | '__root__'
     | '/'
-    | '/_authenticated'
-    | '/about'
-    | '/app'
-    | '/auth'
-    | '/cart'
-    | '/catalog'
-    | '/faq'
-    | '/favorites'
-    | '/guide'
-    | '/import'
-    | '/parts'
-    | '/requests'
-    | '/reset-password'
-    | '/track'
-    | '/_authenticated/account'
-    | '/_authenticated/admin'
-    | '/_authenticated/vendor'
-    | '/invoice/$token'
-    | '/legal/$page'
-    | '/product/$id'
-    | '/s/$slug'
-    | '/store/$id'
-    | '/pieces/'
-    | '/pieces/$car/$city'
-    | '/pieces/$car/'
+    | '/admin'
+    | '/contact'
+    | '/forum'
+    | '/privacy'
+    | '/search'
+    | '/terms'
+    | '/appointment/$token'
+    | '/auth/login'
+    | '/auth/register'
+    | '/dashboard/calendar'
+    | '/dashboard/finance'
+    | '/dashboard/queue'
+    | '/dashboard/requests'
+    | '/dashboard/settings'
+    | '/dashboard/team'
+    | '/dr/$slug'
+    | '/queue/$token'
+    | '/dashboard/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
-  AboutRoute: typeof AboutRoute
-  AppRoute: typeof AppRoute
-  AuthRoute: typeof AuthRoute
-  CartRoute: typeof CartRoute
-  CatalogRoute: typeof CatalogRoute
-  FaqRoute: typeof FaqRoute
-  FavoritesRoute: typeof FavoritesRoute
-  GuideRoute: typeof GuideRoute
-  ImportRoute: typeof ImportRoute
-  PartsRoute: typeof PartsRoute
-  RequestsRoute: typeof RequestsRoute
-  ResetPasswordRoute: typeof ResetPasswordRoute
-  TrackRoute: typeof TrackRoute
-  InvoiceTokenRoute: typeof InvoiceTokenRoute
-  LegalPageRoute: typeof LegalPageRoute
-  ProductIdRoute: typeof ProductIdRoute
-  SSlugRoute: typeof SSlugRoute
-  StoreIdRoute: typeof StoreIdRoute
-  PiecesIndexRoute: typeof PiecesIndexRoute
-  PiecesCarCityRoute: typeof PiecesCarCityRoute
-  PiecesCarIndexRoute: typeof PiecesCarIndexRoute
+  AdminRoute: typeof AdminRoute
+  ContactRoute: typeof ContactRoute
+  ForumRoute: typeof ForumRoute
+  PrivacyRoute: typeof PrivacyRoute
+  SearchRoute: typeof SearchRoute
+  TermsRoute: typeof TermsRoute
+  AppointmentTokenRoute: typeof AppointmentTokenRoute
+  AuthLoginRoute: typeof AuthLoginRoute
+  AuthRegisterRoute: typeof AuthRegisterRoute
+  DashboardCalendarRoute: typeof DashboardCalendarRoute
+  DashboardFinanceRoute: typeof DashboardFinanceRoute
+  DashboardQueueRoute: typeof DashboardQueueRoute
+  DashboardRequestsRoute: typeof DashboardRequestsRoute
+  DashboardSettingsRoute: typeof DashboardSettingsRoute
+  DashboardTeamRoute: typeof DashboardTeamRoute
+  DrSlugRoute: typeof DrSlugRoute
+  QueueTokenRoute: typeof QueueTokenRoute
+  DashboardIndexRoute: typeof DashboardIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -369,223 +286,155 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated': {
-      id: '/_authenticated'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof AuthenticatedRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/about': {
-      id: '/about'
-      path: '/about'
-      fullPath: '/about'
-      preLoaderRoute: typeof AboutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/app': {
-      id: '/app'
-      path: '/app'
-      fullPath: '/app'
-      preLoaderRoute: typeof AppRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/cart': {
-      id: '/cart'
-      path: '/cart'
-      fullPath: '/cart'
-      preLoaderRoute: typeof CartRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/catalog': {
-      id: '/catalog'
-      path: '/catalog'
-      fullPath: '/catalog'
-      preLoaderRoute: typeof CatalogRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/faq': {
-      id: '/faq'
-      path: '/faq'
-      fullPath: '/faq'
-      preLoaderRoute: typeof FaqRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/favorites': {
-      id: '/favorites'
-      path: '/favorites'
-      fullPath: '/favorites'
-      preLoaderRoute: typeof FavoritesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/guide': {
-      id: '/guide'
-      path: '/guide'
-      fullPath: '/guide'
-      preLoaderRoute: typeof GuideRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/import': {
-      id: '/import'
-      path: '/import'
-      fullPath: '/import'
-      preLoaderRoute: typeof ImportRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/parts': {
-      id: '/parts'
-      path: '/parts'
-      fullPath: '/parts'
-      preLoaderRoute: typeof PartsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/requests': {
-      id: '/requests'
-      path: '/requests'
-      fullPath: '/requests'
-      preLoaderRoute: typeof RequestsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/reset-password': {
-      id: '/reset-password'
-      path: '/reset-password'
-      fullPath: '/reset-password'
-      preLoaderRoute: typeof ResetPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/track': {
-      id: '/track'
-      path: '/track'
-      fullPath: '/track'
-      preLoaderRoute: typeof TrackRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/account': {
-      id: '/_authenticated/account'
-      path: '/account'
-      fullPath: '/account'
-      preLoaderRoute: typeof AuthenticatedAccountRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/admin': {
-      id: '/_authenticated/admin'
+    '/admin': {
+      id: '/admin'
       path: '/admin'
       fullPath: '/admin'
-      preLoaderRoute: typeof AuthenticatedAdminRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/vendor': {
-      id: '/_authenticated/vendor'
-      path: '/vendor'
-      fullPath: '/vendor'
-      preLoaderRoute: typeof AuthenticatedVendorRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/invoice/$token': {
-      id: '/invoice/$token'
-      path: '/invoice/$token'
-      fullPath: '/invoice/$token'
-      preLoaderRoute: typeof InvoiceTokenRouteImport
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/legal/$page': {
-      id: '/legal/$page'
-      path: '/legal/$page'
-      fullPath: '/legal/$page'
-      preLoaderRoute: typeof LegalPageRouteImport
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/pieces/': {
-      id: '/pieces/'
-      path: '/pieces'
-      fullPath: '/pieces/'
-      preLoaderRoute: typeof PiecesIndexRouteImport
+    '/forum': {
+      id: '/forum'
+      path: '/forum'
+      fullPath: '/forum'
+      preLoaderRoute: typeof ForumRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/product/$id': {
-      id: '/product/$id'
-      path: '/product/$id'
-      fullPath: '/product/$id'
-      preLoaderRoute: typeof ProductIdRouteImport
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/s/$slug': {
-      id: '/s/$slug'
-      path: '/s/$slug'
-      fullPath: '/s/$slug'
-      preLoaderRoute: typeof SSlugRouteImport
+    '/search': {
+      id: '/search'
+      path: '/search'
+      fullPath: '/search'
+      preLoaderRoute: typeof SearchRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/store/$id': {
-      id: '/store/$id'
-      path: '/store/$id'
-      fullPath: '/store/$id'
-      preLoaderRoute: typeof StoreIdRouteImport
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/pieces/$car/': {
-      id: '/pieces/$car/'
-      path: '/pieces/$car'
-      fullPath: '/pieces/$car/'
-      preLoaderRoute: typeof PiecesCarIndexRouteImport
+    '/appointment/$token': {
+      id: '/appointment/$token'
+      path: '/appointment/$token'
+      fullPath: '/appointment/$token'
+      preLoaderRoute: typeof AppointmentTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/pieces/$car/$city': {
-      id: '/pieces/$car/$city'
-      path: '/pieces/$car/$city'
-      fullPath: '/pieces/$car/$city'
-      preLoaderRoute: typeof PiecesCarCityRouteImport
+    '/auth/login': {
+      id: '/auth/login'
+      path: '/auth/login'
+      fullPath: '/auth/login'
+      preLoaderRoute: typeof AuthLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/register': {
+      id: '/auth/register'
+      path: '/auth/register'
+      fullPath: '/auth/register'
+      preLoaderRoute: typeof AuthRegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard/': {
+      id: '/dashboard/'
+      path: '/dashboard'
+      fullPath: '/dashboard/'
+      preLoaderRoute: typeof DashboardIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard/calendar': {
+      id: '/dashboard/calendar'
+      path: '/dashboard/calendar'
+      fullPath: '/dashboard/calendar'
+      preLoaderRoute: typeof DashboardCalendarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard/finance': {
+      id: '/dashboard/finance'
+      path: '/dashboard/finance'
+      fullPath: '/dashboard/finance'
+      preLoaderRoute: typeof DashboardFinanceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard/queue': {
+      id: '/dashboard/queue'
+      path: '/dashboard/queue'
+      fullPath: '/dashboard/queue'
+      preLoaderRoute: typeof DashboardQueueRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard/requests': {
+      id: '/dashboard/requests'
+      path: '/dashboard/requests'
+      fullPath: '/dashboard/requests'
+      preLoaderRoute: typeof DashboardRequestsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard/settings': {
+      id: '/dashboard/settings'
+      path: '/dashboard/settings'
+      fullPath: '/dashboard/settings'
+      preLoaderRoute: typeof DashboardSettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard/team': {
+      id: '/dashboard/team'
+      path: '/dashboard/team'
+      fullPath: '/dashboard/team'
+      preLoaderRoute: typeof DashboardTeamRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dr/$slug': {
+      id: '/dr/$slug'
+      path: '/dr/$slug'
+      fullPath: '/dr/$slug'
+      preLoaderRoute: typeof DrSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/queue/$token': {
+      id: '/queue/$token'
+      path: '/queue/$token'
+      fullPath: '/queue/$token'
+      preLoaderRoute: typeof QueueTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
 }
 
-interface AuthenticatedRouteRouteChildren {
-  AuthenticatedAccountRoute: typeof AuthenticatedAccountRoute
-  AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
-  AuthenticatedVendorRoute: typeof AuthenticatedVendorRoute
-}
-
-const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
-  AuthenticatedAccountRoute: AuthenticatedAccountRoute,
-  AuthenticatedAdminRoute: AuthenticatedAdminRoute,
-  AuthenticatedVendorRoute: AuthenticatedVendorRoute,
-}
-
-const AuthenticatedRouteRouteWithChildren =
-  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
-  AboutRoute: AboutRoute,
-  AppRoute: AppRoute,
-  AuthRoute: AuthRoute,
-  CartRoute: CartRoute,
-  CatalogRoute: CatalogRoute,
-  FaqRoute: FaqRoute,
-  FavoritesRoute: FavoritesRoute,
-  GuideRoute: GuideRoute,
-  ImportRoute: ImportRoute,
-  PartsRoute: PartsRoute,
-  RequestsRoute: RequestsRoute,
-  ResetPasswordRoute: ResetPasswordRoute,
-  TrackRoute: TrackRoute,
-  InvoiceTokenRoute: InvoiceTokenRoute,
-  LegalPageRoute: LegalPageRoute,
-  ProductIdRoute: ProductIdRoute,
-  SSlugRoute: SSlugRoute,
-  StoreIdRoute: StoreIdRoute,
-  PiecesIndexRoute: PiecesIndexRoute,
-  PiecesCarCityRoute: PiecesCarCityRoute,
-  PiecesCarIndexRoute: PiecesCarIndexRoute,
+  AdminRoute: AdminRoute,
+  ContactRoute: ContactRoute,
+  ForumRoute: ForumRoute,
+  PrivacyRoute: PrivacyRoute,
+  SearchRoute: SearchRoute,
+  TermsRoute: TermsRoute,
+  AppointmentTokenRoute: AppointmentTokenRoute,
+  AuthLoginRoute: AuthLoginRoute,
+  AuthRegisterRoute: AuthRegisterRoute,
+  DashboardCalendarRoute: DashboardCalendarRoute,
+  DashboardFinanceRoute: DashboardFinanceRoute,
+  DashboardQueueRoute: DashboardQueueRoute,
+  DashboardRequestsRoute: DashboardRequestsRoute,
+  DashboardSettingsRoute: DashboardSettingsRoute,
+  DashboardTeamRoute: DashboardTeamRoute,
+  DrSlugRoute: DrSlugRoute,
+  QueueTokenRoute: QueueTokenRoute,
+  DashboardIndexRoute: DashboardIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
